@@ -1,0 +1,51 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Suspense } from "react"
+import { BarChart3, Bot, FolderKanban, LayoutDashboard, MessageSquareText } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+const items = [
+  { href: "/admin", label: "대시보드", icon: LayoutDashboard, exact: true },
+  { href: "/admin/inquiries", label: "상담 관리", icon: MessageSquareText },
+  { href: "/admin/cases", label: "레퍼런스", icon: FolderKanban },
+  { href: "/admin/showcases", label: "결과물 예시", icon: Bot },
+  { href: "/admin/stats", label: "실적 숫자", icon: BarChart3 },
+]
+
+/** usePathname은 요청 시점 값이라 Suspense 안에서 읽고, 그 전에는 강조 없이 보여 줍니다. */
+export function AdminNav() {
+  return (
+    <Suspense fallback={<AdminNavLinks pathname={null} />}>
+      <ActiveAdminNav />
+    </Suspense>
+  )
+}
+
+function ActiveAdminNav() {
+  return <AdminNavLinks pathname={usePathname()} />
+}
+
+function AdminNavLinks({ pathname }: { pathname: string | null }) {
+  return (
+    <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="관리자 메뉴">
+      {items.map(({ href, label, icon: Icon, exact }) => {
+        const active = pathname != null && (exact ? pathname === href : pathname.startsWith(href))
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition",
+              active ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon className="size-4" />
+            {label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}

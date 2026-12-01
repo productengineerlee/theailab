@@ -1,0 +1,213 @@
+-- ============================================================
+-- 더에이아이랩 홈페이지 DB 스키마
+-- Supabase 대시보드 > SQL Editor 에 붙여 넣고 한 번 실행하세요.
+-- 여러 번 실행해도 안전하도록 작성했습니다.
+-- ============================================================
+
+create extension if not exists pgcrypto;
+
+-- ───────────── 관리자 ─────────────
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  email      text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admins enable row level security;
+
+drop policy if exists "admins: 본인 행 조회" on public.admins;
+create policy "admins: 본인 행 조회" on public.admins
+  for select to authenticated using (user_id = auth.uid());
+
+-- 로그인한 사용자가 관리자인지 확인 (RLS 정책과 앱에서 사용)
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- updated_at 자동 갱신
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- ───────────── 레퍼런스 ─────────────
+create table if not exists public.cases (
+  id              uuid primary key default gen_random_uuid(),
+  slug            text not null unique check (slug ~ '^[a-z0-9-]+$'),
+  title           text not null,
+  case_type       text not null check (case_type in ('education', 'education_ax', 'ax_build')),
+  client_type     text not null check (client_type in ('company', 'university', 'public', 'other')),
+  client_name     text not null,
+  client_logo_url text,
+  target_group    text,
+  period_start    date,
+  period_end      date,
+  hours           numeric,
+  participants    integer,
+  satisfaction    numeric check (satisfaction is null or (satisfaction >= 0 and satisfaction <= 5)),
+  outputs_count   integer,
+  summary         text not null,
+  challenge       text,
+  approach        text,
+  outputs         text[] not null default '{}',
+  impact          text,
+  testimonial     text,
+  cover_image_url text,
+  has_detail_page boolean not null default false,
+  is_published    boolean not null default false,
+  sort_order      integer not null default 0,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+
+drop trigger if exists cases_updated_at on public.cases;
+create trigger cases_updated_at before update on public.cases
+  for each row execute function public.set_updated_at();
+
+alter table public.cases enable row level security;
+
+drop policy if exists "cases: 공개 항목 조회" on public.cases;
+create policy "cases: 공개 항목 조회" on public.cases
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "cases: 관리자 전체 권한" on public.cases;
+create policy "cases: 관리자 전체 권한" on public.cases
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ───────────── 교육 결과물 예시 ─────────────
+create table if not exists public.showcases (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  role         text not null,
+  client_type  text not null check (client_type in ('company', 'university', 'public', 'other')),
+  description  text not null,
+  image_url    text,
+  is_published boolean not null default false,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+drop trigger if exists showcases_updated_at on public.showcases;
+create trigger showcases_updated_at before update on public.showcases
+  for each row execute function public.set_updated_at();
+
+alter table public.showcases enable row level security;
+
+drop policy if exists "showcases: 공개 항목 조회" on public.showcases;
+create policy "showcases: 공개 항목 조회" on public.showcases
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "showcases: 관리자 전체 권한" on public.showcases;
+create policy "showcases: 관리자 전체 권한" on public.showcases
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ───────────── 실적 숫자 ─────────────
+create table if not exists public.site_stats (
+  key        text primary key,
+  label      text not null,
+  value      text not null,
+  suffix     text not null default '',
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists site_stats_updated_at on public.site_stats;
+create trigger site_stats_updated_at before update on public.site_stats
+  for each row execute function public.set_updated_at();
+
+alter table public.site_stats enable row level security;
+
+drop policy if exists "site_stats: 누구나 조회" on public.site_stats;
+create policy "site_stats: 누구나 조회" on public.site_stats
+  for select to anon, authenticated using (true);
+
+drop policy if exists "site_stats: 관리자 전체 권한" on public.site_stats;
+create policy "site_stats: 관리자 전체 권한" on public.site_stats
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ───────────── 상담 요청 ─────────────
+create table if not exists public.inquiries (
+  id               uuid primary key default gen_random_uuid(),
+  created_at       timestamptz not null default now(),
+  inquiry_type     text not null check (inquiry_type in ('education', 'ax', 'both')),
+  client_type      text not null check (client_type in ('company', 'university', 'public', 'other')),
+  organization     text not null check (char_length(organization) between 1 and 100),
+  name             text not null check (char_length(name) between 1 and 50),
+  phone            text not null check (char_length(phone) between 8 and 30),
+  email            text not null check (char_length(email) between 3 and 120),
+  department       text check (char_length(department) <= 100),
+  headcount        text check (char_length(headcount) <= 50),
+  preferred_timing text check (char_length(preferred_timing) <= 100),
+  message          text check (char_length(message) <= 3000),
+  source_page      text check (char_length(source_page) <= 100),
+  status           text not null default 'new' check (status in ('new', 'contacting', 'done', 'on_hold')),
+  admin_memo       text,
+  updated_at       timestamptz not null default now()
+);
+
+create index if not exists inquiries_created_at_idx on public.inquiries (created_at desc);
+
+drop trigger if exists inquiries_updated_at on public.inquiries;
+create trigger inquiries_updated_at before update on public.inquiries
+  for each row execute function public.set_updated_at();
+
+alter table public.inquiries enable row level security;
+
+-- 누구나 '접수'만 가능. 조회·수정·삭제는 관리자만.
+drop policy if exists "inquiries: 누구나 접수" on public.inquiries;
+create policy "inquiries: 누구나 접수" on public.inquiries
+  for insert to anon, authenticated
+  with check (status = 'new' and admin_memo is null);
+
+drop policy if exists "inquiries: 관리자 조회" on public.inquiries;
+create policy "inquiries: 관리자 조회" on public.inquiries
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists "inquiries: 관리자 수정" on public.inquiries;
+create policy "inquiries: 관리자 수정" on public.inquiries
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "inquiries: 관리자 삭제" on public.inquiries;
+create policy "inquiries: 관리자 삭제" on public.inquiries
+  for delete to authenticated using (public.is_admin());
+
+-- ───────────── 이미지 저장소 ─────────────
+insert into storage.buckets (id, name, public)
+values ('media', 'media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "media: 관리자 업로드" on storage.objects;
+create policy "media: 관리자 업로드" on storage.objects
+  for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
+
+drop policy if exists "media: 관리자 수정" on storage.objects;
+create policy "media: 관리자 수정" on storage.objects
+  for update to authenticated using (bucket_id = 'media' and public.is_admin());
+
+drop policy if exists "media: 관리자 삭제" on storage.objects;
+create policy "media: 관리자 삭제" on storage.objects
+  for delete to authenticated using (bucket_id = 'media' and public.is_admin());
+
+-- ───────────── 관리자 등록 방법 ─────────────
+-- 1) Supabase 대시보드 > Authentication > Users > Add user 로 관리자 계정을 만듭니다.
+-- 2) 아래 이메일을 바꿔서 실행합니다.
+--
+-- insert into public.admins (user_id, email)
+-- select id, email from auth.users where email = 'admin@example.com'
+-- on conflict (user_id) do nothing;

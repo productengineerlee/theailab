@@ -1,0 +1,101 @@
+export type CaseType = "education" | "education_ax" | "ax_build"
+export type ClientType = "company" | "university" | "public" | "other"
+export type InquiryType = "education" | "ax" | "both"
+export type InquiryStatus = "new" | "contacting" | "done" | "on_hold"
+
+export const CASE_TYPE_LABEL: Record<CaseType, string> = {
+  education: "교육",
+  education_ax: "교육형 AX",
+  ax_build: "AX 구축",
+}
+
+export const CLIENT_TYPE_LABEL: Record<ClientType, string> = {
+  company: "기업",
+  university: "대학",
+  public: "공공기관",
+  other: "기타",
+}
+
+export const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
+  education: "교육",
+  ax: "AX",
+  both: "교육 + AX",
+}
+
+export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = {
+  new: "신규",
+  contacting: "연락 중",
+  done: "완료",
+  on_hold: "보류",
+}
+
+/** 레퍼런스(교육 / 교육형 AX / AX 구축) */
+export interface CaseStudy {
+  id: string
+  slug: string
+  title: string
+  caseType: CaseType
+  clientType: ClientType
+  /** 공개 표기용 고객명. 비공개면 "○○ 제조기업"처럼 입력 */
+  clientName: string
+  clientLogoUrl: string | null
+  targetGroup: string | null
+  periodStart: string | null
+  periodEnd: string | null
+  hours: number | null
+  participants: number | null
+  satisfaction: number | null
+  outputsCount: number | null
+  summary: string
+  challenge: string | null
+  approach: string | null
+  outputs: string[]
+  impact: string | null
+  testimonial: string | null
+  coverImageUrl: string | null
+  hasDetailPage: boolean
+  isPublished: boolean
+  /** 임시 예시 데이터 여부 (사이트에 '예시' 배지 표시) */
+  isSample: boolean
+  sortOrder: number
+}
+
+/** 교육 중 만들어진 에이전트 결과물 예시 */
+export interface Showcase {
+  id: string
+  title: string
+  role: string
+  clientType: ClientType
+  description: string
+  imageUrl: string | null
+  isPublished: boolean
+  isSample: boolean
+  sortOrder: number
+}
+
+export interface SiteStat {
+  key: string
+  label: string
+  value: string
+  suffix: string
+  sortOrder: number
+  isSample: boolean
+}
+
+export interface Inquiry {
+  id: string
+  createdAt: string
+  inquiryType: InquiryType
+  clientType: ClientType
+  organization: string
+  name: string
+  phone: string
+  email: string
+  department: string | null
+  headcount: string | null
+  preferredTiming: string | null
+  message: string | null
+  sourcePage: string | null
+  status: InquiryStatus
+  adminMemo: string | null
+}
