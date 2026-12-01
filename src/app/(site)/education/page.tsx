@@ -9,11 +9,12 @@ import { ConsultBand } from "@/components/site/ConsultBand"
 import { DraftBadge } from "@/components/site/DraftBadge"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { AiFoundation } from "@/components/site/AiFoundation"
+import { CourseRoadmap } from "@/components/site/CourseRoadmap"
+import { OrgMarquee } from "@/components/site/OrgMarquee"
 import {
   aice,
-  aiFoundation,
   codingx,
+  courseRoadmap,
   company,
   educationFormats,
   educationIntro,
@@ -57,10 +58,15 @@ export default async function EducationPage() {
         </div>
       </Section>
 
-      {/* 두 가지 AI 역량 */}
-      <Section tone="muted">
-        <SectionHeader eyebrow="교육 역량" title={aiFoundation.title} description={aiFoundation.description} />
-        <AiFoundation />
+      {/* 교육 과정 로드맵: AICE → ML → 바이브코딩 → AI 에이전트 → AX */}
+      <Section tone="muted" id="roadmap">
+        <SectionHeader
+          eyebrow="교육 과정 로드맵"
+          title={courseRoadmap.title}
+          description={courseRoadmap.description}
+          draft={courseRoadmap.draft}
+        />
+        <CourseRoadmap />
       </Section>
 
       {/* 고객 유형별 프로그램 */}
@@ -134,6 +140,17 @@ export default async function EducationPage() {
         <SectionHeader eyebrow={aice.eyebrow} title={aice.title} description={aice.description} draft={aice.draft} />
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border">
+              {aice.stats.map((st) => (
+                <div key={st.label} className="bg-white p-5">
+                  <dt className="text-sm text-muted-foreground">{st.label}</dt>
+                  <dd className="mt-1 text-3xl font-bold tracking-tight">
+                    {st.value}
+                    <span className="ml-0.5 text-lg font-semibold text-brand">{st.suffix}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
             <div className="grid gap-4 sm:grid-cols-2">
               {aice.levels.map((l) => (
                 <div key={l.name} className="rounded-xl border p-6">
@@ -141,6 +158,14 @@ export default async function EducationPage() {
                   <p className="mt-1 text-sm font-medium text-brand">{l.target}</p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{l.body}</p>
                 </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border p-4">
+              <span className="mr-1 text-sm font-semibold">함께 운영하는 데이터 자격</span>
+              {aice.otherCerts.map((c) => (
+                <Badge key={c} variant="secondary">
+                  {c}
+                </Badge>
               ))}
             </div>
             <dl className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
@@ -193,12 +218,27 @@ export default async function EducationPage() {
                 </li>
               ))}
             </ul>
-            <Button asChild className="mt-auto w-fit bg-white text-primary hover:bg-white/90 max-lg:mt-8">
-              <a href={company.codingxUrl} target="_blank" rel="noopener noreferrer">
-                codingx.ai 둘러보기 <ArrowUpRight />
-              </a>
-            </Button>
+            <div className="mt-auto flex flex-wrap gap-3 pt-8">
+              <Button asChild className="bg-white text-primary hover:bg-white/90">
+                <a href={company.codingxUrl} target="_blank" rel="noopener noreferrer">
+                  codingx.ai 둘러보기 <ArrowUpRight />
+                </a>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                <a href={codingx.practice.url} target="_blank" rel="noopener noreferrer">
+                  {codingx.practice.label} <ArrowUpRight />
+                </a>
+              </Button>
+            </div>
           </div>
+        </div>
+
+        <div className="mt-14">
+          <OrgMarquee />
         </div>
       </Section>
 

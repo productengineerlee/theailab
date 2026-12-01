@@ -9,6 +9,7 @@ import { ShowcaseCard } from "@/components/site/ShowcaseCard"
 import { StatsRow } from "@/components/site/StatsRow"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
 import { AiFoundation } from "@/components/site/AiFoundation"
+import { OrgMarquee } from "@/components/site/OrgMarquee"
 import { aiFoundation, approach, hero, pilotPartner, problems, segments, workflow } from "@/content/site"
 import { getPublishedCases, getPublishedShowcases, getStats } from "@/lib/data"
 
@@ -65,6 +66,11 @@ export default async function HomePage() {
             <StatsRow stats={stats} invert />
           </div>
         </div>
+      </section>
+
+      {/* 3. 함께한 기관 */}
+      <section className="border-b py-10">
+        <OrgMarquee />
       </section>
 
       {/* 4. 문제 제기 */}
