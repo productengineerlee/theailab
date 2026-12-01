@@ -745,12 +745,12 @@ export const about = {
   },
   story: [
     { period: "2017~", title: "코딩·AI 교육으로 시작", body: "학교와 대학, 기업을 대상으로 코딩과 AI 교육을 운영했습니다." },
-    { period: "2021~", title: "교육 플랫폼 codingx.ai", body: "AI·코딩 교육 플랫폼을 출시하고 온라인 교육을 확장했습니다." },
+    { period: "2021~", title: "교육 플랫폼 코딩엑스 codingx.ai", body: "AI·코딩 교육 플랫폼을 출시하고 온라인 교육을 확장했습니다." },
     { period: "2025~", title: "AX로 확장", body: "직무 맞춤 에이전트 교육을 바탕으로 조직의 AI 전환을 지원합니다." },
   ],
   pillars: [
     { title: "AI 교육", body: "기업·대학·공공기관 대상 직무 맞춤 AI 교육" },
-    { title: "codingx.ai", body: "AI·코딩 교육 플랫폼과 실습 환경" },
+    { title: "코딩엑스", body: "AI·코딩 교육 플랫폼과 실습 환경", href: "https://codingx.ai", linkLabel: "codingx.ai" },
     { title: "AX", body: "과제 선별, 구축, 확산·내재화" },
   ],
 }
@@ -772,7 +772,7 @@ export const history = [
   },
   {
     year: "2021",
-    items: ["AI 교육 플랫폼 codingx.ai 출시", "사명 변경: 코딩로봇연구소 → 더에이아이랩"],
+    items: ["AI 교육 플랫폼 코딩엑스(codingx.ai) 출시", "사명 변경: 코딩로봇연구소 → 더에이아이랩"],
   },
   { year: "2017", items: ["코딩로봇연구소 법인 설립"] },
 ]

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Mail, MapPin, Phone, Printer } from "lucide-react"
+import { ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { DraftBadge } from "@/components/site/DraftBadge"
@@ -61,6 +61,16 @@ export default function AboutPage() {
               <div className="rounded-xl border-2 border-brand/20 p-7 text-center">
                 <p className="text-xl font-bold">{p.title}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
+                {"href" in p && (
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                  >
+                    {p.linkLabel} <ArrowUpRight className="size-3.5" />
+                  </a>
+                )}
               </div>
               {i < about.pillars.length - 1 && (
                 <span aria-hidden className="hidden self-center text-2xl font-light text-brand md:block">
