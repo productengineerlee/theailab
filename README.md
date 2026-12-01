@@ -3,8 +3,8 @@
 "교육에서 시작하는 AX" 콘셉트의 회사 홈페이지와 관리자 화면입니다.
 
 - **기술**: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase
-- **공개 페이지**: 홈 `/` · AX 서비스 `/ax` · AI 교육 `/education` · 레퍼런스 `/references` · 회사소개 `/about` · 상담 요청 `/contact`
-- **관리자**: `/admin` (상담 관리 · 레퍼런스 · 결과물 예시 · 실적 숫자)
+- **공개 페이지**: 홈 `/` · AX 서비스 `/ax` · AI 교육 `/education` · 전문가 `/experts` · 레퍼런스 `/references` · 회사소개 `/about` · 상담 요청 `/contact`
+- **관리자**: `/admin` (상담 관리 · 레퍼런스 · 전문가 · 결과물 예시 · 실적 숫자)
 
 ## 바로 실행
 
@@ -29,7 +29,7 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 | 워크플로우 단계·기간 | `workflow` |
 | FAQ (비용 공개 범위) | `faqs` |
 | 파일럿 파트너 혜택 | `pilotPartner` |
-| 강사진 | `instructors` |
+| 전문가(강사진) | 관리자 > 전문가 (연결 전에는 `src/content/seed.ts`의 예시) |
 | codingx.ai 연계 문구 | `codingx` |
 | 회사 주소·대표자명 | `company` |
 | 연혁 | `history` |
@@ -41,7 +41,7 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 ## Supabase 연결
 
 1. Supabase에서 프로젝트를 만들고, **SQL Editor**에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다.
-   테이블(`cases`, `showcases`, `site_stats`, `inquiries`, `admins`), 접근 규칙(RLS), 이미지 저장소(`media`)가 만들어집니다.
+   테이블(`cases`, `experts`, `showcases`, `site_stats`, `inquiries`, `admins`), 접근 규칙(RLS), 이미지 저장소(`media`)가 만들어집니다.
 2. `.env.example`을 `.env.local`로 복사하고 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 넣습니다.
 3. **Authentication > Users > Add user**로 관리자 계정을 만들고, SQL Editor에서 관리자로 등록합니다.
 

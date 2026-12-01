@@ -23,6 +23,7 @@ export const company = {
 export const nav = [
   { href: "/ax", label: "AX 서비스" },
   { href: "/education", label: "AI 교육" },
+  { href: "/experts", label: "전문가" },
   { href: "/references", label: "레퍼런스" },
   { href: "/about", label: "회사소개" },
 ] as const
@@ -494,27 +495,6 @@ export const educationOutputs = [
   { title: "절감 효과 추정", body: "업무별 예상 절감 시간과 확산 가능성 정리" },
 ]
 
-export const instructors = {
-  draft: true, // [확정 필요] 강사진 공개 범위와 프로필
-  items: [
-    {
-      name: "강사 A",
-      role: "AI 에이전트·소프트웨어 개발",
-      career: ["생성형 AI 서비스 개발 경력", "대학·공공기관 AI 교육 다수"],
-    },
-    {
-      name: "강사 B",
-      role: "데이터 분석·업무 자동화",
-      career: ["기업 데이터 분석 프로젝트 수행", "직무별 AI 활용 교육 운영"],
-    },
-    {
-      name: "강사 C",
-      role: "AI 교육 설계",
-      career: ["AI 리터러시 교육과정 설계", "AICE 등 AI 자격 교육 운영"],
-    },
-  ],
-}
-
 /** codingx.ai: 메뉴에는 두지 않고 AICE 교육 본문 안에서 실습 플랫폼으로 소개 */
 export const codingx = {
   draft: true, // [확정 필요] codingx.ai와 실기랩의 관계 표현
@@ -745,13 +725,14 @@ export const about = {
   },
   story: [
     { period: "2017~", title: "코딩·AI 교육으로 시작", body: "학교와 대학, 기업을 대상으로 코딩과 AI 교육을 운영했습니다." },
-    { period: "2021~", title: "교육 플랫폼 코딩엑스 codingx.ai", body: "AI·코딩 교육 플랫폼을 출시하고 온라인 교육을 확장했습니다." },
+    {
+      period: "2021~",
+      title: "교육 플랫폼 코딩엑스 codingx.ai",
+      body: "AI·코딩 교육 플랫폼을 출시하고 온라인 교육을 확장했습니다.",
+      href: "https://codingx.ai",
+      linkLabel: "codingx.ai",
+    },
     { period: "2025~", title: "AX로 확장", body: "직무 맞춤 에이전트 교육을 바탕으로 조직의 AI 전환을 지원합니다." },
-  ],
-  pillars: [
-    { title: "AI 교육", body: "기업·대학·공공기관 대상 직무 맞춤 AI 교육" },
-    { title: "코딩엑스", body: "AI·코딩 교육 플랫폼과 실습 환경", href: "https://codingx.ai", linkLabel: "codingx.ai" },
-    { title: "AX", body: "과제 선별, 구축, 확산·내재화" },
   ],
 }
 

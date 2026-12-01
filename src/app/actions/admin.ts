@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin"
 import { TAGS } from "@/lib/data"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
-import type { CaseType, ClientType, InquiryStatus } from "@/lib/types"
+import type { CaseType, ClientType, ExpertArea, InquiryStatus } from "@/lib/types"
 
 export interface FormState {
   status: "idle" | "success" | "error"
@@ -196,6 +196,64 @@ export async function deleteShowcase(id: string) {
   await supabase.from("showcases").delete().eq("id", id)
   updateTag(TAGS.showcases)
   redirect("/admin/showcases")
+}
+
+/* ───────────── 전문가 ───────────── */
+
+const lines = (fd: FormData, key: string) =>
+  text(fd, key)
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+export async function saveExpert(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  if (!text(fd, "name") || !text(fd, "title") || !text(fd, "summary")) {
+    return { status: "error", message: "이름, 직함, 한 줄 소개는 필수입니다." }
+  }
+  const areas = fd
+    .getAll("areas")
+    .map(String)
+    .filter((a): a is ExpertArea => a === "education" || a === "ax")
+  if (areas.length === 0) return { status: "error", message: "담당 분야를 하나 이상 선택해 주세요." }
+
+  let photoUrl: string | null
+  try {
+    photoUrl = (await uploadImage(supabase, fd.get("photoFile"), "experts")) ?? textOrNull(fd, "photoUrl")
+  } catch (e) {
+    return { status: "error", message: (e as Error).message }
+  }
+
+  const row = {
+    name: text(fd, "name"),
+    title: text(fd, "title"),
+    areas,
+    tags: text(fd, "tags")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    summary: text(fd, "summary"),
+    photo_url: photoUrl,
+    profile: lines(fd, "profile"),
+    career: lines(fd, "career"),
+    highlights: lines(fd, "highlights"),
+    is_published: fd.get("isPublished") === "on",
+    sort_order: numOrNull(fd, "sortOrder") ?? 0,
+  }
+  const { error } = id
+    ? await supabase.from("experts").update(row).eq("id", id)
+    : await supabase.from("experts").insert(row)
+  if (error) return { status: "error", message: error.message }
+
+  updateTag(TAGS.experts)
+  redirect("/admin/experts")
+}
+
+export async function deleteExpert(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("experts").delete().eq("id", id)
+  updateTag(TAGS.experts)
+  redirect("/admin/experts")
 }
 
 /* ───────────── 실적 숫자 ───────────── */

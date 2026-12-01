@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Building2, Check, GraduationCap, Landmark, UserRound } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
@@ -10,6 +10,7 @@ import { DraftBadge } from "@/components/site/DraftBadge"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { CourseRoadmap } from "@/components/site/CourseRoadmap"
+import { ExpertPreview } from "@/components/site/ExpertPreview"
 import { OrgMarquee } from "@/components/site/OrgMarquee"
 import {
   aice,
@@ -19,7 +20,6 @@ import {
   educationFormats,
   educationIntro,
   educationOutputs,
-  instructors,
   programs,
   sampleCurriculum,
 } from "@/content/site"
@@ -275,25 +275,14 @@ export default async function EducationPage() {
         </div>
       </Section>
 
-      {/* 강사진 */}
+      {/* 강사진 (전문가 미리보기) */}
       <Section>
-        <SectionHeader eyebrow="강사진" title="현업 경험을 갖춘 강사진" draft={instructors.draft} />
-        <div className="grid gap-4 md:grid-cols-3">
-          {instructors.items.map((t) => (
-            <div key={t.name} className="rounded-xl border p-6">
-              <span className="flex size-14 items-center justify-center rounded-full bg-muted">
-                <UserRound className="size-7 text-muted-foreground" />
-              </span>
-              <p className="mt-4 text-lg font-bold">{t.name}</p>
-              <p className="text-sm font-medium text-brand">{t.role}</p>
-              <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
-                {t.career.map((c) => (
-                  <li key={c}>· {c}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <ExpertPreview
+          area="education"
+          eyebrow="강사진"
+          title="현업 경험을 갖춘 강사진"
+          description="AICE·머신러닝부터 AI 에이전트까지, 과정마다 해당 분야 전문가가 맡습니다."
+        />
       </Section>
 
       {/* 교육 레퍼런스 */}

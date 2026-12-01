@@ -4,6 +4,7 @@ import { ArrowRight, Check, KeyRound, Lock, ScrollText, ShieldCheck, UserCheck }
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { ConsultBand } from "@/components/site/ConsultBand"
+import { ExpertPreview } from "@/components/site/ExpertPreview"
 import { PageHero } from "@/components/site/PageHero"
 import { ScenarioTabs } from "@/components/site/ScenarioTabs"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -105,6 +106,16 @@ export default function AxPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      {/* AX 담당 전문가 */}
+      <Section className="pt-0 md:pt-0">
+        <ExpertPreview
+          area="ax"
+          eyebrow="함께하는 사람들"
+          title="교육한 사람이 구축까지 함께합니다"
+          description="과제를 함께 찾은 강사와 구축 엔지니어가 한 팀으로 움직입니다."
+        />
       </Section>
 
       {/* 6단계 워크플로우 */}

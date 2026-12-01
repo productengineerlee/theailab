@@ -73,6 +73,36 @@ export interface Showcase {
   sortOrder: number
 }
 
+export type ExpertArea = "education" | "ax"
+
+export const EXPERT_AREA_LABEL: Record<ExpertArea, string> = {
+  education: "AI 교육",
+  ax: "AX",
+}
+
+/** 강사·컨설턴트 (전문가 페이지) */
+export interface Expert {
+  id: string
+  name: string
+  /** 직함. 예: 수석 강사, AX 컨설턴트 */
+  title: string
+  areas: ExpertArea[]
+  /** 전문 분야 태그. 예: AICE, AI 에이전트, 데이터 분석 */
+  tags: string[]
+  /** 한 줄 소개 */
+  summary: string
+  photoUrl: string | null
+  /** 약력 (학력·자격) */
+  profile: string[]
+  /** 주요 경력 */
+  career: string[]
+  /** 대표 강의·프로젝트 */
+  highlights: string[]
+  isPublished: boolean
+  isSample: boolean
+  sortOrder: number
+}
+
 export interface SiteStat {
   key: string
   label: string

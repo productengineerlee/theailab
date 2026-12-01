@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { DraftBadge } from "@/components/site/DraftBadge"
@@ -42,6 +43,16 @@ export default function AboutPage() {
               <span className="text-sm font-bold text-brand">{s.period}</span>
               <h3 className="mt-2 text-lg font-bold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              {"href" in s && (
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                >
+                  {s.linkLabel} <ArrowUpRight className="size-3.5" />
+                </a>
+              )}
               {i === about.story.length - 1 && (
                 <span className="absolute top-6 right-6 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-brand-foreground">
                   NOW
@@ -50,40 +61,16 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
-      </Section>
-
-      {/* 사업 구조 */}
-      <Section>
-        <SectionHeader eyebrow="사업 구조" title="세 가지 축이 하나로 이어집니다" />
-        <div className="grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-          {about.pillars.map((p, i) => (
-            <div key={p.title} className="contents">
-              <div className="rounded-xl border-2 border-brand/20 p-7 text-center">
-                <p className="text-xl font-bold">{p.title}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
-                {"href" in p && (
-                  <a
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
-                  >
-                    {p.linkLabel} <ArrowUpRight className="size-3.5" />
-                  </a>
-                )}
-              </div>
-              {i < about.pillars.length - 1 && (
-                <span aria-hidden className="hidden self-center text-2xl font-light text-brand md:block">
-                  +
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+        <Link
+          href="/experts"
+          className="mt-8 inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+        >
+          함께하는 사람들 보기 <ArrowRight className="size-4" />
+        </Link>
       </Section>
 
       {/* 연혁 */}
-      <Section tone="muted">
+      <Section>
         <SectionHeader eyebrow="연혁" title="그동안의 발자취" draft />
         <Accordion type="multiple" defaultValue={[history[0].year]} className="rounded-xl bg-white px-6">
           {history.map((h) => (
@@ -105,7 +92,7 @@ export default function AboutPage() {
       </Section>
 
       {/* 오시는 길 */}
-      <Section>
+      <Section tone="muted">
         <SectionHeader eyebrow="오시는 길" title="연락처" />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <li className="rounded-xl border p-6">

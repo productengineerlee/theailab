@@ -1,4 +1,4 @@
-import type { CaseStudy, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, Expert, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * Supabase가 연결되지 않았을 때 보여 줄 예시 데이터입니다.
@@ -161,5 +161,76 @@ export const seedShowcases: Showcase[] = [
     isPublished: true,
     isSample: true,
     sortOrder: 4,
+  },
+]
+
+/** 예시 전문가. 실제 인물이 아니며, 어드민에서 실제 강사진으로 바꿔 입력하세요. */
+const expertBase = { photoUrl: null, isPublished: true, isSample: true } as const
+
+export const seedExperts: Expert[] = [
+  {
+    ...expertBase,
+    id: "expert-1",
+    name: "전문가 A",
+    title: "대표 · AX 총괄",
+    areas: ["education", "ax"],
+    tags: ["AX 전략", "AI 교육 설계"],
+    summary: "교육에서 시작해 업무 구축까지, 조직의 AI 전환 전 과정을 설계합니다.",
+    profile: ["공학 박사 (예시)", "AI 교육 프로그램 개발 다수 (예시)"],
+    career: ["AI 교육 기업 대표 (예시)", "대학·공공기관 AI 교육 자문 (예시)"],
+    highlights: ["기업 AX 워크숍 진행 (예시)", "직무 맞춤 에이전트 교육 과정 개발 (예시)"],
+    sortOrder: 1,
+  },
+  {
+    ...expertBase,
+    id: "expert-2",
+    name: "전문가 B",
+    title: "수석 강사",
+    areas: ["education"],
+    tags: ["AICE", "머신러닝", "데이터 분석"],
+    summary: "AICE와 머신러닝 실무 교육으로 데이터를 다루는 구성원을 키웁니다.",
+    profile: ["데이터 분석 관련 자격 보유 (예시)"],
+    career: ["AICE 교육 다수 운영 (예시)", "데이터 분석 프로젝트 수행 (예시)"],
+    highlights: ["대학 AICE Basic·Associate 과정 (예시)", "기업 머신러닝 실무 과정 (예시)"],
+    sortOrder: 2,
+  },
+  {
+    ...expertBase,
+    id: "expert-3",
+    name: "전문가 C",
+    title: "AI 에이전트 강사",
+    areas: ["education", "ax"],
+    tags: ["AI 에이전트", "바이브코딩"],
+    summary: "자기 업무 1건을 에이전트로 직접 만들어 보는 실습 교육을 이끕니다.",
+    profile: ["소프트웨어 개발 경력 (예시)"],
+    career: ["생성형 AI 서비스 개발 (예시)", "직무별 에이전트 교육 운영 (예시)"],
+    highlights: ["교수·직원 AI 에이전트 교육 (예시)", "부서별 업무 자동화 교육 (예시)"],
+    sortOrder: 3,
+  },
+  {
+    ...expertBase,
+    id: "expert-4",
+    name: "전문가 D",
+    title: "AX 엔지니어",
+    areas: ["ax"],
+    tags: ["업무 자동화", "시스템 연동"],
+    summary: "효과가 확인된 과제를 보안과 사내 시스템 연동까지 갖춰 구축합니다.",
+    profile: ["컴퓨터공학 전공 (예시)"],
+    career: ["업무 시스템 구축 경력 (예시)", "데이터 파이프라인 개발 (예시)"],
+    highlights: ["사내 문서 에이전트 구축 (예시)", "정기 보고 자동화 구축 (예시)"],
+    sortOrder: 4,
+  },
+  {
+    ...expertBase,
+    id: "expert-5",
+    name: "전문가 E",
+    title: "교육 컨설턴트",
+    areas: ["education", "ax"],
+    tags: ["교육 설계", "성과 측정"],
+    summary: "조직의 목표에 맞춰 교육과 AX 과제를 설계하고 성과를 측정합니다.",
+    profile: ["교육공학 전공 (예시)"],
+    career: ["기업·공공기관 교육 기획 (예시)"],
+    highlights: ["AX 과제 선별 워크숍 (예시)", "교육 성과 측정 리포트 (예시)"],
+    sortOrder: 5,
   },
 ]

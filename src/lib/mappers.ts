@@ -1,4 +1,4 @@
-import type { CaseStudy, Inquiry, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, Expert, Inquiry, Showcase, SiteStat } from "@/lib/types"
 
 /* DB 행(snake_case) → 앱 타입(camelCase) 변환 */
 
@@ -46,6 +46,26 @@ export function toShowcase(r: Row): Showcase {
     clientType: r.client_type as Showcase["clientType"],
     description: str(r.description),
     imageUrl: strOrNull(r.image_url),
+    isPublished: Boolean(r.is_published),
+    isSample: false,
+    sortOrder: Number(r.sort_order ?? 0),
+  }
+}
+
+const strArr = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : [])
+
+export function toExpert(r: Row): Expert {
+  return {
+    id: str(r.id),
+    name: str(r.name),
+    title: str(r.title),
+    areas: strArr(r.areas).filter((a): a is Expert["areas"][number] => a === "education" || a === "ax"),
+    tags: strArr(r.tags),
+    summary: str(r.summary),
+    photoUrl: strOrNull(r.photo_url),
+    profile: strArr(r.profile),
+    career: strArr(r.career),
+    highlights: strArr(r.highlights),
     isPublished: Boolean(r.is_published),
     isSample: false,
     sortOrder: Number(r.sort_order ?? 0),

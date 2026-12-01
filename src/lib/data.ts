@@ -1,9 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache"
-import { seedCases, seedShowcases, seedStats } from "@/content/seed"
-import { toCase, toShowcase, toStat } from "@/lib/mappers"
+import { seedCases, seedExperts, seedShowcases, seedStats } from "@/content/seed"
+import { toCase, toExpert, toShowcase, toStat } from "@/lib/mappers"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import type { CaseStudy, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, Expert, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * 공개 페이지용 데이터 읽기.
@@ -15,6 +15,7 @@ export const TAGS = {
   cases: "cases",
   showcases: "showcases",
   stats: "stats",
+  experts: "experts",
 } as const
 
 export async function getPublishedCases(): Promise<CaseStudy[]> {
@@ -80,4 +81,24 @@ export async function getStats(): Promise<SiteStat[]> {
     return seedStats
   }
   return data.map(toStat)
+}
+
+export async function getPublishedExperts(): Promise<Expert[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.experts)
+
+  if (!isSupabaseConfigured) return seedExperts
+
+  const { data, error } = await createPublicClient()
+    .from("experts")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+
+  if (error) {
+    console.error("[getPublishedExperts]", error.message)
+    return []
+  }
+  return data.map(toExpert)
 }

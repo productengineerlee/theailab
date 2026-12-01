@@ -117,6 +117,38 @@ drop policy if exists "showcases: 관리자 전체 권한" on public.showcases;
 create policy "showcases: 관리자 전체 권한" on public.showcases
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- ───────────── 전문가 (강사·컨설턴트) ─────────────
+create table if not exists public.experts (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null,
+  title        text not null,
+  areas        text[] not null default '{}' check (areas <@ array['education', 'ax']::text[]),
+  tags         text[] not null default '{}',
+  summary      text not null,
+  photo_url    text,
+  profile      text[] not null default '{}',
+  career       text[] not null default '{}',
+  highlights   text[] not null default '{}',
+  is_published boolean not null default false,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+drop trigger if exists experts_updated_at on public.experts;
+create trigger experts_updated_at before update on public.experts
+  for each row execute function public.set_updated_at();
+
+alter table public.experts enable row level security;
+
+drop policy if exists "experts: 공개 항목 조회" on public.experts;
+create policy "experts: 공개 항목 조회" on public.experts
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "experts: 관리자 전체 권한" on public.experts;
+create policy "experts: 관리자 전체 권한" on public.experts
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ───────────── 실적 숫자 ─────────────
 create table if not exists public.site_stats (
   key        text primary key,

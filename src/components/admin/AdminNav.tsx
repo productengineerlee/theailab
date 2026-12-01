@@ -3,13 +3,14 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Suspense } from "react"
-import { BarChart3, Bot, FolderKanban, LayoutDashboard, MessageSquareText } from "lucide-react"
+import { BarChart3, Bot, FolderKanban, LayoutDashboard, MessageSquareText, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const items = [
   { href: "/admin", label: "대시보드", icon: LayoutDashboard, exact: true },
   { href: "/admin/inquiries", label: "상담 관리", icon: MessageSquareText },
   { href: "/admin/cases", label: "레퍼런스", icon: FolderKanban },
+  { href: "/admin/experts", label: "전문가", icon: Users },
   { href: "/admin/showcases", label: "결과물 예시", icon: Bot },
   { href: "/admin/stats", label: "실적 숫자", icon: BarChart3 },
 ]
