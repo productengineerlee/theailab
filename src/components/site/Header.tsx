@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { ArrowUpRight, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { company, nav } from "@/content/site"
@@ -61,18 +61,6 @@ export function Header() {
               </Link>
             )
           })}
-          <a
-            href={company.codingxUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              "flex items-center gap-0.5 rounded-md px-3 py-2 text-[15px] font-medium transition-colors",
-              solid ? "text-foreground/60 hover:text-foreground" : "text-white/60 hover:text-white",
-            )}
-          >
-            codingx.ai
-            <ArrowUpRight className="size-3.5" />
-          </a>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -116,14 +104,6 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <a
-                  href={company.codingxUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 rounded-md px-3 py-3 text-base font-medium text-muted-foreground hover:bg-muted"
-                >
-                  codingx.ai <ArrowUpRight className="size-4" />
-                </a>
                 <Button asChild className="mt-4">
                   <Link href="/contact" onClick={() => setOpen(false)}>
                     상담 요청

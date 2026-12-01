@@ -9,7 +9,10 @@ import { ConsultBand } from "@/components/site/ConsultBand"
 import { DraftBadge } from "@/components/site/DraftBadge"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
+import { AiFoundation } from "@/components/site/AiFoundation"
 import {
+  aice,
+  aiFoundation,
   codingx,
   company,
   educationFormats,
@@ -54,8 +57,14 @@ export default async function EducationPage() {
         </div>
       </Section>
 
-      {/* 고객 유형별 프로그램 */}
+      {/* 두 가지 AI 역량 */}
       <Section tone="muted">
+        <SectionHeader eyebrow="교육 역량" title={aiFoundation.title} description={aiFoundation.description} />
+        <AiFoundation />
+      </Section>
+
+      {/* 고객 유형별 프로그램 */}
+      <Section id="programs">
         <SectionHeader eyebrow="프로그램" title="대상에 맞춘 교육 프로그램" draft={programs.draft} />
         <div className="space-y-12">
           {programs.groups.map((g) => {
@@ -67,7 +76,7 @@ export default async function EducationPage() {
                 </h3>
                 <div className="grid gap-4 md:grid-cols-2">
                   {g.items.map((p) => (
-                    <div key={p.name} className="flex flex-col rounded-xl bg-white p-6 shadow-sm">
+                    <div key={p.name} className="flex flex-col rounded-xl border bg-white p-6">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="outline">{p.target}</Badge>
                         <Badge className="border-0 bg-brand-soft text-brand">{p.format}</Badge>
@@ -91,7 +100,7 @@ export default async function EducationPage() {
       </Section>
 
       {/* 대표 커리큘럼 */}
-      <Section>
+      <Section tone="muted">
         <SectionHeader
           eyebrow="커리큘럼"
           title={sampleCurriculum.title}
@@ -100,7 +109,7 @@ export default async function EducationPage() {
         />
         <div className="grid gap-6 lg:grid-cols-2">
           {sampleCurriculum.days.map((d) => (
-            <div key={d.day} className="overflow-hidden rounded-xl border">
+            <div key={d.day} className="overflow-hidden rounded-xl border bg-white">
               <p className="bg-primary px-6 py-3 font-bold text-primary-foreground">{d.day}</p>
               <ul className="divide-y">
                 {d.modules.map((m) => (
@@ -117,6 +126,79 @@ export default async function EducationPage() {
               </ul>
             </div>
           ))}
+        </div>
+      </Section>
+
+      {/* AICE 분석형 AI 교육 + codingx.ai */}
+      <Section id="aice">
+        <SectionHeader eyebrow={aice.eyebrow} title={aice.title} description={aice.description} draft={aice.draft} />
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {aice.levels.map((l) => (
+                <div key={l.name} className="rounded-xl border p-6">
+                  <p className="text-lg font-bold">{l.name}</p>
+                  <p className="mt-1 text-sm font-medium text-brand">{l.target}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{l.body}</p>
+                </div>
+              ))}
+            </div>
+            <dl className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
+              {aice.highlights.map((h) => (
+                <div key={h.label} className="bg-white p-5">
+                  <dt className="text-xs text-muted-foreground">{h.label}</dt>
+                  <dd className="mt-1 font-semibold">{h.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="rounded-xl bg-brand-soft p-6">
+              <p className="font-bold">AICE 교육이 AX로 이어지는 방식</p>
+              <ol className="mt-4 space-y-3">
+                {aice.bridge.map((b, i) => (
+                  <li key={b} className="flex gap-3 text-sm">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
+                      {i + 1}
+                    </span>
+                    {b}
+                  </li>
+                ))}
+              </ol>
+              <Button asChild variant="link" className="mt-3 px-0">
+                <Link href="/ax">
+                  AX 서비스 보기 <ArrowRight />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* codingx.ai: 메뉴 대신 AICE 실습 플랫폼으로 본문에서 소개 */}
+          <div className="flex flex-col rounded-2xl bg-ink p-7 text-white md:p-8">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/images/codingx-logo.webp"
+                alt="codingx.ai"
+                width={100}
+                height={21}
+                className="h-5 w-auto brightness-0 invert"
+              />
+              <DraftBadge when={codingx.draft} />
+            </div>
+            <p className="mt-5 text-sm font-semibold text-indigo-200">{codingx.tagline}</p>
+            <p className="mt-2 leading-relaxed text-white/75">{codingx.description}</p>
+            <ul className="mt-6 space-y-2.5">
+              {codingx.features.map((f) => (
+                <li key={f} className="flex gap-2 text-sm">
+                  <Check className="mt-0.5 size-4 shrink-0 text-indigo-200" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <Button asChild className="mt-auto w-fit bg-white text-primary hover:bg-white/90 max-lg:mt-8">
+              <a href={company.codingxUrl} target="_blank" rel="noopener noreferrer">
+                codingx.ai 둘러보기 <ArrowUpRight />
+              </a>
+            </Button>
+          </div>
         </div>
       </Section>
 
@@ -171,31 +253,6 @@ export default async function EducationPage() {
               </ul>
             </div>
           ))}
-        </div>
-      </Section>
-
-      {/* codingx.ai */}
-      <Section className="pt-0 md:pt-0">
-        <div className="flex flex-col gap-6 rounded-2xl bg-ink p-8 text-white md:flex-row md:items-center md:justify-between md:p-12">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/images/codingx-logo.webp"
-                alt="codingx.ai"
-                width={100}
-                height={21}
-                className="h-5 w-auto brightness-0 invert"
-              />
-              <DraftBadge when={codingx.draft} />
-            </div>
-            <h2 className="mt-4 text-2xl font-bold md:text-3xl">{codingx.title}</h2>
-            <p className="mt-3 text-white/70">{codingx.description}</p>
-          </div>
-          <Button asChild size="lg" className="w-fit bg-white text-primary hover:bg-white/90">
-            <a href={company.codingxUrl} target="_blank" rel="noopener noreferrer">
-              codingx.ai 바로가기 <ArrowUpRight />
-            </a>
-          </Button>
         </div>
       </Section>
 

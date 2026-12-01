@@ -96,7 +96,7 @@ export default function AxPage() {
           title="교육 회사가 하는 AX는 다릅니다"
           description="진단 보고서로 끝나는 컨설팅이 아니라, 구성원이 직접 바꾸고 조직에 남는 AX를 만듭니다."
         />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {differentiators.map((d, i) => (
             <div key={d.title} className="rounded-xl border p-7">
               <span className="text-4xl font-bold text-brand/25">{i + 1}</span>

@@ -8,7 +8,8 @@ import { Section, SectionHeader } from "@/components/site/Section"
 import { ShowcaseCard } from "@/components/site/ShowcaseCard"
 import { StatsRow } from "@/components/site/StatsRow"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
-import { approach, hero, pilotPartner, problems, segments, workflow } from "@/content/site"
+import { AiFoundation } from "@/components/site/AiFoundation"
+import { aiFoundation, approach, hero, pilotPartner, problems, segments, workflow } from "@/content/site"
 import { getPublishedCases, getPublishedShowcases, getStats } from "@/lib/data"
 
 const segmentIcon = {
@@ -98,6 +99,16 @@ export default async function HomePage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      {/* 5-1. AI 역량 기반: 분석형(AICE) + 생성형 → AX */}
+      <Section>
+        <SectionHeader
+          eyebrow="교육 역량"
+          title={aiFoundation.title}
+          description={aiFoundation.description}
+        />
+        <AiFoundation />
       </Section>
 
       {/* 6. 워크플로우 요약 */}
