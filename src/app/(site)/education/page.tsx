@@ -316,6 +316,7 @@ export default async function EducationPage() {
       )}
 
       <ConsultBand
+        inquiryType="education"
         title="우리 조직에 맞는 교육을 설계해 드립니다"
         description="대상, 인원, 일정과 다루고 싶은 업무를 알려 주세요."
       />

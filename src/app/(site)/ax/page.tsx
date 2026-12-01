@@ -214,6 +214,7 @@ export default function AxPage() {
       </Section>
 
       <ConsultBand
+        inquiryType="ax"
         title="무료 상담으로 AX를 시작하세요"
         description="담당자가 1영업일 안에 연락드립니다. 상담은 무료이며 계약 의무가 없습니다."
       />
