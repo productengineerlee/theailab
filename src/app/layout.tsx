@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full antialiased">
+    // data-scroll-behavior: 페이지 이동 때는 부드러운 스크롤을 끄고 바로 맨 위로 이동 (Next.js 16)
+    <html lang="ko" className="h-full antialiased" data-scroll-behavior="smooth">
       <head>
         <link
           rel="stylesheet"
