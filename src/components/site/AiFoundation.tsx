@@ -1,8 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, BarChart3, Bot, Check, Plus } from "lucide-react"
+import { ArrowRight, ArrowUpRight, BarChart3, Bot, Check, Plus } from "lucide-react"
 import { aiFoundation, company } from "@/content/site"
-import { cn } from "@/lib/utils"
 
 const icons = { analytic: BarChart3, generative: Bot } as const
 
@@ -78,25 +77,6 @@ export function AiFoundation({ showLinks = true }: { showLinks?: boolean }) {
             </div>
           )
         })}
-      </div>
-
-      <div className="flex justify-center py-3 text-brand" aria-hidden>
-        <ArrowDown className="size-5" />
-      </div>
-
-      <div className={cn("rounded-2xl bg-ink p-7 text-white md:flex md:items-center md:justify-between md:p-8")}>
-        <div className="max-w-2xl">
-          <p className="text-xl font-bold md:text-2xl">{aiFoundation.result.title}</p>
-          <p className="mt-2 text-white/70">{aiFoundation.result.body}</p>
-        </div>
-        {showLinks && (
-          <Link
-            href="/ax"
-            className="mt-5 inline-flex items-center gap-1 rounded-md bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-white/90 md:mt-0"
-          >
-            AX 서비스 보기 <ArrowRight className="size-4" />
-          </Link>
-        )}
       </div>
     </div>
   )
