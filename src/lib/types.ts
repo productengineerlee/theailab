@@ -30,6 +30,27 @@ export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = {
 }
 
 /** 레퍼런스(교육 / 교육형 AX / AX 구축) */
+/** 레퍼런스 상세의 과정 구성표 한 줄 */
+export interface CurriculumRow {
+  /** 구분. 예: 1일차, 교수 트랙 */
+  session: string
+  /** 시간. 예: 3시간, 09:00–12:00 */
+  time: string
+  /** 주제 */
+  topic: string
+  /** 세부 내용 */
+  content: string
+}
+
+/** 레퍼런스 대표 결과물. url은 올린 파일 주소이거나 외부 링크입니다. */
+export interface CaseOutput {
+  title: string
+  description: string | null
+  url: string | null
+  /** true면 올린 파일(내려받기), false면 외부 링크 */
+  isFile: boolean
+}
+
 export interface CaseStudy {
   id: string
   slug: string
@@ -49,7 +70,11 @@ export interface CaseStudy {
   summary: string
   challenge: string | null
   approach: string | null
-  outputs: string[]
+  /** 과정 구성표 */
+  curriculum: CurriculumRow[]
+  outputs: CaseOutput[]
+  /** 현장 사진 주소 */
+  photos: string[]
   impact: string | null
   testimonial: string | null
   coverImageUrl: string | null

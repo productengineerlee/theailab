@@ -1,4 +1,4 @@
-import type { CaseStudy, Expert, Inquiry, Showcase, SiteStat } from "@/lib/types"
+import type { CaseOutput, CaseStudy, CurriculumRow, Expert, Inquiry, Showcase, SiteStat } from "@/lib/types"
 
 /* DB 행(snake_case) → 앱 타입(camelCase) 변환 */
 
@@ -7,6 +7,32 @@ type Row = Record<string, unknown>
 const str = (v: unknown) => (typeof v === "string" ? v : "")
 const strOrNull = (v: unknown) => (typeof v === "string" && v !== "" ? v : null)
 const numOrNull = (v: unknown) => (typeof v === "number" ? v : v == null || v === "" ? null : Number(v))
+const strArr = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : [])
+const objArr = (v: unknown) =>
+  Array.isArray(v) ? (v as unknown[]).filter((x): x is Row => typeof x === "object" && x !== null) : []
+
+function toCurriculum(v: unknown): CurriculumRow[] {
+  return objArr(v).map((o) => ({
+    session: str(o.session),
+    time: str(o.time),
+    topic: str(o.topic),
+    content: str(o.content),
+  }))
+}
+
+/** output_items(jsonb)를 우선 쓰고, 없으면 예전 outputs(text[]) 제목만 씁니다. */
+function toOutputs(items: unknown, legacy: unknown): CaseOutput[] {
+  const list = objArr(items)
+  if (list.length > 0) {
+    return list.map((o) => ({
+      title: str(o.title),
+      description: strOrNull(o.description),
+      url: strOrNull(o.url),
+      isFile: Boolean(o.isFile),
+    }))
+  }
+  return strArr(legacy).map((title) => ({ title, description: null, url: null, isFile: false }))
+}
 
 export function toCase(r: Row): CaseStudy {
   return {
@@ -27,7 +53,9 @@ export function toCase(r: Row): CaseStudy {
     summary: str(r.summary),
     challenge: strOrNull(r.challenge),
     approach: strOrNull(r.approach),
-    outputs: Array.isArray(r.outputs) ? (r.outputs as string[]) : [],
+    curriculum: toCurriculum(r.curriculum),
+    outputs: toOutputs(r.output_items, r.outputs),
+    photos: strArr(r.photo_urls),
     impact: strOrNull(r.impact),
     testimonial: strOrNull(r.testimonial),
     coverImageUrl: strOrNull(r.cover_image_url),
@@ -52,7 +80,6 @@ export function toShowcase(r: Row): Showcase {
   }
 }
 
-const strArr = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : [])
 
 export function toExpert(r: Row): Expert {
   return {

@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     serverActions: {
-      // 어드민에서 로고·대표 이미지 업로드 허용 (이미지당 최대 4MB 기준)
-      bodySizeLimit: "10mb",
+      // 어드민 업로드 허용: 이미지 4MB, 결과물 파일 10MB, 현장 사진 여러 장을 한 번에 저장
+      bodySizeLimit: "50mb",
     },
   },
   turbopack: {

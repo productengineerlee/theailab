@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin"
 import { TAGS } from "@/lib/data"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
-import type { CaseType, ClientType, ExpertArea, InquiryStatus } from "@/lib/types"
+import type { CaseOutput, CaseType, ClientType, CurriculumRow, ExpertArea, InquiryStatus } from "@/lib/types"
 
 export interface FormState {
   status: "idle" | "success" | "error"
@@ -88,6 +88,73 @@ async function uploadImage(
   return supabase.storage.from("media").getPublicUrl(path).data.publicUrl
 }
 
+/* ───────────── 결과물 파일 업로드 ───────────── */
+
+const MAX_FILE = 10 * 1024 * 1024
+const FILE_EXT = ["pdf", "ppt", "pptx", "doc", "docx", "xls", "xlsx", "hwp", "hwpx", "zip", "png", "jpg", "jpeg", "webp", "gif", "mp4"]
+
+async function uploadFile(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  file: FormDataEntryValue | null,
+  folder: string,
+): Promise<string | null> {
+  if (!(file instanceof File) || file.size === 0) return null
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? ""
+  if (!FILE_EXT.includes(ext)) throw new Error(`올릴 수 없는 파일 형식입니다: ${file.name}`)
+  if (file.size > MAX_FILE) throw new Error(`파일은 10MB 이하만 올릴 수 있습니다: ${file.name}`)
+
+  // 저장 경로는 영문으로 만들고, 원래 파일 이름은 내려받을 때 쓰도록 쿼리로 남깁니다.
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage
+    .from("media")
+    .upload(path, file, { contentType: file.type || "application/octet-stream" })
+  if (error) throw new Error(`파일 업로드 실패: ${error.message}`)
+  return supabase.storage.from("media").getPublicUrl(path, { download: file.name }).data.publicUrl
+}
+
+/** 같은 이름으로 여러 번 들어온 칸을 순서대로 읽습니다. */
+const all = (fd: FormData, key: string) => fd.getAll(key).map((v) => (typeof v === "string" ? v.trim() : ""))
+
+function readCurriculum(fd: FormData): CurriculumRow[] {
+  const session = all(fd, "curSession")
+  const time = all(fd, "curTime")
+  const topic = all(fd, "curTopic")
+  const content = all(fd, "curContent")
+  return session
+    .map((s, i) => ({ session: s, time: time[i] ?? "", topic: topic[i] ?? "", content: content[i] ?? "" }))
+    .filter((r) => r.session || r.time || r.topic || r.content)
+}
+
+async function readOutputs(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  fd: FormData,
+): Promise<CaseOutput[]> {
+  const titles = all(fd, "outTitle")
+  const descs = all(fd, "outDesc")
+  const links = all(fd, "outUrl")
+  const kept = all(fd, "outFileUrl")
+  const files = fd.getAll("outFile")
+  const result: CaseOutput[] = []
+  for (let i = 0; i < titles.length; i++) {
+    if (!titles[i]) continue
+    const uploaded = await uploadFile(supabase, files[i] ?? null, "outputs")
+    const fileUrl = uploaded ?? (kept[i] || null)
+    const link = links[i] || null
+    if (link && !/^https?:\/\//.test(link)) {
+      throw new Error(`결과물 링크는 http:// 또는 https://로 시작해야 합니다: ${titles[i]}`)
+    }
+    result.push({
+      title: titles[i],
+      description: descs[i] || null,
+      url: fileUrl ?? link,
+      isFile: fileUrl != null,
+    })
+  }
+  return result
+}
+
+const MAX_PHOTOS = 12
+
 /* ───────────── 레퍼런스 ───────────── */
 
 export async function saveCase(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
@@ -103,9 +170,20 @@ export async function saveCase(id: string | null, _prev: FormState, fd: FormData
 
   let logoUrl: string | null
   let coverUrl: string | null
+  let outputs: CaseOutput[]
+  const photos = all(fd, "photos").filter(Boolean)
   try {
     logoUrl = (await uploadImage(supabase, fd.get("logoFile"), "logos")) ?? textOrNull(fd, "clientLogoUrl")
     coverUrl = (await uploadImage(supabase, fd.get("coverFile"), "covers")) ?? textOrNull(fd, "coverImageUrl")
+    const newPhotos = fd.getAll("photoFiles").filter((f): f is File => f instanceof File && f.size > 0)
+    if (photos.length + newPhotos.length > MAX_PHOTOS) {
+      return { status: "error", message: `현장 사진은 ${MAX_PHOTOS}장까지 올릴 수 있습니다.` }
+    }
+    for (const f of newPhotos) {
+      const url = await uploadImage(supabase, f, "photos")
+      if (url) photos.push(url)
+    }
+    outputs = await readOutputs(supabase, fd)
   } catch (e) {
     return { status: "error", message: (e as Error).message }
   }
@@ -127,10 +205,10 @@ export async function saveCase(id: string | null, _prev: FormState, fd: FormData
     summary: text(fd, "summary"),
     challenge: textOrNull(fd, "challenge"),
     approach: textOrNull(fd, "approach"),
-    outputs: text(fd, "outputs")
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean),
+    outputs: outputs.map((o) => o.title),
+    output_items: outputs,
+    curriculum: readCurriculum(fd),
+    photo_urls: photos,
     impact: textOrNull(fd, "impact"),
     testimonial: textOrNull(fd, "testimonial"),
     cover_image_url: coverUrl,

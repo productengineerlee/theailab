@@ -64,7 +64,10 @@ create table if not exists public.cases (
   summary         text not null,
   challenge       text,
   approach        text,
-  outputs         text[] not null default '{}',
+  outputs         text[] not null default '{}', -- 예전 결과물 제목 목록 (output_items가 비어 있을 때만 사용)
+  output_items    jsonb not null default '[]',  -- [{title, description, url, isFile}]
+  curriculum      jsonb not null default '[]',  -- [{session, time, topic, content}]
+  photo_urls      text[] not null default '{}', -- 현장 사진
   impact          text,
   testimonial     text,
   cover_image_url text,
@@ -74,6 +77,11 @@ create table if not exists public.cases (
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+
+-- 이미 만든 테이블에도 현장 사진·과정 구성표·결과물(파일/링크) 열을 더합니다.
+alter table public.cases add column if not exists output_items jsonb not null default '[]';
+alter table public.cases add column if not exists curriculum jsonb not null default '[]';
+alter table public.cases add column if not exists photo_urls text[] not null default '{}';
 
 drop trigger if exists cases_updated_at on public.cases;
 create trigger cases_updated_at before update on public.cases

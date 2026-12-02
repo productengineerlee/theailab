@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useActionState } from "react"
 import { Loader2 } from "lucide-react"
 import { saveCase, type FormState } from "@/app/actions/admin"
+import { CurriculumEditor, OutputsEditor, PhotosEditor } from "@/components/admin/CaseDetailFields"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -135,9 +136,6 @@ export function CaseForm({ item }: { item?: CaseStudy }) {
             <F id="approach" label="진행 내용">
               <Textarea id="approach" name="approach" rows={4} defaultValue={item?.approach ?? ""} />
             </F>
-            <F id="outputs" label="대표 결과물" hint="한 줄에 하나씩">
-              <Textarea id="outputs" name="outputs" rows={4} defaultValue={item?.outputs.join("\n") ?? ""} />
-            </F>
             <F id="impact" label="성과">
               <Textarea id="impact" name="impact" rows={3} defaultValue={item?.impact ?? ""} />
             </F>
@@ -146,6 +144,9 @@ export function CaseForm({ item }: { item?: CaseStudy }) {
             </F>
           </CardContent>
         </Card>
+
+        <CurriculumEditor initial={item?.curriculum ?? []} />
+        <OutputsEditor initial={item?.outputs ?? []} />
       </div>
 
       <div className="space-y-6">
@@ -216,6 +217,8 @@ export function CaseForm({ item }: { item?: CaseStudy }) {
             </F>
           </CardContent>
         </Card>
+
+        <PhotosEditor initial={item?.photos ?? []} />
       </div>
     </form>
   )

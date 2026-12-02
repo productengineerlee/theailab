@@ -1,4 +1,4 @@
-import type { CaseStudy, Expert, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, CurriculumRow, Expert, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * Supabase가 연결되지 않았을 때 보여 줄 예시 데이터입니다.
@@ -16,6 +16,8 @@ const base = {
   clientLogoUrl: null,
   coverImageUrl: null,
   testimonial: null,
+  photos: [] as string[],
+  curriculum: [] as CurriculumRow[],
   isPublished: true,
   isSample: true,
 } as const
@@ -41,7 +43,18 @@ export const seedCases: CaseStudy[] = [
       "챗봇 수준의 활용에 머물러 실제 업무 변화로 이어지지 않았고, 개인정보와 학문 윤리를 지키는 공통 기준이 필요했습니다.",
     approach:
       "교수 트랙과 직원 트랙을 나눠 각 12시간 운영했습니다. 1일차에는 에이전트 원리와 직무별 실습, 2일차에는 도구 연결과 안전한 활용을 다루고 각자 업무 1건을 시범 구축했습니다.",
-    outputs: ["수업 설계 에이전트", "연구 문헌 요약 에이전트", "행정 문서 초안 에이전트", "부서 정기 보고 자동화"],
+    curriculum: [
+      { session: "1일차", time: "3시간", topic: "AI 에이전트 원리", content: "생성형 AI와 에이전트의 차이, 업무 자동화 사례" },
+      { session: "1일차", time: "3시간", topic: "직무별 실습", content: "교수: 수업 설계·연구 / 직원: 행정 문서·보고" },
+      { session: "2일차", time: "3시간", topic: "도구 연결과 안전한 활용", content: "문서·데이터 연결, 개인정보·학문 윤리 기준" },
+      { session: "2일차", time: "3시간", topic: "1인 1에이전트 시범 구축", content: "각자 업무 1건을 골라 에이전트로 만들고 발표" },
+    ],
+    outputs: [
+      { title: "수업 설계 에이전트", description: "학습목표를 넣으면 주차별 자료 초안을 만듭니다.", url: null, isFile: false },
+      { title: "연구 문헌 요약 에이전트", description: "논문을 요약하고 핵심 쟁점을 정리합니다.", url: null, isFile: false },
+      { title: "행정 문서 초안 에이전트", description: "공문·안내문 초안을 양식에 맞춰 씁니다.", url: null, isFile: false },
+      { title: "부서 정기 보고 자동화", description: "흩어진 자료를 모아 주간 보고 초안을 만듭니다.", url: null, isFile: false },
+    ],
     impact: "부서별 반복 업무 자동화 후보와 절감 효과 추정치를 정리해 다음 단계 과제 선별에 활용합니다.",
     hasDetailPage: true,
     sortOrder: 1,
@@ -64,7 +77,12 @@ export const seedCases: CaseStudy[] = [
     summary: "부서별 반복 업무를 하나씩 골라 에이전트로 시범 구축하고, 확산할 과제를 선별했습니다.",
     challenge: "AI 도구 계정은 배포했지만 사용률이 낮고, 어떤 업무에 써야 할지 기준이 없었습니다.",
     approach: "부서별로 반복 업무를 분석하고, 보고서·회의록·데이터 취합 에이전트를 실습한 뒤 각자 업무에 적용했습니다.",
-    outputs: ["주간 영업 보고 초안", "인사 규정 문의 답변 초안", "월간 비용 현황 리포트"],
+    outputs: ["주간 영업 보고 초안", "인사 규정 문의 답변 초안", "월간 비용 현황 리포트"].map((title) => ({
+      title,
+      description: null,
+      url: null,
+      isFile: false,
+    })),
     impact: "교육 결과물 40건 중 확산 가능성이 높은 과제 5건을 선별했습니다.",
     hasDetailPage: true,
     sortOrder: 2,
@@ -219,13 +237,42 @@ export const seedExperts: Expert[] = [
     sortOrder: 1,
   },
   {
-    ...nameOnly("expert-2", "lee-sangmin", "이상민", "더에이아이랩 주식회사", 2),
+    ...nameOnly("expert-2", "lee-sangmin", "이상민", "더에이아이랩 이사 · AI 교육 강사", 2),
     photoUrl: "/images/experts/lee-sangmin.webp",
     areas: ["education", "ax"],
-    profile: ["서울대학교 산업공학 박사 수료"],
+    tags: ["데이터 분석", "인공지능", "ChatGPT", "AICE"],
+    summary: "데이터 분석·인공지능·ChatGPT·AICE 과정을 직접 개발하고 가르칩니다.",
+    profile: [
+      "서울대학교 산업공학 석박사통합과정 박사 수료 (2000.03–2004.02)",
+      "서울대학교 산업공학 학사 (1995.03–2000.02)",
+    ],
+    career: ["현) 더에이아이랩 강사(이사), 과정 개발 및 강의 (2022.03–)"],
+    highlights: [
+      "2024년 과학기술정보통신부 호남권 ICT이노베이션 우수강사 시상",
+      "2025년 서울시 서초구 청년 대상 AICE Basic 과정: 합격률 96%, 만족도 100%",
+    ],
   },
   // 이름만 확정된 전문가. 직함·소개·약력은 확인되는 대로 채웁니다. [확정 필요]
-  nameOnly("expert-3", "jeong-wonjung", "정원중", "", 3),
+  {
+    ...nameOnly("expert-3", "jeong-wonjun", "정원준", "퀀팃 금융모델본부 전략모델링", 3),
+    tags: ["데이터 분석", "금융 데이터", "회귀분석", "React Native"],
+    summary: "금융공학 석사이자 회계법인·컨설팅 출신으로, 데이터 분석과 실무 문제 해결을 가르칩니다.",
+    profile: [
+      "한국과학기술원(KAIST) 대학원 금융공학과 석사 (2018.02–2020.01)",
+      "연세대학교 경제학과 학사 (2014.03–2016.08)",
+      "웅지세무대학교 회계정보학과 전문학사 (2007.02–2009.02)",
+      "ADsP(데이터분석 준전문가) 자격 보유",
+    ],
+    career: [
+      "현) 퀀팃 금융모델본부 전략모델링 (2022.08–)",
+      "큐비어스 평가모델본부 책임연구원 (2021.12–2022.07)",
+      "키스자산평가 금융컨설팅실 과장 (2019.12–2021.10)",
+      "삼정회계법인 Banking&Finance1 Senior (2016.07–2018.02)",
+      "대한민국 공군 공군본부 감사과 중위 (2011.07–2014.06)",
+      "국가회계지원단 국가보훈처 파견 지원단원 (2010.02–2010.05)",
+    ],
+    highlights: ["React Native를 활용한 모바일 앱 개발 (오즈코딩스쿨, 웹 개발 초격차 캠프)"],
+  },
   nameOnly("expert-4", "lee-jumin", "이주민", "경희사이버대학교 교수", 4),
   nameOnly("expert-5", "yoon-suyeon", "윤수연", "국민대학교 교수", 5),
   nameOnly("expert-6", "park-jeongho", "박정호", "", 6),
