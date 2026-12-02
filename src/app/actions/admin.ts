@@ -216,6 +216,10 @@ export async function saveExpert(id: string | null, _prev: FormState, fd: FormDa
     .map(String)
     .filter((a): a is ExpertArea => a === "education" || a === "ax")
   if (areas.length === 0) return { status: "error", message: "담당 분야를 하나 이상 선택해 주세요." }
+  const slug = text(fd, "slug").toLowerCase()
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    return { status: "error", message: "주소(slug)는 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다." }
+  }
 
   let photoUrl: string | null
   try {
@@ -225,6 +229,7 @@ export async function saveExpert(id: string | null, _prev: FormState, fd: FormDa
   }
 
   const row = {
+    slug,
     name: text(fd, "name"),
     title: text(fd, "title"),
     areas,
@@ -243,7 +248,10 @@ export async function saveExpert(id: string | null, _prev: FormState, fd: FormDa
   const { error } = id
     ? await supabase.from("experts").update(row).eq("id", id)
     : await supabase.from("experts").insert(row)
-  if (error) return { status: "error", message: error.message }
+  if (error) {
+    const dup = error.code === "23505"
+    return { status: "error", message: dup ? "같은 주소(slug)를 쓰는 전문가가 이미 있습니다." : error.message }
+  }
 
   updateTag(TAGS.experts)
   redirect("/admin/experts")

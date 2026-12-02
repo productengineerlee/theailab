@@ -120,6 +120,7 @@ create policy "showcases: 관리자 전체 권한" on public.showcases
 -- ───────────── 전문가 (강사·컨설턴트) ─────────────
 create table if not exists public.experts (
   id           uuid primary key default gen_random_uuid(),
+  slug         text unique,
   name         text not null,
   title        text not null,
   areas        text[] not null default '{}' check (areas <@ array['education', 'ax']::text[]),
@@ -134,6 +135,10 @@ create table if not exists public.experts (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
+
+-- 이미 만든 테이블에도 상세 페이지 주소(slug) 열을 더합니다.
+alter table public.experts add column if not exists slug text;
+create unique index if not exists experts_slug_key on public.experts (slug);
 
 drop trigger if exists experts_updated_at on public.experts;
 create trigger experts_updated_at before update on public.experts

@@ -83,6 +83,8 @@ export const EXPERT_AREA_LABEL: Record<ExpertArea, string> = {
 /** 강사·컨설턴트 (전문가 페이지) */
 export interface Expert {
   id: string
+  /** 상세 페이지 주소. 예: kwon-sujeong → /experts/kwon-sujeong */
+  slug: string
   name: string
   /** 직함. 예: 수석 강사, AX 컨설턴트 */
   title: string

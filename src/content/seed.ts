@@ -168,9 +168,10 @@ export const seedShowcases: Showcase[] = [
 const expertBase = { photoUrl: null, isPublished: true, isSample: true } as const
 
 /** 이름(과 소속)만 정해진 전문가 항목 */
-function nameOnly(id: string, name: string, title: string, sortOrder: number): Expert {
+function nameOnly(id: string, slug: string, name: string, title: string, sortOrder: number): Expert {
   return {
     id,
+    slug,
     name,
     title,
     areas: ["education"], // [확정 필요] 분야
@@ -190,6 +191,7 @@ export const seedExperts: Expert[] = [
   {
     ...expertBase,
     id: "expert-1",
+    slug: "kwon-sujeong",
     name: "권수정",
     title: "프롬인사이트 대표 · AI 교육 강사",
     photoUrl: "/images/experts/kwon-sujeong.png",
@@ -217,16 +219,16 @@ export const seedExperts: Expert[] = [
     sortOrder: 1,
   },
   {
-    ...nameOnly("expert-2", "이상민", "더에이아이랩 주식회사", 2),
+    ...nameOnly("expert-2", "lee-sangmin", "이상민", "더에이아이랩 주식회사", 2),
     photoUrl: "/images/experts/lee-sangmin.webp",
     areas: ["education", "ax"],
     profile: ["서울대학교 산업공학 박사 수료"],
   },
   // 이름만 확정된 전문가. 직함·소개·약력은 확인되는 대로 채웁니다. [확정 필요]
-  nameOnly("expert-3", "정원중", "", 3),
-  nameOnly("expert-4", "이주민", "경희사이버대학교 교수", 4),
-  nameOnly("expert-5", "윤수연", "국민대학교 교수", 5),
-  nameOnly("expert-6", "박정호", "", 6),
-  nameOnly("expert-7", "차성재", "", 7),
-  nameOnly("expert-9", "조우연", "", 8),
+  nameOnly("expert-3", "jeong-wonjung", "정원중", "", 3),
+  nameOnly("expert-4", "lee-jumin", "이주민", "경희사이버대학교 교수", 4),
+  nameOnly("expert-5", "yoon-suyeon", "윤수연", "국민대학교 교수", 5),
+  nameOnly("expert-6", "park-jeongho", "박정호", "", 6),
+  nameOnly("expert-7", "cha-seongjae", "차성재", "", 7),
+  nameOnly("expert-9", "jo-wooyeon", "조우연", "", 8),
 ]

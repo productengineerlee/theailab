@@ -492,17 +492,28 @@ export const sampleCurriculum = {
   ],
 }
 
-export const educationFormats = [
-  { title: "오프라인 실습", body: "고객 기관의 실습실 또는 지정 장소에서 진행합니다." },
-  { title: "온라인 라이브", body: "실시간 화상 강의로 전국 어디서나 참여합니다." },
-  { title: "혼합형", body: "사전 온라인 학습과 오프라인 실습을 결합합니다." },
-]
+/** 커리큘럼 아래에 한 줄로 남기는 교육 형태 안내 */
+export const educationFormatNote =
+  "교육은 오프라인 실습, 온라인 라이브, 두 방식을 섞은 혼합형 중 현장에 맞는 형태로 진행합니다."
 
 export const educationOutputs = [
   { title: "업무 설계 캔버스", body: "자동화할 업무의 입력, 처리, 결과, 확인 지점을 정리한 설계서" },
   { title: "시범 구축한 에이전트", body: "수강생이 자기 업무 1건에 직접 적용해 본 에이전트" },
   { title: "절감 효과 추정", body: "업무별 예상 절감 시간과 확산 가능성 정리" },
 ]
+
+/** 교육 후 결과물 섹션: 세 결과물이 AX 과제 선별로 이어지는 흐름 */
+export const educationOutcome = {
+  title: "교육이 AX의 첫 단계가 됩니다",
+  description: "교육이 끝나면 조직에 세 가지 결과물이 남고, 이를 바탕으로 실제로 구축할 AX 과제를 고릅니다.",
+  next: {
+    label: "다음 단계",
+    title: "AX 과제 선별",
+    body: "결과물 중 효과가 크고 확산 가능한 과제를 골라 파일럿 구축으로 이어갑니다.",
+    cta: "AX 진행 방식 보기",
+    href: "/ax?step=3#workflow",
+  },
+}
 
 /** codingx.ai: 메뉴에는 두지 않고 AICE 교육 본문 안에서 실습 플랫폼으로 소개 */
 export const codingx = {

@@ -1,7 +1,19 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Building2,
+  Check,
+  ChevronRight,
+  ClipboardList,
+  GraduationCap,
+  Landmark,
+  Rocket,
+  TrendingUp,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
@@ -16,8 +28,9 @@ import {
   codingx,
   courseRoadmap,
   company,
-  educationFormats,
+  educationFormatNote,
   educationIntro,
+  educationOutcome,
   educationOutputs,
   programs,
   sampleCurriculum,
@@ -30,6 +43,8 @@ export const metadata: Metadata = {
 }
 
 const groupIcon = { company: Building2, university: GraduationCap, public: Landmark } as const
+/** educationOutputs 순서: 업무 설계 캔버스, 시범 구축한 에이전트, 절감 효과 추정 */
+const outputIcons = [ClipboardList, Bot, TrendingUp] as const
 
 export default async function EducationPage() {
   const cases = (await getPublishedCases()).filter((c) => c.caseType !== "ax_build").slice(0, 3)
@@ -131,6 +146,12 @@ export default async function EducationPage() {
             </div>
           ))}
         </div>
+
+        {/* 교육 형태: 커리큘럼 아래 한 줄 안내 */}
+        <p className="mt-6 flex gap-1 text-sm text-muted-foreground">
+          <span aria-hidden>※</span>
+          {educationFormatNote}
+        </p>
       </Section>
 
       {/* AICE 분석형 AI 교육 + codingx.ai */}
@@ -239,37 +260,48 @@ export default async function EducationPage() {
         </div>
       </Section>
 
-      {/* 교육 형태 + 결과물 */}
+      {/* 교육 후 결과물 → AX 과제 선별 */}
       <Section tone="muted">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <SectionHeader eyebrow="교육 형태" title="현장에 맞춰 운영합니다" className="mb-8 md:mb-8" />
-            <div className="space-y-3">
-              {educationFormats.map((f) => (
-                <div key={f.title} className="rounded-xl bg-white p-5 shadow-sm">
-                  <p className="font-bold">{f.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{f.body}</p>
+        <SectionHeader
+          eyebrow="교육 후 결과물"
+          title={educationOutcome.title}
+          description={educationOutcome.description}
+        />
+        <ol className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          {educationOutputs.map((o, i) => {
+            const Icon = outputIcons[i]
+            return (
+              <li key={o.title} className="relative flex flex-col rounded-2xl border bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="text-sm font-bold text-muted-foreground">0{i + 1}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <SectionHeader eyebrow="교육 후 결과물" title="교육이 AX의 첫 단계가 됩니다" className="mb-8 md:mb-8" />
-            <div className="space-y-3">
-              {educationOutputs.map((o) => (
-                <div key={o.title} className="rounded-xl border-l-4 border-brand bg-white p-5 shadow-sm">
-                  <p className="font-bold">{o.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{o.body}</p>
-                </div>
-              ))}
-            </div>
-            <Button asChild variant="link" className="mt-4 px-0">
-              <Link href="/ax#workflow">
-                교육 이후 AX 진행 방식 보기 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </div>
+                <h3 className="mt-5 font-bold">{o.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{o.body}</p>
+                <ChevronRight
+                  aria-hidden
+                  className="absolute top-1/2 -right-3 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-white text-brand lg:block"
+                />
+              </li>
+            )
+          })}
+          <li className="flex flex-col rounded-2xl bg-brand p-6 text-brand-foreground">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-white/15">
+              <Rocket className="size-5" />
+            </span>
+            <p className="mt-5 text-xs font-semibold text-white/70">{educationOutcome.next.label}</p>
+            <h3 className="font-bold">{educationOutcome.next.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/80">{educationOutcome.next.body}</p>
+            <Link
+              href={educationOutcome.next.href}
+              className="mt-auto flex items-center gap-1 pt-4 text-sm font-semibold hover:underline"
+            >
+              {educationOutcome.next.cta} <ArrowRight className="size-4" />
+            </Link>
+          </li>
+        </ol>
       </Section>
 
       {/* 강사진 (전문가 미리보기) */}

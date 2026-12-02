@@ -1,4 +1,3 @@
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { partnerOrgs } from "@/content/site"
 import { cn } from "@/lib/utils"
 
@@ -14,7 +13,6 @@ export function OrgMarquee({ invert }: { invert?: boolean }) {
         )}
       >
         {partnerOrgs.title}
-        <DraftBadge when={partnerOrgs.draft} label="공개 여부 확인" />
       </p>
       <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
         <ul className="flex w-max animate-[marquee_80s_linear_infinite] motion-reduce:w-full motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-3">

@@ -57,6 +57,7 @@ const strArr = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).filter((x): 
 export function toExpert(r: Row): Expert {
   return {
     id: str(r.id),
+    slug: str(r.slug) || str(r.id),
     name: str(r.name),
     title: str(r.title),
     areas: strArr(r.areas).filter((a): a is Expert["areas"][number] => a === "education" || a === "ax"),

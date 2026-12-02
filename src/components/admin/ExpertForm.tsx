@@ -43,6 +43,9 @@ export function ExpertForm({ item }: { item?: Expert }) {
             <F id="title" label="직함 *" hint="예: 수석 강사, AX 컨설턴트">
               <Input id="title" name="title" defaultValue={item?.title} />
             </F>
+            <F id="slug" label="주소(slug) *" hint="영문 소문자·숫자·하이픈. 예: kwon-sujeong → /experts/kwon-sujeong">
+              <Input id="slug" name="slug" defaultValue={item?.slug} placeholder="kwon-sujeong" />
+            </F>
             <fieldset className="space-y-2 md:col-span-2">
               <legend className="text-sm font-medium">담당 분야 *</legend>
               <div className="flex gap-6">

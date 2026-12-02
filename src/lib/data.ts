@@ -102,3 +102,8 @@ export async function getPublishedExperts(): Promise<Expert[]> {
   }
   return data.map(toExpert)
 }
+
+export async function getExpertBySlug(slug: string): Promise<Expert | null> {
+  const experts = await getPublishedExperts()
+  return experts.find((e) => e.slug === slug) ?? null
+}
