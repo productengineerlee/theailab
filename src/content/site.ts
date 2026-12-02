@@ -548,7 +548,7 @@ export const aiFoundation = {
       title: "직접 만들고, 업무를 맡깁니다",
       body: "업무 도구를 직접 만들고, 반복 업무를 에이전트로 자동화하는 역량입니다.",
       points: ["바이브코딩으로 업무 도구 만들기", "AI 에이전트 실무", "AICE Generative"],
-      badge: "Vibe · Agent",
+      badge: "Vibe Coding · Agent",
     },
   ],
 }
