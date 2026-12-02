@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
@@ -10,108 +10,117 @@ interface PhotoGalleryProps {
   photos: string[]
   /** 사진 대체 텍스트 앞에 붙는 이름. 예: "A대학교 교육 현장" */
   label: string
+  className?: string
 }
 
-/** 현장 사진 모음. 첫 사진을 크게 보여 주고, 누르면 크게 넘겨 볼 수 있습니다. */
-export function PhotoGallery({ photos, label }: PhotoGalleryProps) {
-  const [open, setOpen] = useState<number | null>(null)
+/** 현장 사진: 큰 사진 한 장 + 아래 썸네일. 큰 사진을 누르면 전체 화면으로 넘겨 봅니다. */
+export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
+  const [current, setCurrent] = useState(0)
+  const [zoom, setZoom] = useState(false)
   if (photos.length === 0) return null
 
-  const shown = photos.slice(0, 5)
-  const rest = photos.length - shown.length
-  const move = (d: number) => setOpen((i) => (i == null ? i : (i + d + photos.length) % photos.length))
+  const count = photos.length
+  const move = (d: number) => setCurrent((i) => (i + d + count) % count)
+
+  const arrows =
+    count > 1 && (
+      <>
+        {[
+          { d: -1, Icon: ChevronLeft, side: "left-3", name: "이전 사진" },
+          { d: 1, Icon: ChevronRight, side: "right-3", name: "다음 사진" },
+        ].map(({ d, Icon, side, name }) => (
+          <button
+            key={d}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              move(d)
+            }}
+            className={cn(
+              "absolute top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-2 shadow transition hover:bg-white",
+              side,
+            )}
+            aria-label={name}
+          >
+            <Icon className="size-5" />
+          </button>
+        ))}
+      </>
+    )
 
   return (
-    <>
-      <ul
-        className={cn(
-          "grid gap-2 md:gap-3",
-          shown.length === 1 && "grid-cols-1",
-          shown.length === 2 && "grid-cols-2",
-          shown.length >= 3 && "grid-cols-2 md:h-[30rem] md:grid-cols-4 md:grid-rows-2",
-        )}
-      >
-        {shown.map((src, i) => {
-          const isLead = i === 0 && shown.length >= 3
-          const isLast = i === shown.length - 1 && rest > 0
-          return (
-            <li
-              key={`${i}-${src}`}
-              className={cn(
-                isLead && "col-span-2 md:row-span-2",
-                // 사진이 3~4장이면 마지막 칸이 비지 않게 가로로 넓힙니다.
-                shown.length === 3 && i > 0 && "md:col-span-2",
-                shown.length === 4 && i === 3 && "md:col-span-2",
-              )}
-            >
+    <div className={className}>
+      {/* 큰 사진 */}
+      <div className="group relative overflow-hidden rounded-2xl bg-muted">
+        <button
+          type="button"
+          onClick={() => setZoom(true)}
+          className="block w-full"
+          aria-label={`${label} 사진 ${current + 1} 크게 보기`}
+        >
+          <Image
+            src={photos[current]}
+            alt={`${label} ${current + 1}`}
+            width={1200}
+            height={900}
+            unoptimized
+            className="aspect-[4/3] w-full object-cover"
+          />
+        </button>
+        {arrows}
+        <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white">
+          <Expand className="size-3.5" /> {current + 1} / {count}
+        </span>
+      </div>
+
+      {/* 썸네일 */}
+      {count > 1 && (
+        <ul className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+          {photos.map((src, i) => (
+            <li key={`${i}-${src}`}>
               <button
                 type="button"
-                onClick={() => setOpen(i)}
-                className="group relative block size-full overflow-hidden rounded-xl bg-muted"
-                aria-label={`${label} 사진 ${i + 1} 크게 보기`}
+                onClick={() => setCurrent(i)}
+                aria-label={`${label} 사진 ${i + 1} 보기`}
+                aria-current={i === current}
+                className={cn(
+                  "block w-full overflow-hidden rounded-lg ring-2 ring-offset-2 transition",
+                  i === current ? "ring-brand" : "ring-transparent opacity-70 hover:opacity-100",
+                )}
               >
                 <Image
                   src={src}
-                  alt={`${label} ${i + 1}`}
-                  width={1200}
-                  height={900}
+                  alt=""
+                  width={240}
+                  height={180}
                   unoptimized
-                  className={cn(
-                    "size-full object-cover transition duration-300 group-hover:scale-105",
-                    shown.length <= 2 ? "aspect-[4/3]" : "aspect-[4/3] md:aspect-auto",
-                  )}
+                  className="aspect-[4/3] w-full object-cover"
                 />
-                {isLast && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-lg font-semibold text-white">
-                    +{rest}장 더 보기
-                  </span>
-                )}
               </button>
             </li>
-          )
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
 
-      <Dialog open={open != null} onOpenChange={(o) => !o && setOpen(null)}>
+      <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="max-w-5xl border-0 bg-black p-0 sm:max-w-5xl">
           <DialogTitle className="sr-only">{label} 사진</DialogTitle>
-          {open != null && (
-            <div className="relative">
-              <Image
-                src={photos[open]}
-                alt={`${label} ${open + 1}`}
-                width={1600}
-                height={1200}
-                unoptimized
-                className="max-h-[80vh] w-full rounded-lg object-contain"
-              />
-              {photos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => move(-1)}
-                    className="absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-white/80 p-2 hover:bg-white"
-                    aria-label="이전 사진"
-                  >
-                    <ChevronLeft className="size-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(1)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-white/80 p-2 hover:bg-white"
-                    aria-label="다음 사진"
-                  >
-                    <ChevronRight className="size-5" />
-                  </button>
-                  <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
-                    {open + 1} / {photos.length}
-                  </p>
-                </>
-              )}
-            </div>
-          )}
+          <div className="relative">
+            <Image
+              src={photos[current]}
+              alt={`${label} ${current + 1}`}
+              width={1600}
+              height={1200}
+              unoptimized
+              className="max-h-[80vh] w-full rounded-lg object-contain"
+            />
+            {arrows}
+            <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
+              {current + 1} / {count}
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   )
 }

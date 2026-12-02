@@ -3,7 +3,16 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Suspense } from "react"
-import { BarChart3, Bot, FolderKanban, LayoutDashboard, MessageSquareText, Users } from "lucide-react"
+import {
+  BarChart3,
+  Bot,
+  BriefcaseBusiness,
+  FolderKanban,
+  LayoutDashboard,
+  MessageSquareText,
+  Newspaper,
+  Users,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const items = [
@@ -13,6 +22,8 @@ const items = [
   { href: "/admin/experts", label: "전문가", icon: Users },
   { href: "/admin/showcases", label: "결과물 예시", icon: Bot },
   { href: "/admin/stats", label: "실적 숫자", icon: BarChart3 },
+  { href: "/admin/press", label: "언론 보도", icon: Newspaper },
+  { href: "/admin/jobs", label: "채용 공고", icon: BriefcaseBusiness },
 ]
 
 /** usePathname은 요청 시점 값이라 Suspense 안에서 읽고, 그 전에는 강조 없이 보여 줍니다. */

@@ -4,15 +4,22 @@ import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-r
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PageHero } from "@/components/site/PageHero"
+import { JobList } from "@/components/site/JobList"
+import { PressCard } from "@/components/site/PressCard"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { about, company, history } from "@/content/site"
+import { about, careers, company, history, press } from "@/content/site"
+import { getPublishedJobs, getPublishedPress } from "@/lib/data"
 
 export const metadata: Metadata = {
   title: "회사소개",
   description: "AI 교육으로 시작해 조직의 AI 전환(AX)을 함께하는 더에이아이랩",
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [pressItems, jobs] = await Promise.all([getPublishedPress(), getPublishedJobs()])
+  const latestPress = pressItems.slice(0, 3)
+  const openJobs = jobs.filter((j) => j.isOpen)
+
   return (
     <>
       <PageHero eyebrow="회사소개" title={about.headline} />
@@ -89,6 +96,41 @@ export default function AboutPage() {
         </Accordion>
       </Section>
 
+      {/* 언론 보도: 최신 3건 */}
+      {latestPress.length > 0 && (
+        <Section tone="muted">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeader eyebrow={press.eyebrow} title={press.aboutTitle} className="mb-0 md:mb-0" />
+            <MoreLink href="/news">전체 보기</MoreLink>
+          </div>
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPress.map((p) => (
+              <li key={p.id}>
+                <PressCard item={p} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {/* 채용: 모집 중인 공고가 있을 때만 */}
+      {openJobs.length > 0 && (
+        <Section>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeader
+              eyebrow={careers.eyebrow}
+              title={careers.aboutTitle}
+              description={careers.aboutDescription}
+              className="mb-0 md:mb-0"
+            />
+            <MoreLink href="/careers">채용 안내 보기</MoreLink>
+          </div>
+          <div className="mt-10">
+            <JobList jobs={openJobs} />
+          </div>
+        </Section>
+      )}
+
       {/* 오시는 길 */}
       <Section tone="muted">
         <SectionHeader eyebrow="오시는 길" title="연락처" />
@@ -122,5 +164,13 @@ export default function AboutPage() {
 
       <ConsultBand />
     </>
+  )
+}
+
+function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+      {children} <ArrowRight className="size-4" />
+    </Link>
   )
 }

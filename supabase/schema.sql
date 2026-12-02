@@ -162,6 +162,70 @@ drop policy if exists "experts: 관리자 전체 권한" on public.experts;
 create policy "experts: 관리자 전체 권한" on public.experts
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- ───────────── 언론 보도 ─────────────
+create table if not exists public.press (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  outlet       text not null,
+  published_at date,
+  url          text not null check (url ~ '^https?://'),
+  image_url    text,
+  summary      text,
+  is_published boolean not null default false,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+drop trigger if exists press_updated_at on public.press;
+create trigger press_updated_at before update on public.press
+  for each row execute function public.set_updated_at();
+
+alter table public.press enable row level security;
+
+drop policy if exists "press: 공개 항목 조회" on public.press;
+create policy "press: 공개 항목 조회" on public.press
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "press: 관리자 전체 권한" on public.press;
+create policy "press: 관리자 전체 권한" on public.press
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ───────────── 채용 공고 ─────────────
+create table if not exists public.jobs (
+  id              uuid primary key default gen_random_uuid(),
+  slug            text not null unique check (slug ~ '^[a-z0-9-]+$'),
+  title           text not null,
+  employment_type text not null default 'fulltime'
+                  check (employment_type in ('fulltime', 'contract', 'freelance', 'intern')),
+  location        text,
+  summary         text not null,
+  duties          text[] not null default '{}',
+  requirements    text[] not null default '{}',
+  preferred       text[] not null default '{}',
+  deadline        date,              -- 비어 있으면 상시 채용
+  is_open         boolean not null default true,
+  apply_url       text check (apply_url is null or apply_url ~ '^https?://'),
+  is_published    boolean not null default false,
+  sort_order      integer not null default 0,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+
+drop trigger if exists jobs_updated_at on public.jobs;
+create trigger jobs_updated_at before update on public.jobs
+  for each row execute function public.set_updated_at();
+
+alter table public.jobs enable row level security;
+
+drop policy if exists "jobs: 공개 항목 조회" on public.jobs;
+create policy "jobs: 공개 항목 조회" on public.jobs
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "jobs: 관리자 전체 권한" on public.jobs;
+create policy "jobs: 관리자 전체 권한" on public.jobs
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ───────────── 실적 숫자 ─────────────
 create table if not exists public.site_stats (
   key        text primary key,

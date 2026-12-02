@@ -26,6 +26,12 @@ export const nav = [
   { href: "/about", label: "회사소개" },
 ] as const
 
+/** 상단 메뉴에는 없고 푸터에만 보이는 링크 */
+export const footerLinks = [
+  { href: "/news", label: "언론 보도" },
+  { href: "/careers", label: "채용" },
+] as const
+
 /* ───────────────────────── 홈 ───────────────────────── */
 
 export const hero = {
@@ -794,3 +800,36 @@ export const contactSteps = [
   { title: "상담", body: "업무와 목표를 함께 정리합니다." },
   { title: "맞춤 제안", body: "교육·AX 범위와 일정을 제안합니다." },
 ]
+
+/* ───────────── 언론 보도 ───────────── */
+
+export const press = {
+  eyebrow: "언론 보도",
+  title: "언론에 소개된 더에이아이랩",
+  description: "교육 현장과 AX 프로젝트 소식을 전합니다.",
+  aboutTitle: "언론에 소개된 더에이아이랩",
+  empty: "등록된 기사가 아직 없습니다.",
+}
+
+/* ───────────── 채용 ───────────── */
+
+export const careers = {
+  eyebrow: "채용",
+  title: "교육으로 일하는 방식을 바꿀\n동료를 찾습니다",
+  description: "조직의 AI 전환을 현장에서 함께 만들어 갈 엔지니어와 강사를 찾고 있습니다.",
+  aboutTitle: "함께할 동료를 찾습니다",
+  aboutDescription: "현장에서 AX를 함께 만들어 갈 엔지니어와 강사를 모집합니다.",
+  /** 지원 메일 [확정 필요] 채용 전용 주소가 있으면 바꿉니다. */
+  email: company.email,
+  draft: true, // [확정 필요] 복지·전형 절차
+  benefits: [
+    "업무용 노트북 지원",
+    "2시간 단위로 자유롭게 쓰는 휴가",
+    "유연 출퇴근",
+    "업무 관련 도서·콘텐츠 구입 지원",
+    "성과에 따른 인센티브",
+  ],
+  process: ["서류 전형", "실무 면접", "임원 면접", "최종 합격"],
+  documents: "이력서와 경력기술서(자유 양식)를 보내 주세요. 강사 지원은 강의 이력을 함께 적어 주세요.",
+  empty: "지금은 모집 중인 공고가 없습니다. 함께하고 싶으시면 언제든 메일로 이력서를 보내 주세요.",
+}

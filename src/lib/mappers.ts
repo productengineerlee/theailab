@@ -1,4 +1,15 @@
-import type { CaseOutput, CaseStudy, CurriculumRow, Expert, Inquiry, Showcase, SiteStat } from "@/lib/types"
+import type {
+  CaseOutput,
+  CaseStudy,
+  CurriculumRow,
+  EmploymentType,
+  Expert,
+  Inquiry,
+  JobPosting,
+  PressItem,
+  Showcase,
+  SiteStat,
+} from "@/lib/types"
 
 /* DB 행(snake_case) → 앱 타입(camelCase) 변환 */
 
@@ -128,5 +139,43 @@ export function toInquiry(r: Row): Inquiry {
     sourcePage: strOrNull(r.source_page),
     status: r.status as Inquiry["status"],
     adminMemo: strOrNull(r.admin_memo),
+  }
+}
+
+export function toPress(r: Row): PressItem {
+  return {
+    id: str(r.id),
+    title: str(r.title),
+    outlet: str(r.outlet),
+    publishedAt: strOrNull(r.published_at),
+    url: str(r.url),
+    imageUrl: strOrNull(r.image_url),
+    summary: strOrNull(r.summary),
+    isPublished: Boolean(r.is_published),
+    isSample: false,
+    sortOrder: Number(r.sort_order ?? 0),
+  }
+}
+
+const EMPLOYMENT_TYPES: EmploymentType[] = ["fulltime", "contract", "freelance", "intern"]
+
+export function toJob(r: Row): JobPosting {
+  const type = str(r.employment_type) as EmploymentType
+  return {
+    id: str(r.id),
+    slug: str(r.slug) || str(r.id),
+    title: str(r.title),
+    employmentType: EMPLOYMENT_TYPES.includes(type) ? type : "fulltime",
+    location: strOrNull(r.location),
+    summary: str(r.summary),
+    duties: strArr(r.duties),
+    requirements: strArr(r.requirements),
+    preferred: strArr(r.preferred),
+    deadline: strOrNull(r.deadline),
+    isOpen: Boolean(r.is_open),
+    applyUrl: strOrNull(r.apply_url),
+    isPublished: Boolean(r.is_published),
+    isSample: false,
+    sortOrder: Number(r.sort_order ?? 0),
   }
 }

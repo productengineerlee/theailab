@@ -1,4 +1,4 @@
-import type { CaseStudy, CurriculumRow, Expert, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * Supabase가 연결되지 않았을 때 보여 줄 예시 데이터입니다.
@@ -27,6 +27,8 @@ export const seedCases: CaseStudy[] = [
     ...base,
     id: "sample-1",
     slug: "sample-university-agent",
+    // 현장 사진 자리표시 이미지. 실제 사진이 생기면 바꿉니다.
+    photos: [1, 2, 3, 4, 5, 6].map((n) => `/images/references/placeholder-${n}.svg`),
     title: "교수·직원 맞춤형 AI 에이전트 실무 교육",
     caseType: "education_ax",
     clientType: "university",
@@ -63,6 +65,7 @@ export const seedCases: CaseStudy[] = [
     ...base,
     id: "sample-2",
     slug: "sample-company-departments",
+    photos: [2, 4, 6].map((n) => `/images/references/placeholder-${n}.svg`),
     title: "부서별 AI 업무 자동화 교육",
     caseType: "education_ax",
     clientType: "company",
@@ -278,4 +281,90 @@ export const seedExperts: Expert[] = [
   nameOnly("expert-6", "park-jeongho", "박정호", "", 6),
   nameOnly("expert-7", "cha-seongjae", "차성재", "", 7),
   nameOnly("expert-9", "jo-wooyeon", "조우연", "", 8),
+]
+
+/* ───────────── 언론 보도 ───────────── */
+
+export const seedPress: PressItem[] = [
+  {
+    id: "press-1",
+    title: "서울 서초구, 청년 대상 AI 자격증 취득 과정 운영…참가자 96% 합격",
+    outlet: "이머니뉴스",
+    publishedAt: "2025-11-09",
+    url: "https://www.emoneynews.co.kr/news/articleView.html?idxno=124241",
+    imageUrl: "/images/press/placeholder-1.svg", // 기사 이미지는 관리자 화면에서 올립니다.
+    summary: "서초구 청년 대상 AICE 자격증 과정에서 참가자 96%가 합격했습니다.",
+    isPublished: true,
+    isSample: false,
+    sortOrder: 1,
+  },
+  // 화면 구성을 보기 위한 자리표시 항목입니다. 실제 기사가 생기면 지웁니다.
+  {
+    id: "press-2",
+    title: "기사 제목이 들어갈 자리입니다",
+    outlet: "매체명",
+    publishedAt: null,
+    url: "https://www.theailab.co",
+    imageUrl: "/images/press/placeholder-2.svg",
+    summary: null,
+    isPublished: true,
+    isSample: true,
+    sortOrder: 2,
+  },
+  {
+    id: "press-3",
+    title: "기사 제목이 들어갈 자리입니다",
+    outlet: "매체명",
+    publishedAt: null,
+    url: "https://www.theailab.co",
+    imageUrl: "/images/press/placeholder-3.svg",
+    summary: null,
+    isPublished: true,
+    isSample: true,
+    sortOrder: 3,
+  },
+]
+
+/* ───────────── 채용 공고 ───────────── */
+
+// [확정 필요] 업무·자격 요건은 예시 문구입니다. 관리자 화면에서 실제 내용으로 바꿉니다.
+export const seedJobs: JobPosting[] = [
+  {
+    id: "job-1",
+    slug: "fde",
+    title: "FDE (Forward Deployed Engineer)",
+    employmentType: "fulltime",
+    location: "서울 강남 · 고객사 현장 병행",
+    summary: "고객 조직 안에서 업무를 함께 분석하고, AI 에이전트를 실제 업무에 맞게 구축·운영합니다.",
+    duties: [
+      "고객사 업무 분석과 AI 에이전트 적용 과제 정의",
+      "에이전트 파일럿 설계·구축과 사내 시스템 연동",
+      "운영 안정화와 고객사 담당자 기술 지원",
+    ],
+    requirements: ["Python 또는 TypeScript 개발 경험", "LLM API를 활용한 서비스 개발 경험", "고객과 직접 소통하며 문제를 정의해 본 경험"],
+    preferred: ["RAG·에이전트 프레임워크 실무 경험", "교육·컨설팅 경험"],
+    deadline: null,
+    isOpen: true,
+    applyUrl: null,
+    isPublished: true,
+    isSample: true,
+    sortOrder: 1,
+  },
+  {
+    id: "job-2",
+    slug: "ai-agent-instructor",
+    title: "AI Agent 강사",
+    employmentType: "freelance",
+    location: "전국 출강 · 온라인 라이브",
+    summary: "기업·대학·공공기관 재직자에게 직무 맞춤 AI 에이전트 실습 교육을 진행합니다.",
+    duties: ["직무별 AI 에이전트 실습 강의", "교육 대상에 맞춘 실습 과제 설계", "교육생 결과물 피드백"],
+    requirements: ["생성형 AI·AI 에이전트 활용 실무 경험", "성인 대상 강의 경험"],
+    preferred: ["AICE 등 AI 자격 보유", "공공기관·대학 출강 경험"],
+    deadline: null,
+    isOpen: true,
+    applyUrl: null,
+    isPublished: true,
+    isSample: true,
+    sortOrder: 2,
+  },
 ]

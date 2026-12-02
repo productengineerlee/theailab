@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { company, nav } from "@/content/site"
+import { company, footerLinks, nav } from "@/content/site"
 
 /** 하단 정보: 윗줄은 로고와 메뉴 한 줄, 아랫줄은 회사 정보와 연락처 */
 export function Footer() {
@@ -19,7 +19,7 @@ export function Footer() {
         </div>
 
         <nav aria-label="하단 메뉴" className="flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
-          {nav.map((item) => (
+          {[...nav, ...footerLinks].map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-foreground">
               {item.label}
             </Link>

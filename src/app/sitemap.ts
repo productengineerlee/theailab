@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next"
-import { getPublishedCases, getPublishedExperts } from "@/lib/data"
+import { getPublishedCases, getPublishedExperts, getPublishedJobs } from "@/lib/data"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.theailab.co"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/ax", "/education", "/experts", "/references", "/about", "/contact"].map((p) => ({
+  const pages = ["", "/ax", "/education", "/experts", "/references", "/about", "/news", "/careers", "/contact"].map((p) => ({
     url: `${siteUrl}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.8,
@@ -15,5 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const experts = (await getPublishedExperts())
     .filter((e) => !e.isSample)
     .map((e) => ({ url: `${siteUrl}/experts/${e.slug}`, changeFrequency: "monthly" as const, priority: 0.5 }))
-  return [...pages, ...cases, ...experts]
+  const jobs = (await getPublishedJobs())
+    .filter((j) => !j.isSample)
+    .map((j) => ({ url: `${siteUrl}/careers/${j.slug}`, changeFrequency: "weekly" as const, priority: 0.5 }))
+  return [...pages, ...cases, ...experts, ...jobs]
 }

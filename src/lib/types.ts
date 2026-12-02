@@ -156,3 +156,55 @@ export interface Inquiry {
   status: InquiryStatus
   adminMemo: string | null
 }
+
+/** 언론 보도 */
+export interface PressItem {
+  id: string
+  title: string
+  /** 매체명. 예: 이머니뉴스 */
+  outlet: string
+  /** 보도일 (YYYY-MM-DD) */
+  publishedAt: string | null
+  /** 기사 원문 주소 */
+  url: string
+  imageUrl: string | null
+  summary: string | null
+  isPublished: boolean
+  isSample: boolean
+  sortOrder: number
+}
+
+export type EmploymentType = "fulltime" | "contract" | "freelance" | "intern"
+
+export const EMPLOYMENT_TYPE_LABEL: Record<EmploymentType, string> = {
+  fulltime: "정규직",
+  contract: "계약직",
+  freelance: "프리랜서",
+  intern: "인턴",
+}
+
+/** 채용 공고 */
+export interface JobPosting {
+  id: string
+  /** 상세 페이지 주소. 예: fde → /careers/fde */
+  slug: string
+  /** 직무명. 예: FDE (Forward Deployed Engineer) */
+  title: string
+  employmentType: EmploymentType
+  /** 근무 형태·지역. 예: 서울 강남 · 고객사 현장 병행 */
+  location: string | null
+  /** 한 줄 소개 */
+  summary: string
+  duties: string[]
+  requirements: string[]
+  preferred: string[]
+  /** 마감일 (YYYY-MM-DD). 비어 있으면 상시 채용 */
+  deadline: string | null
+  /** 모집 중이면 true, 마감이면 false */
+  isOpen: boolean
+  /** 지원 방법: 외부 지원 링크. 비어 있으면 채용 메일로 지원 */
+  applyUrl: string | null
+  isPublished: boolean
+  isSample: boolean
+  sortOrder: number
+}

@@ -1,9 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache"
-import { seedCases, seedExperts, seedShowcases, seedStats } from "@/content/seed"
-import { toCase, toExpert, toShowcase, toStat } from "@/lib/mappers"
+import { seedCases, seedExperts, seedJobs, seedPress, seedShowcases, seedStats } from "@/content/seed"
+import { toCase, toExpert, toJob, toPress, toShowcase, toStat } from "@/lib/mappers"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import type { CaseStudy, Expert, Showcase, SiteStat } from "@/lib/types"
+import type { CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * 공개 페이지용 데이터 읽기.
@@ -16,6 +16,8 @@ export const TAGS = {
   showcases: "showcases",
   stats: "stats",
   experts: "experts",
+  press: "press",
+  jobs: "jobs",
 } as const
 
 export async function getPublishedCases(): Promise<CaseStudy[]> {
@@ -106,4 +108,52 @@ export async function getPublishedExperts(): Promise<Expert[]> {
 export async function getExpertBySlug(slug: string): Promise<Expert | null> {
   const experts = await getPublishedExperts()
   return experts.find((e) => e.slug === slug) ?? null
+}
+
+export async function getPublishedPress(): Promise<PressItem[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.press)
+
+  if (!isSupabaseConfigured) return seedPress
+
+  const { data, error } = await createPublicClient()
+    .from("press")
+    .select("*")
+    .eq("is_published", true)
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("sort_order", { ascending: true })
+
+  if (error) {
+    console.error("[getPublishedPress]", error.message)
+    return []
+  }
+  return data.map(toPress)
+}
+
+/** 공개된 채용 공고 (모집 중인 공고가 먼저) */
+export async function getPublishedJobs(): Promise<JobPosting[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.jobs)
+
+  if (!isSupabaseConfigured) return seedJobs
+
+  const { data, error } = await createPublicClient()
+    .from("jobs")
+    .select("*")
+    .eq("is_published", true)
+    .order("is_open", { ascending: false })
+    .order("sort_order", { ascending: true })
+
+  if (error) {
+    console.error("[getPublishedJobs]", error.message)
+    return []
+  }
+  return data.map(toJob)
+}
+
+export async function getJobBySlug(slug: string): Promise<JobPosting | null> {
+  const jobs = await getPublishedJobs()
+  return jobs.find((j) => j.slug === slug) ?? null
 }

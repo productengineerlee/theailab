@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Bot,
   Download,
@@ -20,6 +21,7 @@ import { ConsultBand } from "@/components/site/ConsultBand"
 import { PhotoGallery } from "@/components/site/PhotoGallery"
 import { getCaseBySlug, getPublishedCases } from "@/lib/data"
 import { CASE_TYPE_LABEL, CLIENT_TYPE_LABEL, type CurriculumRow } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 export async function generateStaticParams() {
   const cases = await getPublishedCases()
@@ -86,7 +88,7 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
 
   return (
     <>
-      {/* 상단: 제목과 핵심 수치 */}
+      {/* 상단: 제목과 요약 */}
       <section className="bg-ink text-white">
         <div className="mx-auto w-full max-w-6xl px-5 pt-32 pb-12 md:px-8 md:pt-40 md:pb-16">
           <Link href="/references" className="mb-6 inline-flex items-center gap-1 text-sm text-white/60 hover:text-white">
@@ -98,27 +100,52 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
           </div>
           <h1 className="mt-4 max-w-4xl text-3xl leading-tight font-bold text-balance md:text-5xl">{item.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-pretty text-white/75">{item.summary}</p>
-
-          {facts.length > 0 && (
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/15 pt-8 sm:grid-cols-3 lg:flex lg:gap-0">
-              {facts.map((f) => (
-                <div key={f.label} className="lg:flex-auto lg:border-l lg:border-white/15 lg:px-6 lg:first:border-l-0 lg:first:pl-0">
-                  <dt className="text-xs text-white/55">{f.label}</dt>
-                  <dd className="mt-1 text-lg font-semibold lg:whitespace-nowrap">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-6xl space-y-16 px-5 py-14 md:space-y-20 md:px-8 md:py-20">
-        {photos.length > 0 && (
-          <section aria-labelledby="photos">
-            <BlockTitle>
-              <span id="photos">현장 사진</span>
-            </BlockTitle>
-            <PhotoGallery photos={photos} label={`${item.clientName} 교육 현장`} />
+        {/* 현장 사진(왼쪽)과 프로젝트 정보(오른쪽). 사진이 없으면 정보만 가로로 펼칩니다. */}
+        {(photos.length > 0 || facts.length > 0) && (
+          <section className={cn("grid gap-8", photos.length > 0 && "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-10")}>
+            {photos.length > 0 && (
+              <div>
+                <BlockTitle>현장 사진</BlockTitle>
+                <PhotoGallery photos={photos} label={`${item.clientName} 교육 현장`} />
+              </div>
+            )}
+            {facts.length > 0 && (
+              <div>
+                <BlockTitle>프로젝트 정보</BlockTitle>
+                <div className="rounded-2xl border bg-white p-6 md:p-7">
+                  <dl
+                    className={cn(
+                      "divide-y",
+                      photos.length === 0 && "grid gap-x-8 divide-y-0 sm:grid-cols-2 md:grid-cols-4",
+                    )}
+                  >
+                    {facts.map((f) => (
+                      <div
+                        key={f.label}
+                        className={cn(
+                          "flex items-baseline justify-between gap-4 py-3.5 first:pt-0 last:pb-0",
+                          photos.length === 0 && "block py-3",
+                        )}
+                      >
+                        <dt className="shrink-0 text-sm text-muted-foreground">{f.label}</dt>
+                        <dd className={cn("text-right font-semibold", photos.length === 0 && "mt-1 text-left")}>
+                          {f.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Button asChild className="mt-6 w-full">
+                    <Link href="/contact?type=education">
+                      비슷한 교육 상담하기 <ArrowRight />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
         )}
 

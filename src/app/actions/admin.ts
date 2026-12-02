@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin"
 import { TAGS } from "@/lib/data"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
-import type { CaseOutput, CaseType, ClientType, CurriculumRow, ExpertArea, InquiryStatus } from "@/lib/types"
+import type { CaseOutput, CaseType, ClientType, CurriculumRow, EmploymentType, ExpertArea, InquiryStatus } from "@/lib/types"
 
 export interface FormState {
   status: "idle" | "success" | "error"
@@ -340,6 +340,104 @@ export async function deleteExpert(id: string) {
   await supabase.from("experts").delete().eq("id", id)
   updateTag(TAGS.experts)
   redirect("/admin/experts")
+}
+
+/* ───────────── 언론 보도 ───────────── */
+
+const isHttpUrl = (v: string) => /^https?:\/\//.test(v)
+
+export async function savePress(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const url = text(fd, "url")
+  if (!text(fd, "title") || !text(fd, "outlet") || !url) {
+    return { status: "error", message: "기사 제목, 매체명, 기사 링크는 필수입니다." }
+  }
+  if (!isHttpUrl(url)) return { status: "error", message: "기사 링크는 http:// 또는 https://로 시작해야 합니다." }
+
+  let imageUrl: string | null
+  try {
+    imageUrl = (await uploadImage(supabase, fd.get("imageFile"), "press")) ?? textOrNull(fd, "imageUrl")
+  } catch (e) {
+    return { status: "error", message: (e as Error).message }
+  }
+
+  const row = {
+    title: text(fd, "title"),
+    outlet: text(fd, "outlet"),
+    published_at: textOrNull(fd, "publishedAt"),
+    url,
+    image_url: imageUrl,
+    summary: textOrNull(fd, "summary"),
+    is_published: fd.get("isPublished") === "on",
+    sort_order: numOrNull(fd, "sortOrder") ?? 0,
+  }
+  const { error } = id
+    ? await supabase.from("press").update(row).eq("id", id)
+    : await supabase.from("press").insert(row)
+  if (error) return { status: "error", message: error.message }
+
+  updateTag(TAGS.press)
+  redirect("/admin/press")
+}
+
+export async function deletePress(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("press").delete().eq("id", id)
+  updateTag(TAGS.press)
+  redirect("/admin/press")
+}
+
+/* ───────────── 채용 공고 ───────────── */
+
+const EMPLOYMENT_TYPES: EmploymentType[] = ["fulltime", "contract", "freelance", "intern"]
+
+export async function saveJob(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  if (!text(fd, "title") || !text(fd, "summary")) {
+    return { status: "error", message: "직무명과 한 줄 소개는 필수입니다." }
+  }
+  const slug = text(fd, "slug").toLowerCase()
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    return { status: "error", message: "주소(slug)는 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다." }
+  }
+  const applyUrl = textOrNull(fd, "applyUrl")
+  if (applyUrl && !isHttpUrl(applyUrl)) {
+    return { status: "error", message: "지원 링크는 http:// 또는 https://로 시작해야 합니다." }
+  }
+  const type = text(fd, "employmentType") as EmploymentType
+
+  const row = {
+    slug,
+    title: text(fd, "title"),
+    employment_type: EMPLOYMENT_TYPES.includes(type) ? type : "fulltime",
+    location: textOrNull(fd, "location"),
+    summary: text(fd, "summary"),
+    duties: lines(fd, "duties"),
+    requirements: lines(fd, "requirements"),
+    preferred: lines(fd, "preferred"),
+    deadline: textOrNull(fd, "deadline"),
+    is_open: fd.get("isOpen") === "on",
+    apply_url: applyUrl,
+    is_published: fd.get("isPublished") === "on",
+    sort_order: numOrNull(fd, "sortOrder") ?? 0,
+  }
+  const { error } = id
+    ? await supabase.from("jobs").update(row).eq("id", id)
+    : await supabase.from("jobs").insert(row)
+  if (error) {
+    const dup = error.code === "23505"
+    return { status: "error", message: dup ? "같은 주소(slug)를 쓰는 공고가 이미 있습니다." : error.message }
+  }
+
+  updateTag(TAGS.jobs)
+  redirect("/admin/jobs")
+}
+
+export async function deleteJob(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("jobs").delete().eq("id", id)
+  updateTag(TAGS.jobs)
+  redirect("/admin/jobs")
 }
 
 /* ───────────── 실적 숫자 ───────────── */
