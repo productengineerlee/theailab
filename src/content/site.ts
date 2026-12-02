@@ -469,7 +469,7 @@ export const programs = {
 export const sampleCurriculum = {
   draft: true,
   title: "대표 커리큘럼 예시 (2일 · 12시간)",
-  note: "대상과 직무에 맞춰 모듈을 바꿔 구성합니다.",
+  note: "대상과 직무에 맞춰 모듈을 바꿔 구성합니다. 교육 일수·시간과 일정도 기관 사정에 맞춰 유연하게 설계합니다.",
   days: [
     {
       day: "1일차",
