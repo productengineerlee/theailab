@@ -164,73 +164,69 @@ export const seedShowcases: Showcase[] = [
   },
 ]
 
-/** 예시 전문가. 실제 인물이 아니며, 어드민에서 실제 강사진으로 바꿔 입력하세요. */
+/** Supabase 연결 전에 보여 줄 전문가 기본값. 연결 후에는 관리자 > 전문가에서 입력합니다. */
 const expertBase = { photoUrl: null, isPublished: true, isSample: true } as const
+
+/** 이름(과 소속)만 정해진 전문가 항목 */
+function nameOnly(id: string, name: string, title: string, sortOrder: number): Expert {
+  return {
+    id,
+    name,
+    title,
+    areas: ["education"], // [확정 필요] 분야
+    tags: [],
+    summary: "",
+    photoUrl: null,
+    profile: [],
+    career: [],
+    highlights: [],
+    isPublished: true,
+    isSample: false,
+    sortOrder,
+  }
+}
 
 export const seedExperts: Expert[] = [
   {
     ...expertBase,
     id: "expert-1",
-    name: "전문가 A",
-    title: "대표 · AX 총괄",
+    name: "권수정",
+    title: "프롬인사이트 대표 · AI 교육 강사",
+    photoUrl: "/images/experts/kwon-sujeong.png",
+    isSample: false,
     areas: ["education", "ax"],
-    tags: ["AX 전략", "AI 교육 설계"],
-    summary: "교육에서 시작해 업무 구축까지, 조직의 AI 전환 전 과정을 설계합니다.",
-    profile: ["공학 박사 (예시)", "AI 교육 프로그램 개발 다수 (예시)"],
-    career: ["AI 교육 기업 대표 (예시)", "대학·공공기관 AI 교육 자문 (예시)"],
-    highlights: ["기업 AX 워크숍 진행 (예시)", "직무 맞춤 에이전트 교육 과정 개발 (예시)"],
+    tags: ["생성형 AI 활용", "AI 에이전트", "데이터 분석", "최적화"],
+    summary: "운영 연구(최적화) 박사이자 창업가로, 데이터 분석부터 생성형 AI·AI 에이전트 활용까지 가르칩니다.",
+    profile: [
+      "서울대학교 산업공학 박사 (2014–2019) · 운영 연구(정수 프로그래밍) 전공",
+      "서울대학교 산업공학 석사 (2009–2011)",
+      "서울대학교 컴퓨터공학 학사 (2001–2006)",
+    ],
+    career: [
+      "현) 프롬인사이트 주식회사 설립, 대표이사",
+      "Quantit 주식회사(이전 Qvious Inc.) 창업, 회사 매각·합병 경험",
+      "최적화·데이터 분석·운영 관리·프로그래밍(C, Python) 분야 기관 강의 다수",
+      "리스크 관리·포트폴리오 최적화·IT 컨설팅",
+      "파생상품 구조·가격 책정 분석",
+    ],
+    highlights: [
+      "창원대학교 교직원 대상 생성형 AI 활용 (2026.08)",
+      "전주시 재직자 대상 생성형 AI 활용 (2026.11)",
+      "가천대학교 AI Agent (2026.11)",
+    ],
     sortOrder: 1,
   },
   {
-    ...expertBase,
-    id: "expert-2",
-    name: "전문가 B",
-    title: "수석 강사",
-    areas: ["education"],
-    tags: ["AICE", "머신러닝", "데이터 분석"],
-    summary: "AICE와 머신러닝 실무 교육으로 데이터를 다루는 구성원을 키웁니다.",
-    profile: ["데이터 분석 관련 자격 보유 (예시)"],
-    career: ["AICE 교육 다수 운영 (예시)", "데이터 분석 프로젝트 수행 (예시)"],
-    highlights: ["대학 AICE Basic·Associate(국가공인) 과정 (예시)", "기업 머신러닝 실무 과정 (예시)"],
-    sortOrder: 2,
-  },
-  {
-    ...expertBase,
-    id: "expert-3",
-    name: "전문가 C",
-    title: "AI 에이전트 강사",
+    ...nameOnly("expert-2", "이상민", "더에이아이랩 주식회사", 2),
+    photoUrl: "/images/experts/lee-sangmin.webp",
     areas: ["education", "ax"],
-    tags: ["AI 에이전트", "바이브코딩"],
-    summary: "자기 업무 1건을 에이전트로 직접 만들어 보는 실습 교육을 이끕니다.",
-    profile: ["소프트웨어 개발 경력 (예시)"],
-    career: ["생성형 AI 서비스 개발 (예시)", "직무별 에이전트 교육 운영 (예시)"],
-    highlights: ["교수·직원 AI 에이전트 교육 (예시)", "부서별 업무 자동화 교육 (예시)"],
-    sortOrder: 3,
+    profile: ["서울대학교 산업공학 박사 수료"],
   },
-  {
-    ...expertBase,
-    id: "expert-4",
-    name: "전문가 D",
-    title: "AX 엔지니어",
-    areas: ["ax"],
-    tags: ["업무 자동화", "시스템 연동"],
-    summary: "효과가 확인된 과제를 보안과 사내 시스템 연동까지 갖춰 구축합니다.",
-    profile: ["컴퓨터공학 전공 (예시)"],
-    career: ["업무 시스템 구축 경력 (예시)", "데이터 파이프라인 개발 (예시)"],
-    highlights: ["사내 문서 에이전트 구축 (예시)", "정기 보고 자동화 구축 (예시)"],
-    sortOrder: 4,
-  },
-  {
-    ...expertBase,
-    id: "expert-5",
-    name: "전문가 E",
-    title: "교육 컨설턴트",
-    areas: ["education", "ax"],
-    tags: ["교육 설계", "성과 측정"],
-    summary: "조직의 목표에 맞춰 교육과 AX 과제를 설계하고 성과를 측정합니다.",
-    profile: ["교육공학 전공 (예시)"],
-    career: ["기업·공공기관 교육 기획 (예시)"],
-    highlights: ["AX 과제 선별 워크숍 (예시)", "교육 성과 측정 리포트 (예시)"],
-    sortOrder: 5,
-  },
+  // 이름만 확정된 전문가. 직함·소개·약력은 확인되는 대로 채웁니다. [확정 필요]
+  nameOnly("expert-3", "정원중", "", 3),
+  nameOnly("expert-4", "이주민", "경희사이버대학교 교수", 4),
+  nameOnly("expert-5", "윤수연", "국민대학교 교수", 5),
+  nameOnly("expert-6", "박정호", "", 6),
+  nameOnly("expert-7", "차성재", "", 7),
+  nameOnly("expert-9", "조우연", "", 8),
 ]

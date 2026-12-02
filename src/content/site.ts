@@ -154,8 +154,9 @@ export interface WorkflowStep {
   note?: { text: string; href: string; label: string }
 }
 
-export const workflow: { draft: boolean; steps: WorkflowStep[] } = {
+export const workflow: { draft: boolean; contractNote: string; steps: WorkflowStep[] } = {
   draft: true, // [확정 필요] 단계 명칭과 기간
+  contractNote: "단계별로 따로 계약할 수 있습니다. 교육만 먼저 진행하고, 결과를 본 뒤 파일럿 구축을 결정해도 됩니다.",
   steps: [
     {
       no: "01",
@@ -191,7 +192,7 @@ export const workflow: { draft: boolean; steps: WorkflowStep[] } = {
     {
       no: "03",
       title: "과제 선별",
-      summary: "교육 결과물 중 효과가 크고 확산 가능한 과제를 고릅니다.",
+      summary: "STEP 02에서 만든 에이전트 시제품 중, 효과가 크고 확산 가능한 과제를 고릅니다.",
       duration: "1~2주",
       activities: ["결과물 리뷰", "효과·난이도·확산성 평가", "우선순위 워크숍"],
       deliverables: ["우선순위 과제 목록", "과제별 기대 효과"],
@@ -528,12 +529,12 @@ export const codingx = {
 
 /**
  * AICE 실적을 AX의 '데이터 기반'으로 연결합니다.
- * 분석형 AI(AICE·ML) + 생성형·에이전트 AI(바이브코딩·Agent) → 데이터와 업무를 함께 바꾸는 AX
+ * 분석형 AI(AICE·ML) + 생성형 AI(바이브코딩·Agent) → 데이터와 업무를 함께 바꾸는 AX
  */
 export const aiFoundation = {
   title: "분석형 AI와 생성형 AI, 두 가지 역량을 모두 가르칩니다",
   description:
-    "AX는 문서 작업 자동화만으로 끝나지 않습니다. 데이터를 읽고 예측하는 분석형 AI와,\n직접 만들고 업무를 대신 처리하는 생성형·에이전트 AI가 함께 있어야 일하는 방식이 바뀝니다.",
+    "AX는 문서 작업 자동화만으로 끝나지 않습니다. 데이터를 읽고 예측하는 분석형 AI와,\n직접 만들고 업무를 대신 처리하는 생성형 AI가 함께 있어야 일하는 방식이 바뀝니다.",
   pillars: [
     {
       key: "analytic",
@@ -545,7 +546,7 @@ export const aiFoundation = {
     },
     {
       key: "generative",
-      label: "생성형·에이전트 AI",
+      label: "생성형 AI",
       title: "직접 만들고, 업무를 맡깁니다",
       body: "업무 도구를 직접 만들고, 반복 업무를 에이전트로 자동화하는 역량입니다.",
       points: ["바이브코딩으로 업무 도구 만들기", "AI 에이전트 실무", "AICE Generative"],

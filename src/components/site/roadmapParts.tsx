@@ -1,10 +1,10 @@
 import { BarChart3, Bot, Rocket } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-/** 교육 로드맵 카드에 쓰는 분야 표시 (분석형 / 생성형·에이전트 / AX) */
+/** 교육 로드맵 카드에 쓰는 분야 표시 (분석형 / 생성형 / AX) */
 const chipStyle = {
   analytic: { label: "분석형 AI", icon: BarChart3, className: "bg-sky-50 text-sky-700" },
-  generative: { label: "생성형·에이전트 AI", icon: Bot, className: "bg-brand-soft text-brand" },
+  generative: { label: "생성형 AI", icon: Bot, className: "bg-brand-soft text-brand" },
   ax: { label: "AX", icon: Rocket, className: "bg-brand text-brand-foreground" },
 } as const
 

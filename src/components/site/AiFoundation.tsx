@@ -5,7 +5,7 @@ import { aiFoundation, company } from "@/content/site"
 
 const icons = { analytic: BarChart3, generative: Bot } as const
 
-/** 분석형 AI(AICE) + 생성형·에이전트 AI → AX 로 이어지는 구조를 보여 주는 블록 */
+/** 분석형 AI(AICE) + 생성형 AI → AX 로 이어지는 구조를 보여 주는 블록 */
 export function AiFoundation({ showLinks = true }: { showLinks?: boolean }) {
   return (
     <div>

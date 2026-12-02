@@ -115,17 +115,10 @@ export default function AxPage() {
           description="단계를 눌러 하는 일과 결과물을 확인하세요. 각 단계가 끝날 때마다 성과를 확인하고 다음 단계 진행 여부를 함께 결정합니다."
         />
         <WorkflowExplorer steps={workflow.steps} />
-        <div className="mt-8 flex flex-col gap-3 rounded-xl border border-dashed border-brand/40 bg-white p-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-bold">단계별로 따로 계약할 수 있습니다</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              교육만 먼저 진행하고, 결과를 본 뒤 파일럿 구축을 결정해도 됩니다.
-            </p>
-          </div>
-          <Button asChild variant="outline" className="w-fit">
-            <Link href="/education">교육부터 시작하기</Link>
-          </Button>
-        </div>
+        <p className="mt-4 flex gap-1 text-sm text-muted-foreground">
+          <span aria-hidden>※</span>
+          {workflow.contractNote}
+        </p>
       </Section>
 
       {/* 부서별 시나리오 */}
@@ -143,22 +136,27 @@ export default function AxPage() {
         <SectionHeader eyebrow="서비스 구성" title="필요한 단계부터 시작하세요" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {products.items.map((p) => (
+            // 카드마다 (이름·대상 / 가격·기간 / 범위) 세 줄을 서브그리드로 나눠, 옆 카드와 구분선 높이를 맞춥니다.
             <div
               key={p.name}
               className={cn(
-                "flex flex-col rounded-xl bg-white p-6 shadow-sm",
+                "relative row-span-3 grid grid-rows-subgrid gap-0 rounded-xl bg-white p-6 shadow-sm",
                 "highlight" in p && p.highlight && "ring-2 ring-brand",
               )}
             >
               {"highlight" in p && p.highlight && (
-                <span className="mb-3 w-fit rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-brand-foreground">
+                <span className="absolute top-6 right-6 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-brand-foreground">
                   추천
                 </span>
               )}
-              <h3 className="text-lg font-bold">{p.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{p.target}</p>
-              <p className="mt-4 text-xl font-bold">{p.price}</p>
-              <p className="text-xs text-muted-foreground">기간 {p.duration}</p>
+              <div>
+                <h3 className="text-lg font-bold">{p.name}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{p.target}</p>
+              </div>
+              <div className="mt-4 self-end">
+                <p className="text-xl font-bold">{p.price}</p>
+                <p className="text-xs text-muted-foreground">기간 {p.duration}</p>
+              </div>
               <ul className="mt-5 space-y-2 border-t pt-5">
                 {p.scope.map((s) => (
                   <li key={s} className="flex gap-2 text-sm">
