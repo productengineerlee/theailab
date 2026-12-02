@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { ArrowUpRight, CalendarDays, Clock, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { CASE_TYPE_LABEL, CLIENT_TYPE_LABEL, type CaseStudy } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -24,7 +23,6 @@ export function CaseCard({ item }: { item: CaseStudy }) {
       <div className="flex flex-wrap items-center gap-2">
         <Badge className={cn("border-0", typeStyle[item.caseType])}>{CASE_TYPE_LABEL[item.caseType]}</Badge>
         <Badge variant="outline">{CLIENT_TYPE_LABEL[item.clientType]}</Badge>
-        <DraftBadge when={item.isSample} label="예시" />
       </div>
       <p className="mt-4 text-sm font-medium text-muted-foreground">{item.clientName}</p>
       <h3 className="mt-1 text-lg leading-snug font-bold">{item.title}</h3>

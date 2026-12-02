@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatPeriod } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { Section } from "@/components/site/Section"
 import { getCaseBySlug, getPublishedCases } from "@/lib/data"
 import { CASE_TYPE_LABEL, CLIENT_TYPE_LABEL } from "@/lib/types"
@@ -67,7 +66,6 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="border-0 bg-white/15 text-white">{CASE_TYPE_LABEL[item.caseType]}</Badge>
             <Badge className="border-0 bg-white/15 text-white">{CLIENT_TYPE_LABEL[item.clientType]}</Badge>
-            <DraftBadge when={item.isSample} label="예시" />
           </div>
           <h1 className="mt-4 text-3xl leading-tight font-bold md:text-4xl">{item.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-white/75">{item.summary}</p>

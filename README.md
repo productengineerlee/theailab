@@ -28,7 +28,7 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 | AX 서비스 상품 구성 | `products` |
 | 워크플로우 단계·기간 | `workflow` |
 | FAQ (비용 공개 범위) | `faqs` |
-| 파일럿 파트너 혜택 | `pilotPartner` |
+| 상담 띠 문구·상담 혜택 | `consultBand` |
 | 전문가(강사진) | 관리자 > 전문가 (연결 전에는 `src/content/seed.ts`의 예시) |
 | codingx.ai 연계 문구 | `codingx` |
 | 연혁 | `history` |

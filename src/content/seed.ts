@@ -191,7 +191,7 @@ export const seedExperts: Expert[] = [
     summary: "AICE와 머신러닝 실무 교육으로 데이터를 다루는 구성원을 키웁니다.",
     profile: ["데이터 분석 관련 자격 보유 (예시)"],
     career: ["AICE 교육 다수 운영 (예시)", "데이터 분석 프로젝트 수행 (예시)"],
-    highlights: ["대학 AICE Basic·Associate 과정 (예시)", "기업 머신러닝 실무 과정 (예시)"],
+    highlights: ["대학 AICE Basic·Associate(국가공인) 과정 (예시)", "기업 머신러닝 실무 과정 (예시)"],
     sortOrder: 2,
   },
   {

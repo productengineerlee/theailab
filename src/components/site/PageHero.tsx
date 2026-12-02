@@ -19,11 +19,11 @@ export function PageHero({ eyebrow, title, description, children }: PageHeroProp
         <p className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
           {eyebrow}
         </p>
-        <h1 className="max-w-3xl text-3xl leading-tight font-bold tracking-tight md:text-5xl md:leading-tight">
-          {title}
+        <h1 className="max-w-4xl text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl md:leading-tight">
+          <SentenceLines>{title}</SentenceLines>
         </h1>
         {description && (
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
+          <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/75 md:text-lg">
             <SentenceLines>{description}</SentenceLines>
           </p>
         )}

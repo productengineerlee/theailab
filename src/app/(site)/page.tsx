@@ -1,14 +1,15 @@
 import Link from "next/link"
-import { ArrowDown, ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
+import { ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { ShowcaseCard } from "@/components/site/ShowcaseCard"
+import { ProblemCards } from "@/components/site/ProblemCards"
 import { StatsRow } from "@/components/site/StatsRow"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
 import { AiFoundation } from "@/components/site/AiFoundation"
-import { aiFoundation, approach, hero, pilotPartner, problems, segments, workflow } from "@/content/site"
+import { aiFoundation, approach, hero, problems, segments, workflow } from "@/content/site"
 import { getPublishedCases, getPublishedShowcases, getStats } from "@/lib/data"
 
 const segmentIcon = {
@@ -68,33 +69,7 @@ export default async function HomePage() {
       {/* 4. 문제 제기 */}
       <Section>
         <SectionHeader eyebrow="왜 AX인가" title={problems.title} />
-        <div className="grid gap-4 md:grid-cols-3">
-          {problems.items.map((p, i) => (
-            <div key={p.title} className="flex flex-col overflow-hidden rounded-xl border bg-white">
-              {/* 문제 */}
-              <div className="flex-1 p-6">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-muted-foreground">0{i + 1}</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                    {problems.problemLabel}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-lg font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-              </div>
-              {/* 해결 */}
-              <div className="relative border-t border-brand/15 bg-brand-soft px-6 pt-7 pb-6">
-                <span
-                  aria-hidden
-                  className="absolute -top-3.5 left-6 flex size-7 items-center justify-center rounded-full bg-brand text-brand-foreground ring-4 ring-white"
-                >
-                  <ArrowDown className="size-4" />
-                </span>
-                <p className="text-sm leading-relaxed font-semibold">{p.answer}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ProblemCards />
       </Section>
 
       {/* 5. 우리의 방식 */}
@@ -214,34 +189,6 @@ export default async function HomePage() {
           </div>
         </Section>
       )}
-
-      {/* 10. AX 파일럿 파트너 모집 */}
-      <Section className="pt-0 md:pt-0">
-        <div className="grid gap-8 rounded-2xl border-2 border-brand/20 bg-brand-soft p-8 md:grid-cols-[1.3fr_1fr] md:items-center md:p-12">
-          <div>
-            <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand">
-              PILOT PARTNER
-            </p>
-            <h2 className="text-2xl font-bold md:text-3xl">{pilotPartner.title}</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{pilotPartner.description}</p>
-          </div>
-          <div>
-            <ul className="space-y-3">
-              {pilotPartner.benefits.map((b) => (
-                <li key={b} className="flex gap-2 font-medium">
-                  <Check className="mt-0.5 size-5 shrink-0 text-brand" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-            <Button asChild size="lg" className="mt-6">
-              <Link href="/contact?type=ax&pilot=1">
-                파일럿 파트너 신청 <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </Section>
 
       <ConsultBand />
     </>

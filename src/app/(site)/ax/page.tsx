@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { ExpertPreview } from "@/components/site/ExpertPreview"
 import { PageHero } from "@/components/site/PageHero"
+import { ProblemCards } from "@/components/site/ProblemCards"
 import { ScenarioTabs } from "@/components/site/ScenarioTabs"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { WorkflowExplorer } from "@/components/site/WorkflowExplorer"
@@ -75,19 +76,7 @@ export default function AxPage() {
       {/* 왜 실패하는가 */}
       <Section tone="muted">
         <SectionHeader eyebrow="왜 실패하는가" title={problems.title} />
-        <div className="grid gap-4 md:grid-cols-3">
-          {problems.items.map((p, i) => (
-            <div key={p.title} className="flex flex-col rounded-xl bg-white p-6 shadow-sm">
-              <span className="text-sm font-bold text-muted-foreground">원인 0{i + 1}</span>
-              <h3 className="mt-2 text-lg font-bold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-              <div className="mt-5 rounded-lg bg-brand-soft p-4">
-                <p className="text-xs font-semibold text-brand">더에이아이랩의 해결</p>
-                <p className="mt-1 text-sm font-medium">{p.answer}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ProblemCards label="원인" />
       </Section>
 
       {/* 차별점 */}

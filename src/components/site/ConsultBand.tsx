@@ -1,6 +1,8 @@
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SentenceLines } from "@/components/site/SentenceLines"
+import { consultBand } from "@/content/site"
 import type { InquiryType } from "@/lib/types"
 
 interface ConsultBandProps {
@@ -10,10 +12,10 @@ interface ConsultBandProps {
   inquiryType?: InquiryType
 }
 
-/** 모든 페이지 하단의 상담 유도 띠 */
+/** 모든 페이지 하단의 상담 유도 띠: 질문 + 상담하면 받는 것 + 상담 요청 버튼 */
 export function ConsultBand({
-  title = "우리 조직에서는 어디부터 시작하면 좋을까요?",
-  description = "업무와 목표를 알려 주시면 교육과 AX 범위를 함께 정리해 드립니다. 상담은 무료입니다.",
+  title = consultBand.title,
+  description = consultBand.description,
   inquiryType,
 }: ConsultBandProps) {
   const href = inquiryType ? `/contact?type=${inquiryType}` : "/contact"
@@ -24,16 +26,32 @@ export function ConsultBand({
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_90%_at_100%_100%,oklch(0.55_0.21_272/0.4),transparent_70%)]"
         />
-        <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl leading-snug font-bold md:text-3xl">{title}</h2>
-            <p className="mt-3 text-white/70">{description}</p>
+        <div className="relative grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-16">
+          <div>
+            <h2 className="text-2xl leading-snug font-bold text-balance md:text-4xl md:leading-tight">
+              <SentenceLines>{title}</SentenceLines>
+            </h2>
+            <p className="mt-4 leading-relaxed text-white/70">{description}</p>
+            <Button asChild size="lg" className="mt-8 w-fit bg-white text-primary hover:bg-white/90">
+              <Link href={href}>
+                {consultBand.cta} <ArrowRight />
+              </Link>
+            </Button>
           </div>
-          <Button asChild size="lg" className="w-fit shrink-0 bg-white text-primary hover:bg-white/90">
-            <Link href={href}>
-              상담 요청하기 <ArrowRight />
-            </Link>
-          </Button>
+
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-6 md:p-8">
+            <p className="text-sm font-semibold text-indigo-200">상담에서 받아 가시는 것</p>
+            <ul className="mt-4 space-y-3.5">
+              {consultBand.benefits.map((b) => (
+                <li key={b} className="flex gap-3 font-medium">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand">
+                    <Check className="size-3.5" />
+                  </span>
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

@@ -1,16 +1,12 @@
 import { Bot } from "lucide-react"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { CLIENT_TYPE_LABEL, type Showcase } from "@/lib/types"
 
 export function ShowcaseCard({ item }: { item: Showcase }) {
   return (
     <div className="flex h-full flex-col rounded-xl border bg-white p-6">
-      <div className="flex items-center justify-between">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand">
-          <Bot className="size-5" />
-        </span>
-        <DraftBadge when={item.isSample} label="예시" />
-      </div>
+      <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand">
+        <Bot className="size-5" />
+      </span>
       <p className="mt-5 text-xs font-medium text-muted-foreground">
         {CLIENT_TYPE_LABEL[item.clientType]} · {item.role}
       </p>

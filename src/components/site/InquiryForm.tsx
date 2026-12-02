@@ -105,10 +105,8 @@ export function InquiryForm() {
   const v = state.values ?? {}
   const e = state.fieldErrors ?? {}
   const typeParam = params.get("type")
-  const pilot = params.get("pilot") === "1"
   const defaultType = v.inquiryType ?? (typeParam && typeParam in INQUIRY_TYPE_LABEL ? typeParam : undefined)
-  const defaultMessage =
-    v.message ?? (pilot ? "[AX 파일럿 파트너 신청]\n관심 업무와 대상 부서를 적어 주세요.\n" : undefined)
+  const defaultMessage = v.message
 
   return (
     <form
@@ -118,7 +116,7 @@ export function InquiryForm() {
       className="space-y-6 rounded-2xl border bg-white p-6 md:p-8"
       noValidate
     >
-      <input type="hidden" name="source" value={`contact${typeParam ? `?type=${typeParam}` : ""}${pilot ? "&pilot=1" : ""}`} />
+      <input type="hidden" name="source" value={`contact${typeParam ? `?type=${typeParam}` : ""}`} />
       {/* 스팸 방지용 숨김 필드 */}
       <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
         <label>

@@ -99,18 +99,19 @@ export const segments = [
   },
 ] as const
 
-export const pilotPartner = {
-  draft: true, // [확정 필요] 혜택 조건
-  title: "AX 파일럿 파트너를 모집합니다",
-  description:
-    "교육에서 시작해 실제 업무 구축까지, 첫 AX 사례를 함께 만들 조직을 찾습니다. 파일럿 파트너에게는 진단 상담과 성과 측정을 함께 제공합니다.",
-  benefits: ["무료 사전 진단 상담", "과제 선별 워크숍 지원", "도입 전후 성과 측정 리포트"],
+/** 모든 페이지 하단의 상담 유도 띠 */
+export const consultBand = {
+  title: "우리 조직은\n어디부터 시작하면 좋을까요?",
+  description: "업무와 목표를 알려 주시면 담당자가 1영업일 안에 연락드립니다. 상담은 무료이며 계약 의무가 없습니다.",
+  // 상담하면 받는 것 [확정 필요] 실제 제공 범위
+  benefits: ["우리 조직 업무에서 AX 과제 후보 찾기", "조직 수준에 맞는 교육·AX 로드맵 제안", "예상 기간과 비용 범위 안내"],
+  cta: "무료 상담 요청하기",
 }
 
 /* ───────────────────────── AX 서비스 ───────────────────────── */
 
 export const axIntro = {
-  title: "AX는 도구를 들이는 일이 아니라, 일하는 방식을 바꾸는 일입니다",
+  title: "AX는 도구를 들이는 일이 아니라,\n일하는 방식을 바꾸는 일입니다",
   description:
     "AI 전환(AX, AI Transformation)은 구성원이 AI와 함께 일하는 방식을 조직에 정착시키는 과정입니다. 더에이아이랩은 교육으로 출발해 구축과 내재화까지 함께합니다.",
   compare: [
@@ -539,7 +540,7 @@ export const aiFoundation = {
       label: "분석형 AI",
       title: "데이터로 판단합니다",
       body: "데이터를 정리·분석하고 시각화하고, 예측·분류 모델을 만드는 역량입니다.",
-      points: ["AICE Basic · Associate · Professional", "머신러닝 모델링 실무", "데이터 분석·시각화"],
+      points: ["AICE Basic · Associate(국가공인) · Professional", "머신러닝 모델링 실무", "데이터 분석·시각화"],
       badge: "AICE · ML",
     },
     {
@@ -589,7 +590,7 @@ export const courseRoadmap: {
       no: "02",
       name: "머신러닝 실무",
       pillar: "analytic",
-      courses: ["AICE Associate · Professional", "ML 과정"],
+      courses: ["AICE Associate(국가공인) · Professional", "ML 과정"],
       body: "파이썬으로 데이터를 전처리하고 예측·분류 모델을 직접 만들어 성능을 개선합니다.",
       outcome: "예측·분석 과제를 정의하는 역량",
     },
@@ -625,7 +626,7 @@ export const aice = {
   eyebrow: "AICE 교육",
   title: "AICE, AX의 데이터 기초 체력",
   description:
-    "AICE는 데이터 분석과 AI 활용 역량을 실습으로 검증하는 AI 역량 자격입니다. 더에이아이랩은 대학·공공기관·기업·고교에서 AICE 교육을 꾸준히 운영해 왔고, 이 경험이 AX에서 데이터 과제를 다루는 기반이 됩니다.",
+    "AICE는 데이터 분석과 AI 활용 역량을 실습으로 검증하는 AI 역량 자격입니다.\n더에이아이랩은 대학·공공기관·기업·고교에서 AICE 교육을 꾸준히 운영해 왔고,\n이 경험이 AX에서 데이터 과제를 다루는 기반이 됩니다.",
   stats: [
     { label: "AICE 교육 기관", value: "100", suffix: "곳+" },
     { label: "AICE 누적 수강생", value: "5,000", suffix: "명+" },
@@ -637,7 +638,7 @@ export const aice = {
       body: "코딩 없이 데이터를 분석하고 AI 모델을 만드는 흐름을 익힙니다.",
     },
     {
-      name: "AICE Associate",
+      name: "AICE Associate(국가공인)",
       target: "데이터를 다루는 실무자",
       body: "파이썬으로 전처리부터 머신러닝·딥러닝 모델링까지 직접 수행합니다.",
     },
