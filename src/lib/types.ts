@@ -163,6 +163,8 @@ export interface PressItem {
   title: string
   /** 매체명. 예: 이머니뉴스 */
   outlet: string
+  /** 분류. 예: AI 교육, AX */
+  category: string | null
   /** 보도일 (YYYY-MM-DD) */
   publishedAt: string | null
   /** 기사 원문 주소 */

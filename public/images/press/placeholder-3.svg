@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#ddd6fe"/></linearGradient></defs>
-  <rect width="1200" height="675" fill="url(#g)"/>
-  <g fill="none" stroke="#4f46e5" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" transform="translate(500 190)">
-    <rect x="10" y="10" width="180" height="200" rx="16"/>
-    <path d="M45 60h110M45 100h110M45 140h70"/>
-  </g>
-  <text x="600" y="490" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="40" font-weight="700" fill="#4338ca" fill-opacity="0.7">기사 이미지</text>
-</svg>

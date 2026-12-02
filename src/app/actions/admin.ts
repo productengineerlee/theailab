@@ -364,6 +364,7 @@ export async function savePress(id: string | null, _prev: FormState, fd: FormDat
   const row = {
     title: text(fd, "title"),
     outlet: text(fd, "outlet"),
+    category: textOrNull(fd, "category"),
     published_at: textOrNull(fd, "publishedAt"),
     url,
     image_url: imageUrl,

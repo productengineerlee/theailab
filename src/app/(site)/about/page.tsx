@@ -2,12 +2,14 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { AxJourney } from "@/components/site/AxJourney"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PageHero } from "@/components/site/PageHero"
 import { JobList } from "@/components/site/JobList"
 import { PressCard } from "@/components/site/PressCard"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { about, careers, company, history, press } from "@/content/site"
+import { SentenceLines } from "@/components/site/SentenceLines"
+import { about, approach, careers, company, history, press } from "@/content/site"
 import { getPublishedJobs, getPublishedPress } from "@/lib/data"
 
 export const metadata: Metadata = {
@@ -22,20 +24,24 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHero eyebrow="회사소개" title={about.headline} />
+      <PageHero eyebrow="회사소개" title={about.headline} description={about.description} />
 
-      {/* 미션 · 비전 */}
+      {/* 비전(다른 섹션처럼 왼쪽 위 제목) → 미션(왼쪽) + 세 단계 흐름(오른쪽) */}
       <Section>
-        <div className="grid gap-4 md:grid-cols-2">
-          {[about.mission, about.vision].map((m) => (
-            <div key={m.label} className="rounded-2xl border p-8 md:p-10">
-              <p className="flex items-center gap-2 text-sm font-semibold text-brand">
-                {m.label}
-              </p>
-              <h2 className="mt-3 text-2xl leading-snug font-bold md:text-3xl">{m.title}</h2>
-              <p className="mt-4 leading-relaxed text-muted-foreground">{m.body}</p>
-            </div>
-          ))}
+        <SectionHeader
+          eyebrow={`${about.vision.label} · ${about.vision.slogan}`}
+          title={about.vision.title}
+          description={about.vision.body}
+        />
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="border-t pt-8">
+            <p className="text-sm font-semibold text-brand">{about.mission.label}</p>
+            <h3 className="mt-3 text-2xl leading-snug font-bold md:text-3xl">
+              <SentenceLines>{about.mission.title}</SentenceLines>
+            </h3>
+            <p className="mt-4 leading-relaxed text-pretty text-muted-foreground">{about.mission.body}</p>
+          </div>
+          <AxJourney label={about.missionStepsLabel} steps={approach.steps} />
         </div>
       </Section>
 

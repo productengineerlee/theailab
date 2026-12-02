@@ -167,6 +167,7 @@ create table if not exists public.press (
   id           uuid primary key default gen_random_uuid(),
   title        text not null,
   outlet       text not null,
+  category     text,              -- 분류. 예: AI 교육, AX
   published_at date,
   url          text not null check (url ~ '^https?://'),
   image_url    text,
@@ -176,6 +177,8 @@ create table if not exists public.press (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
+
+alter table public.press add column if not exists category text;
 
 drop trigger if exists press_updated_at on public.press;
 create trigger press_updated_at before update on public.press

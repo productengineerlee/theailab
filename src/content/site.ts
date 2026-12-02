@@ -747,16 +747,21 @@ export const partnerOrgs = {
 export const about = {
   draft: true, // [확정 필요] 미션·비전 문구
   headline: "누구나 AI와 함께 일하는 조직을 만듭니다",
-  mission: {
-    label: "미션",
-    title: "AI for Everyone, for Everything",
-    body: "AI가 소수의 전문가에게만 머무르지 않고, 모든 구성원의 일과 일상에서 쓰이도록 합니다.",
-  },
+  description: "코딩·AI 교육으로 시작해, 지금은 교육으로 조직의 AI 전환(AX)을 함께하는 회사입니다.",
+  /** 비전(도착점)을 먼저, 미션(가는 방법)을 그 아래에 둡니다. 둘 다 AX 기준으로 맞춥니다. */
   vision: {
     label: "비전",
-    title: "교육으로 시작해 일하는 방식을 바꾸는 AX 파트너",
-    body: "교육은 AI 전환의 가장 강력한 출발점입니다. 배운 사람이 직접 바꾸는 조직을 만듭니다.",
+    title: "모든 구성원이 AI와 함께 일하는 조직",
+    slogan: "AI for Everyone, for Everything",
+    body: "AI가 소수 전문가의 도구에 머물지 않고, 모든 구성원이 매일 함께 일하는 동료가 되는 조직을 그립니다.",
   },
+  mission: {
+    label: "미션",
+    title: "교육으로 시작해,\n일하는 방식이 바뀔 때까지 함께합니다",
+    body: "구성원이 직접 배우고 만들어 본 과제 중 효과가 확인된 것을 구축하고, 조직 안에 자리 잡을 때까지 곁에서 돕습니다.",
+  },
+  /** 미션을 이루는 세 단계 (홈의 '교육에서 시작하는 AX'와 같은 흐름) */
+  missionStepsLabel: "이렇게 이룹니다",
   story: [
     { period: "2017~", title: "코딩·AI 교육으로 시작", body: "학교와 대학, 기업을 대상으로 코딩과 AI 교육을 운영했습니다." },
     {

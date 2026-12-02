@@ -6,6 +6,8 @@ import { company } from "@/content/site"
 export const metadata: Metadata = { title: "개인정보처리방침" }
 
 /** [확정 필요] 법무 검토를 거친 최종 문안으로 교체해야 합니다. */
+const privacyIntro = `${company.name}이 개인정보를 어떻게 수집·이용·보관하는지 안내합니다.`
+
 const sections = [
   {
     title: "1. 수집하는 개인정보 항목",
@@ -32,7 +34,7 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <>
-      <PageHero eyebrow="정책" title="개인정보처리방침" />
+      <PageHero eyebrow="정책" title="개인정보처리방침" description={privacyIntro} />
       <Section>
         <div className="mx-auto max-w-3xl space-y-8">
           {sections.map((s) => (

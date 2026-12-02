@@ -287,41 +287,30 @@ export const seedExperts: Expert[] = [
 
 export const seedPress: PressItem[] = [
   {
+    id: "press-2",
+    title: "점심시간 잊은 베트남 대학생들…'AICE'로 AI 역량 키웠다",
+    outlet: "한국경제",
+    category: "AI 교육",
+    publishedAt: "2026-11-24",
+    url: "https://www.hankyung.com/article/202611234075i",
+    imageUrl: "/images/press/2026-vietnam-aice.webp",
+    summary: "KT·NIA가 베트남에서 처음 연 해외 AICE 교육에 코딩엑스 이상민 강사가 출강해 타이응우옌대학 재학생들을 가르쳤습니다.",
+    isPublished: true,
+    isSample: false,
+    sortOrder: 1,
+  },
+  {
     id: "press-1",
     title: "서울 서초구, 청년 대상 AI 자격증 취득 과정 운영…참가자 96% 합격",
     outlet: "이머니뉴스",
+    category: "AI 교육",
     publishedAt: "2025-11-09",
     url: "https://www.emoneynews.co.kr/news/articleView.html?idxno=124241",
     imageUrl: "/images/press/placeholder-1.svg", // 기사 이미지는 관리자 화면에서 올립니다.
     summary: "서초구 청년 대상 AICE 자격증 과정에서 참가자 96%가 합격했습니다.",
     isPublished: true,
     isSample: false,
-    sortOrder: 1,
-  },
-  // 화면 구성을 보기 위한 자리표시 항목입니다. 실제 기사가 생기면 지웁니다.
-  {
-    id: "press-2",
-    title: "기사 제목이 들어갈 자리입니다",
-    outlet: "매체명",
-    publishedAt: null,
-    url: "https://www.theailab.co",
-    imageUrl: "/images/press/placeholder-2.svg",
-    summary: null,
-    isPublished: true,
-    isSample: true,
     sortOrder: 2,
-  },
-  {
-    id: "press-3",
-    title: "기사 제목이 들어갈 자리입니다",
-    outlet: "매체명",
-    publishedAt: null,
-    url: "https://www.theailab.co",
-    imageUrl: "/images/press/placeholder-3.svg",
-    summary: null,
-    isPublished: true,
-    isSample: true,
-    sortOrder: 3,
   },
 ]
 

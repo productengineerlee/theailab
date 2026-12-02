@@ -34,6 +34,11 @@ export function PressCard({ item }: { item: PressItem }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
+        {item.category && (
+          <span className="mb-2 self-start rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+            {item.category}
+          </span>
+        )}
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <span className="font-semibold text-brand">{item.outlet}</span>
           {date && (

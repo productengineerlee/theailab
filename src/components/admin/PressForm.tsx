@@ -44,6 +44,9 @@ export function PressForm({ item }: { item?: PressItem }) {
           <F id="outlet" label="매체명 *" hint="예: 이머니뉴스">
             <Input id="outlet" name="outlet" defaultValue={item?.outlet} required />
           </F>
+          <F id="category" label="분류" hint="카드에 배지로 보입니다. 예: AI 교육, AX">
+            <Input id="category" name="category" defaultValue={item?.category ?? ""} />
+          </F>
           <F id="publishedAt" label="보도일">
             <Input id="publishedAt" name="publishedAt" type="date" defaultValue={item?.publishedAt ?? ""} />
           </F>

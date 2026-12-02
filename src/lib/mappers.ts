@@ -147,6 +147,7 @@ export function toPress(r: Row): PressItem {
     id: str(r.id),
     title: str(r.title),
     outlet: str(r.outlet),
+    category: strOrNull(r.category),
     publishedAt: strOrNull(r.published_at),
     url: str(r.url),
     imageUrl: strOrNull(r.image_url),
