@@ -45,3 +45,6 @@ next-env.d.ts
 
 # 참고용 외부 문서 (커밋하지 않음)
 AX예시/
+
+# 원본 사진 (사이트용은 public/images/experts/)
+image/
