@@ -1,4 +1,4 @@
-import { DraftBadge } from "@/components/site/DraftBadge"
+import { SentenceLines } from "@/components/site/SentenceLines"
 import { cn } from "@/lib/utils"
 
 interface SectionProps {
@@ -28,7 +28,6 @@ interface SectionHeaderProps {
   eyebrow?: string
   title: React.ReactNode
   description?: React.ReactNode
-  draft?: boolean
   align?: "left" | "center"
   invert?: boolean
   className?: string
@@ -38,7 +37,6 @@ export function SectionHeader({
   eyebrow,
   title,
   description,
-  draft,
   align = "left",
   invert,
   className,
@@ -46,12 +44,12 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "mb-10 max-w-3xl md:mb-14",
+        "mb-10 max-w-4xl md:mb-14",
         align === "center" && "mx-auto text-center",
         className,
       )}
     >
-      {(eyebrow || draft) && (
+      {eyebrow && (
         <p
           className={cn(
             "mb-3 flex items-center gap-2 text-sm font-semibold tracking-wide",
@@ -60,7 +58,6 @@ export function SectionHeader({
           )}
         >
           {eyebrow}
-          <DraftBadge when={Boolean(draft)} />
         </p>
       )}
       <h2 className="text-2xl leading-snug font-bold tracking-tight md:text-4xl md:leading-tight">
@@ -69,11 +66,11 @@ export function SectionHeader({
       {description && (
         <p
           className={cn(
-            "mt-4 text-base leading-relaxed md:text-lg",
+            "mt-4 text-base leading-relaxed text-pretty md:text-lg",
             invert ? "text-white/70" : "text-muted-foreground",
           )}
         >
-          {description}
+          <SentenceLines>{description}</SentenceLines>
         </p>
       )}
     </div>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { PageHero } from "@/components/site/PageHero"
 import { Section } from "@/components/site/Section"
 import { company } from "@/content/site"
@@ -33,10 +32,9 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <>
-      <PageHero eyebrow="정책" title="개인정보처리방침" draft />
+      <PageHero eyebrow="정책" title="개인정보처리방침" />
       <Section>
         <div className="mx-auto max-w-3xl space-y-8">
-          <DraftBadge label="법무 검토 전 임시 문안" />
           {sections.map((s) => (
             <div key={s.title}>
               <h2 className="text-lg font-bold">{s.title}</h2>

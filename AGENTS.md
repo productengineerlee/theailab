@@ -24,7 +24,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### 문구와 데이터
 - 고정 문구는 `src/content/site.ts`에만 둡니다. 페이지 파일에 문구를 직접 흩뿌리지 않습니다.
-- 확정 전 문구는 `draft: true` 또는 `[확정 필요]` 주석으로 표시하고, 화면에는 `DraftBadge`로 드러냅니다.
+- 확정 전 문구는 `draft: true` 또는 `[확정 필요]` 주석으로 표시하고, 화면에는 따로 표시하지 않습니다. (`DraftBadge`는 예시 데이터의 "예시" 표시에만 씁니다.)
 - 실제 고객 실적을 지어내지 않습니다. 예시 데이터는 `src/content/seed.ts`에 두고 `isSample: true`로 표시합니다.
 - 사이트에 보이는 문구는 모두 한국어로 씁니다.
 

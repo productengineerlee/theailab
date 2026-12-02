@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { CourseRoadmap } from "@/components/site/CourseRoadmap"
@@ -45,13 +44,14 @@ export default async function EducationPage() {
         </Button>
       </PageHero>
 
-      {/* 교육 철학 */}
+      {/* 교육 방식 */}
       <Section>
+        <SectionHeader eyebrow="교육 방식" title={educationIntro.principlesTitle} />
         <div className="grid gap-4 md:grid-cols-3">
           {educationIntro.principles.map((p, i) => (
             <div key={p.title} className="rounded-xl border p-7">
               <span className="text-sm font-bold text-brand">0{i + 1}</span>
-              <h2 className="mt-2 text-xl font-bold">{p.title}</h2>
+              <h3 className="mt-2 text-xl font-bold">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
             </div>
           ))}
@@ -64,14 +64,13 @@ export default async function EducationPage() {
           eyebrow="교육 과정 로드맵"
           title={courseRoadmap.title}
           description={courseRoadmap.description}
-          draft={courseRoadmap.draft}
         />
         <CourseRoadmap />
       </Section>
 
       {/* 고객 유형별 프로그램 */}
       <Section id="programs">
-        <SectionHeader eyebrow="프로그램" title="대상에 맞춘 교육 프로그램" draft={programs.draft} />
+        <SectionHeader eyebrow="프로그램" title="대상에 맞춘 교육 프로그램" />
         <div className="space-y-12">
           {programs.groups.map((g) => {
             const Icon = groupIcon[g.key as keyof typeof groupIcon]
@@ -111,7 +110,6 @@ export default async function EducationPage() {
           eyebrow="커리큘럼"
           title={sampleCurriculum.title}
           description={sampleCurriculum.note}
-          draft={sampleCurriculum.draft}
         />
         <div className="grid gap-6 lg:grid-cols-2">
           {sampleCurriculum.days.map((d) => (
@@ -137,7 +135,7 @@ export default async function EducationPage() {
 
       {/* AICE 분석형 AI 교육 + codingx.ai */}
       <Section id="aice">
-        <SectionHeader eyebrow={aice.eyebrow} title={aice.title} description={aice.description} draft={aice.draft} />
+        <SectionHeader eyebrow={aice.eyebrow} title={aice.title} description={aice.description} />
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4">
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border">
@@ -206,7 +204,6 @@ export default async function EducationPage() {
                 height={21}
                 className="h-5 w-auto brightness-0 invert"
               />
-              <DraftBadge when={codingx.draft} />
             </div>
             <p className="mt-5 text-sm font-semibold text-indigo-200">{codingx.tagline}</p>
             <p className="mt-2 leading-relaxed text-white/75">{codingx.description}</p>

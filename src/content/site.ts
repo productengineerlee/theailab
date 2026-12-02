@@ -1,22 +1,20 @@
 /**
  * 사이트 고정 문구 모음
  *
- * `draft: true` 또는 주석 `[확정 필요]`가 붙은 항목은 임시 문구입니다.
- * 확정되면 이 파일에서 바로 고치면 됩니다. 사이트에서는 임시 항목 옆에
- * '임시' 배지가 보이며, NEXT_PUBLIC_SHOW_DRAFT_MARKS=false 로 숨길 수 있습니다.
+ * `draft: true` 또는 주석 `[확정 필요]`가 붙은 항목은 아직 확정 전인 문구입니다.
+ * 확정되면 이 파일에서 바로 고치면 됩니다. (사이트 화면에는 따로 표시하지 않습니다.)
  */
 
 export const company = {
   name: "더에이아이랩",
   nameEn: "The AI Lab",
-  // [확정 필요] 운영 사이트 상단(테헤란로)과 하단(선릉로) 주소가 서로 달라 확인 필요
-  address: "서울특별시 강남구 테헤란로55길 21, 401호",
-  ceo: "John Choi", // [확정 필요] 국문 대표자명
+  address: "서울특별시 강남구 영동대로 324, 804호",
+  ceo: "최영준",
   tel: "02-2039-9355",
   fax: "02-2039-9356",
-  email: "contact@theailab.co",
+  email: "sanders@codingx.ai",
   businessNumber: "439-87-00757",
-  mailOrderNumber: "2020-서울강남-02380",
+  mailOrderNumber: "제 2020-서울강남-02380",
   codingxUrl: "https://codingx.ai",
 }
 
@@ -40,6 +38,7 @@ export const hero = {
 
 export const problems = {
   title: "AI 도구는 도입했는데, 왜 일하는 방식은 그대로일까요?",
+  problemLabel: "문제",
   items: [
     {
       title: "우리 조직의 맥락을 모릅니다",
@@ -150,6 +149,8 @@ export interface WorkflowStep {
   deliverables: string[]
   participants: string
   current?: boolean
+  /** 단계 설명 아래 덧붙이는 안내와 링크 */
+  note?: { text: string; href: string; label: string }
 }
 
 export const workflow: { draft: boolean; steps: WorkflowStep[] } = {
@@ -180,6 +181,11 @@ export const workflow: { draft: boolean; steps: WorkflowStep[] } = {
       deliverables: ["1인 1에이전트 시제품", "업무 설계 캔버스", "절감 효과 추정"],
       participants: "대상 구성원, 강사진",
       current: true,
+      note: {
+        text: "AI 교육 로드맵의 'AI 에이전트' 과정과 같은 교육입니다. 조직 수준에 따라 AICE·머신러닝 기초 교육을 앞에 더할 수 있습니다.",
+        href: "/education#roadmap",
+        label: "교육 로드맵 보기",
+      },
     },
     {
       no: "03",
@@ -390,6 +396,7 @@ export const educationIntro = {
   title: "직무에 바로 쓰는 AI 교육",
   description:
     "도구 사용법을 나열하는 교육이 아닙니다. 수강생 한 명 한 명이 자기 업무 1건을 골라 AI 에이전트를 직접 설계하고 만들어 봅니다.",
+  principlesTitle: "도구 사용법이 아니라, 내 일을 바꾸는 교육",
   principles: [
     { title: "내 업무가 교재", body: "실습 과제는 수강생의 실제 업무에서 가져옵니다." },
     { title: "결과물로 끝나는 교육", body: "교육이 끝나면 각자 만든 에이전트와 설계 캔버스가 남습니다." },
@@ -525,13 +532,13 @@ export const codingx = {
 export const aiFoundation = {
   title: "분석형 AI와 생성형 AI, 두 가지 역량을 모두 가르칩니다",
   description:
-    "AX는 문서 작업 자동화만으로 끝나지 않습니다. 데이터를 읽고 예측하는 분석형 AI와, 직접 만들고 업무를 대신 처리하는 생성형·에이전트 AI가 함께 있어야 일하는 방식이 바뀝니다.",
+    "AX는 문서 작업 자동화만으로 끝나지 않습니다. 데이터를 읽고 예측하는 분석형 AI와,\n직접 만들고 업무를 대신 처리하는 생성형·에이전트 AI가 함께 있어야 일하는 방식이 바뀝니다.",
   pillars: [
     {
       key: "analytic",
       label: "분석형 AI",
       title: "데이터로 판단합니다",
-      body: "데이터를 정리·분석하고 예측·분류 모델을 만드는 역량입니다. 많은 기관과 기업에서 AICE 교육으로 쌓아 온 더에이아이랩의 기반입니다.",
+      body: "데이터를 정리·분석하고 시각화하고, 예측·분류 모델을 만드는 역량입니다.",
       points: ["AICE Basic · Associate · Professional", "머신러닝 모델링 실무", "데이터 분석·시각화"],
       badge: "AICE · ML",
     },
@@ -539,7 +546,7 @@ export const aiFoundation = {
       key: "generative",
       label: "생성형·에이전트 AI",
       title: "직접 만들고, 업무를 맡깁니다",
-      body: "AI와 대화하며 업무 도구를 직접 만들고, 반복 업무를 에이전트로 자동화하는 역량입니다.",
+      body: "업무 도구를 직접 만들고, 반복 업무를 에이전트로 자동화하는 역량입니다.",
       points: ["바이브코딩으로 업무 도구 만들기", "AI 에이전트 실무", "AICE Generative"],
       badge: "Vibe · Agent",
     },
@@ -558,7 +565,13 @@ export interface RoadmapStep {
 }
 
 /** AICE → ML → 바이브코딩 → AI 에이전트 → AX 로 이어지는 학습 경로 */
-export const courseRoadmap: { draft: boolean; title: string; description: string; steps: RoadmapStep[]; ax: { title: string; body: string } } = {
+export const courseRoadmap: {
+  draft: boolean
+  title: string
+  description: string
+  steps: RoadmapStep[]
+  ax: { title: string; body: string; cta: string; href: string }
+} = {
   draft: true, // [확정 필요] 과정명과 단계 구성
   title: "AICE에서 AI 에이전트까지, 한 줄로 이어지는 교육",
   description:
@@ -598,8 +611,10 @@ export const courseRoadmap: { draft: boolean; title: string; description: string
     },
   ],
   ax: {
-    title: "AX 구축",
-    body: "교육에서 나온 과제 중 효과가 확인된 것을 조직의 업무 시스템으로 구축하고 확산합니다.",
+    title: "AX로 이어가기",
+    body: "교육에서 나온 과제를 AX 3단계 '과제 선별'부터 이어받아, 조직의 업무 시스템으로 구축하고 확산합니다.",
+    cta: "AX 3단계부터 보기",
+    href: "/ax?step=3#workflow",
   },
 }
 

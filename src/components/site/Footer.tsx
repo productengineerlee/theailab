@@ -56,15 +56,14 @@ export function Footer() {
       </div>
 
       <div className="border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 text-xs leading-relaxed text-muted-foreground md:flex-row md:items-end md:justify-between md:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-6 text-sm leading-relaxed text-muted-foreground md:flex-row md:items-end md:justify-between md:px-8">
           <div className="space-y-1">
-            <p>
-              (주){company.name} · 대표 {company.ceo} · 사업자등록번호 {company.businessNumber} · 통신판매업 신고{" "}
-              {company.mailOrderNumber}
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <span>대표이사: {company.ceo}</span>
+              <span>사업자등록번호: {company.businessNumber}</span>
+              <span>통신판매업: {company.mailOrderNumber}</span>
             </p>
-            <p>
-              {company.address} · 전화 {company.tel} · 팩스 {company.fax}
-            </p>
+            <p>주소 : {company.address}</p>
             <p>© {company.nameEn}. All rights reserved.</p>
           </div>
           <Link href="/privacy" className="font-medium text-foreground/70 hover:text-foreground">

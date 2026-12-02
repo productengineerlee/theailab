@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils"
 const show = process.env.NEXT_PUBLIC_SHOW_DRAFT_MARKS !== "false"
 
 interface DraftBadgeProps {
-  /** 임시 문구 여부. false면 아무것도 표시하지 않습니다. */
+  /** false면 아무것도 표시하지 않습니다. */
   when?: boolean
-  label?: string
+  label: string
   className?: string
 }
 
-/** 확정 전 임시 문구·예시 데이터임을 표시하는 작은 배지 */
-export function DraftBadge({ when = true, label = "임시 문구", className }: DraftBadgeProps) {
+/** 예시 데이터·확인이 필요한 항목임을 표시하는 작은 배지 (예: "예시") */
+export function DraftBadge({ when = true, label, className }: DraftBadgeProps) {
   if (!show || !when) return null
   return (
     <span

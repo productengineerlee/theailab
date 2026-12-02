@@ -1,4 +1,3 @@
-import { DraftBadge } from "@/components/site/DraftBadge"
 import type { SiteStat } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -8,7 +7,6 @@ interface StatsRowProps {
 }
 
 export function StatsRow({ stats, invert }: StatsRowProps) {
-  const anySample = stats.some((s) => s.isSample)
   return (
     <div>
       <dl
@@ -29,11 +27,6 @@ export function StatsRow({ stats, invert }: StatsRowProps) {
           </div>
         ))}
       </dl>
-      {anySample && (
-        <p className="mt-3 text-right">
-          <DraftBadge label="임시 수치" />
-        </p>
-      )}
     </div>
   )
 }

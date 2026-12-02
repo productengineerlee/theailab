@@ -1,9 +1,8 @@
 import Link from "next/link"
-import { ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
+import { ArrowDown, ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
-import { DraftBadge } from "@/components/site/DraftBadge"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { ShowcaseCard } from "@/components/site/ShowcaseCard"
 import { StatsRow } from "@/components/site/StatsRow"
@@ -36,7 +35,6 @@ export default async function HomePage() {
         <div className="relative mx-auto w-full max-w-6xl px-5 pt-36 pb-16 md:px-8 md:pt-44 md:pb-20">
           <p className="mb-5 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
             {hero.eyebrow}
-            <DraftBadge when={hero.draft} />
           </p>
           <h1 className="max-w-4xl text-[1.75rem] leading-[1.25] font-bold tracking-tight sm:text-4xl md:text-6xl md:leading-[1.15]">
             {hero.title[0]}
@@ -72,14 +70,28 @@ export default async function HomePage() {
         <SectionHeader eyebrow="왜 AX인가" title={problems.title} />
         <div className="grid gap-4 md:grid-cols-3">
           {problems.items.map((p, i) => (
-            <div key={p.title} className="flex flex-col rounded-xl border bg-white p-6">
-              <span className="text-sm font-bold text-brand">0{i + 1}</span>
-              <h3 className="mt-2 text-lg font-bold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-              <p className="mt-auto flex gap-2 border-t pt-4 text-sm font-medium">
-                <Check className="mt-0.5 size-4 shrink-0 text-brand" />
-                {p.answer}
-              </p>
+            <div key={p.title} className="flex flex-col overflow-hidden rounded-xl border bg-white">
+              {/* 문제 */}
+              <div className="flex-1 p-6">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-muted-foreground">0{i + 1}</span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                    {problems.problemLabel}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-lg font-bold">{p.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+              </div>
+              {/* 해결 */}
+              <div className="relative border-t border-brand/15 bg-brand-soft px-6 pt-7 pb-6">
+                <span
+                  aria-hidden
+                  className="absolute -top-3.5 left-6 flex size-7 items-center justify-center rounded-full bg-brand text-brand-foreground ring-4 ring-white"
+                >
+                  <ArrowDown className="size-4" />
+                </span>
+                <p className="text-sm leading-relaxed font-semibold">{p.answer}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -118,7 +130,6 @@ export default async function HomePage() {
             eyebrow="AX 진행 방식"
             title="상담부터 성과 측정까지, 6단계"
             description="모든 단계는 따로 진행할 수 있습니다. 교육 결과를 보고 다음 단계를 결정하세요."
-            draft={workflow.draft}
             invert
             className="mb-0 md:mb-0"
           />
@@ -210,7 +221,6 @@ export default async function HomePage() {
           <div>
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand">
               PILOT PARTNER
-              <DraftBadge when={pilotPartner.draft} />
             </p>
             <h2 className="text-2xl font-bold md:text-3xl">{pilotPartner.title}</h2>
             <p className="mt-3 leading-relaxed text-muted-foreground">{pilotPartner.description}</p>

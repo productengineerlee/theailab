@@ -124,7 +124,6 @@ export default function AxPage() {
           eyebrow="진행 방식"
           title="상담부터 성과 측정까지, 6단계로 진행합니다"
           description="단계를 눌러 하는 일과 결과물을 확인하세요. 각 단계가 끝날 때마다 성과를 확인하고 다음 단계 진행 여부를 함께 결정합니다."
-          draft={workflow.draft}
         />
         <WorkflowExplorer steps={workflow.steps} />
         <div className="mt-8 flex flex-col gap-3 rounded-xl border border-dashed border-brand/40 bg-white p-6 md:flex-row md:items-center md:justify-between">
@@ -146,14 +145,13 @@ export default function AxPage() {
           eyebrow="적용 시나리오"
           title="부서별로 이렇게 달라집니다"
           description={scenarios.note}
-          draft={scenarios.draft}
         />
         <ScenarioTabs groups={scenarios.groups} />
       </Section>
 
       {/* 서비스 상품 */}
       <Section tone="muted">
-        <SectionHeader eyebrow="서비스 구성" title="필요한 단계부터 시작하세요" draft={products.draft} />
+        <SectionHeader eyebrow="서비스 구성" title="필요한 단계부터 시작하세요" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {products.items.map((p) => (
             <div
@@ -212,7 +210,7 @@ export default function AxPage() {
       {/* FAQ */}
       <Section tone="muted">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <SectionHeader eyebrow="FAQ" title="자주 묻는 질문" draft={faqs.draft} />
+          <SectionHeader eyebrow="FAQ" title="자주 묻는 질문" />
           <Accordion type="single" collapsible className="rounded-xl bg-white px-6">
             {faqs.items.map((f, i) => (
               <AccordionItem key={f.q} value={`faq-${i}`}>

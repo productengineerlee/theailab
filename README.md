@@ -19,7 +19,7 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 ## 임시 문구 고치기
 
 확정 전 문구는 모두 [`src/content/site.ts`](src/content/site.ts) 한 파일에 모여 있습니다.
-`draft: true` 또는 `[확정 필요]` 주석이 붙은 항목이 임시 문구이고, 사이트에서는 주황색 **임시 문구** 배지로 표시됩니다.
+`draft: true` 또는 `[확정 필요]` 주석이 붙은 항목이 아직 확정 전인 문구입니다. 사이트 화면에는 따로 표시하지 않습니다.
 
 | 확정할 내용 | 위치 |
 |---|---|
@@ -31,12 +31,11 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 | 파일럿 파트너 혜택 | `pilotPartner` |
 | 전문가(강사진) | 관리자 > 전문가 (연결 전에는 `src/content/seed.ts`의 예시) |
 | codingx.ai 연계 문구 | `codingx` |
-| 회사 주소·대표자명 | `company` |
 | 연혁 | `history` |
 | 실적 숫자 | 관리자 > 실적 숫자 (연결 전에는 `src/content/seed.ts`) |
 | 개인정보처리방침 | `src/app/(site)/privacy/page.tsx` |
 
-오픈 전에는 `NEXT_PUBLIC_SHOW_DRAFT_MARKS=false` 로 배지를 숨기세요.
+예시 데이터의 **예시** 배지는 `NEXT_PUBLIC_SHOW_DRAFT_MARKS=false` 로 숨길 수 있습니다.
 
 ## Supabase 연결
 
