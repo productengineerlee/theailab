@@ -1,16 +1,15 @@
 import Link from "next/link"
-import { ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
+import { ArrowDown, ArrowRight, Building2, Check, GraduationCap, Landmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { ShowcaseCard } from "@/components/site/ShowcaseCard"
 import { ProblemCards } from "@/components/site/ProblemCards"
-import { StatsRow } from "@/components/site/StatsRow"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
 import { AiFoundation } from "@/components/site/AiFoundation"
 import { aiFoundation, approach, hero, problems, segments, workflow } from "@/content/site"
-import { getPublishedCases, getPublishedShowcases, getStats } from "@/lib/data"
+import { getPublishedCases, getPublishedShowcases } from "@/lib/data"
 
 const segmentIcon = {
   company: Building2,
@@ -19,11 +18,7 @@ const segmentIcon = {
 } as const
 
 export default async function HomePage() {
-  const [stats, cases, showcases] = await Promise.all([
-    getStats(),
-    getPublishedCases(),
-    getPublishedShowcases(),
-  ])
+  const [cases, showcases] = await Promise.all([getPublishedCases(), getPublishedShowcases()])
 
   return (
     <>
@@ -33,7 +28,7 @@ export default async function HomePage() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_70%_at_80%_10%,oklch(0.55_0.21_272/0.55),transparent_70%),radial-gradient(40%_60%_at_0%_100%,oklch(0.45_0.15_250/0.35),transparent_70%)]"
         />
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-36 pb-16 md:px-8 md:pt-44 md:pb-20">
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-28 pb-14 md:px-8 md:pt-32 md:pb-16">
           <p className="mb-5 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
             {hero.eyebrow}
           </p>
@@ -43,26 +38,14 @@ export default async function HomePage() {
             <span className="text-indigo-200">{hero.title[1]}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{hero.description}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-              <Link href="/contact?type=ax">
-                AX 상담 받기 <ArrowRight />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
-            >
-              <Link href="/education">교육 프로그램 보기</Link>
-            </Button>
-          </div>
-
-          {/* 2. 실적 숫자 */}
-          <div className="mt-16 md:mt-20">
-            <StatsRow stats={stats} invert />
-          </div>
+          {/* 상담 버튼은 상단 메뉴바에 늘 있으므로, 처음 온 사람은 본문을 읽도록 안내만 합니다 */}
+          <a
+            href="#approach"
+            className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-indigo-200 transition hover:text-white md:text-base"
+          >
+            {hero.scrollLabel}
+            <ArrowDown className="size-4 transition group-hover:translate-y-0.5" aria-hidden />
+          </a>
         </div>
       </section>
 
@@ -73,7 +56,7 @@ export default async function HomePage() {
       </Section>
 
       {/* 5. 우리의 방식 */}
-      <Section tone="muted">
+      <Section id="approach" tone="muted">
         <SectionHeader eyebrow="우리의 방식" title={approach.title} description={approach.description} />
         <div className="grid gap-4 md:grid-cols-3">
           {approach.steps.map((s, i) => (

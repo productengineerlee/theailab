@@ -17,10 +17,11 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatPeriod } from "@/components/site/CaseCard"
+import { CurriculumBoard } from "@/components/site/CurriculumBoard"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PhotoGallery } from "@/components/site/PhotoGallery"
 import { getCaseBySlug, getPublishedCases } from "@/lib/data"
-import { CASE_TYPE_LABEL, CLIENT_TYPE_LABEL, type CurriculumRow } from "@/lib/types"
+import { CASE_TYPE_LABEL, CLIENT_TYPE_LABEL } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export async function generateStaticParams() {
@@ -50,16 +51,6 @@ function BlockTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-6 text-2xl font-bold tracking-tight">{children}</h2>
 }
 
-/** 같은 구분(예: 1일차)이 이어지면 첫 줄에만 표시하고 세로로 합칩니다. */
-function withSessionSpans(rows: CurriculumRow[]) {
-  return rows.map((r, i) => {
-    if (i > 0 && rows[i - 1].session === r.session) return { ...r, span: 0 }
-    let span = 1
-    while (rows[i + span]?.session === r.session) span++
-    return { ...r, span }
-  })
-}
-
 async function ReferenceDetail({ params }: { params: PageProps<"/references/[slug]">["params"] }) {
   const { slug } = await params
   const item = await getCaseBySlug(slug)
@@ -83,8 +74,6 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
   ].filter((b): b is { title: string; body: string; icon: LucideIcon } => Boolean(b.body))
 
   const photos = [item.coverImageUrl, ...item.photos].filter((p): p is string => Boolean(p))
-  const curriculum = withSessionSpans(item.curriculum)
-  const hasTime = item.curriculum.some((r) => r.time)
 
   return (
     <>
@@ -106,20 +95,21 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
       <div className="mx-auto w-full max-w-6xl space-y-16 px-5 py-14 md:space-y-20 md:px-8 md:py-20">
         {/* 현장 사진(왼쪽)과 프로젝트 정보(오른쪽). 사진이 없으면 정보만 가로로 펼칩니다. */}
         {(photos.length > 0 || facts.length > 0) && (
-          <section className={cn("grid gap-8", photos.length > 0 && "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-10")}>
+          <section className={cn("grid gap-8", photos.length > 0 && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10")}>
             {photos.length > 0 && (
-              <div>
+              <div className="flex flex-col">
                 <BlockTitle>현장 사진</BlockTitle>
-                <PhotoGallery photos={photos} label={`${item.clientName} 교육 현장`} />
+                {/* PC에서는 오른쪽 정보 카드와 아래 끝이 같도록 큰 사진이 남은 높이를 채웁니다 */}
+                <PhotoGallery photos={photos} label={`${item.clientName} 교육 현장`} fill className="flex-1" />
               </div>
             )}
             {facts.length > 0 && (
-              <div>
+              <div className="flex flex-col">
                 <BlockTitle>프로젝트 정보</BlockTitle>
-                <div className="rounded-2xl border bg-white p-6 md:p-7">
+                <div className="flex flex-1 flex-col rounded-2xl border bg-white p-6 md:p-7">
                   <dl
                     className={cn(
-                      "divide-y",
+                      "flex-1 divide-y",
                       photos.length === 0 && "grid gap-x-8 divide-y-0 sm:grid-cols-2 md:grid-cols-4",
                     )}
                   >
@@ -169,49 +159,10 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
           </section>
         )}
 
-        {curriculum.length > 0 && (
+        {item.curriculum.length > 0 && (
           <section>
             <BlockTitle>과정 구성</BlockTitle>
-            <div className="overflow-x-auto rounded-2xl border bg-white">
-              <table className="w-full min-w-[40rem] text-left text-sm">
-                <thead className="bg-muted/60 text-xs font-semibold text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="w-28 px-5 py-3">
-                      구분
-                    </th>
-                    {hasTime && (
-                      <th scope="col" className="w-28 px-5 py-3">
-                        시간
-                      </th>
-                    )}
-                    <th scope="col" className="w-1/3 px-5 py-3">
-                      주제
-                    </th>
-                    <th scope="col" className="px-5 py-3">
-                      세부 내용
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {curriculum.map((r, i) => (
-                    <tr key={i} className="border-t align-top">
-                      {r.span > 0 && (
-                        <th
-                          scope="row"
-                          rowSpan={r.span}
-                          className="border-r bg-brand-soft/40 px-5 py-4 font-semibold whitespace-nowrap text-brand"
-                        >
-                          {r.session}
-                        </th>
-                      )}
-                      {hasTime && <td className="px-5 py-4 whitespace-nowrap text-muted-foreground">{r.time}</td>}
-                      <td className="px-5 py-4 font-semibold">{r.topic}</td>
-                      <td className="px-5 py-4 leading-relaxed text-muted-foreground">{r.content}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CurriculumBoard rows={item.curriculum} />
           </section>
         )}
 

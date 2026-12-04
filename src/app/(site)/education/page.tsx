@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { SampleCurriculum } from "@/components/site/SampleCurriculum"
 import { Button } from "@/components/ui/button"
 import { CaseCard } from "@/components/site/CaseCard"
 import { ConsultBand } from "@/components/site/ConsultBand"
@@ -126,26 +127,7 @@ export default async function EducationPage() {
           title={sampleCurriculum.title}
           description={sampleCurriculum.note}
         />
-        <div className="grid gap-6 lg:grid-cols-2">
-          {sampleCurriculum.days.map((d) => (
-            <div key={d.day} className="overflow-hidden rounded-xl border bg-white">
-              <p className="bg-primary px-6 py-3 font-bold text-primary-foreground">{d.day}</p>
-              <ul className="divide-y">
-                {d.modules.map((m) => (
-                  <li key={m.name} className="flex gap-4 px-6 py-4">
-                    <div className="flex-1">
-                      <p className="font-semibold">{m.name}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{m.body}</p>
-                    </div>
-                    <Badge variant="secondary" className="h-fit shrink-0">
-                      {m.type}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <SampleCurriculum days={sampleCurriculum.days} />
 
         {/* 교육 형태: 커리큘럼 아래 한 줄 안내 */}
         <p className="mt-6 flex gap-1 text-sm text-muted-foreground">
@@ -157,62 +139,65 @@ export default async function EducationPage() {
       {/* AICE 분석형 AI 교육 + codingx.ai */}
       <Section id="aice">
         <SectionHeader eyebrow={aice.eyebrow} title={aice.title} description={aice.description} />
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <div className="space-y-4">
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border">
-              {aice.stats.map((st) => (
-                <div key={st.label} className="bg-white p-5">
-                  <dt className="text-sm text-muted-foreground">{st.label}</dt>
-                  <dd className="mt-1 text-3xl font-bold tracking-tight">
-                    {st.value}
-                    <span className="ml-0.5 text-lg font-semibold text-brand">{st.suffix}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {aice.levels.map((l) => (
-                <div key={l.name} className="rounded-xl border p-6">
-                  <p className="text-lg font-bold">{l.name}</p>
-                  <p className="mt-1 text-sm font-medium text-brand">{l.target}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{l.body}</p>
-                </div>
-              ))}
+        {/* 1. 운영 실적·대상·형태를 한 줄로 */}
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border lg:grid-cols-[1fr_1fr_1.3fr_1.6fr]">
+          {aice.stats.map((st) => (
+            <div key={st.label} className="flex flex-col-reverse bg-white px-5 py-5 md:px-6">
+              <dt className="mt-1 text-sm text-muted-foreground">{st.label}</dt>
+              <dd className="text-2xl font-bold tracking-tight tabular-nums md:text-3xl">
+                {st.value}
+                <span className="ml-0.5 text-lg font-semibold text-brand">{st.suffix}</span>
+              </dd>
             </div>
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border p-4">
-              <span className="mr-1 text-sm font-semibold">함께 운영하는 데이터 자격</span>
-              {aice.otherCerts.map((c) => (
-                <Badge key={c} variant="secondary">
-                  {c}
-                </Badge>
-              ))}
+          ))}
+          {aice.highlights.map((h) => (
+            <div key={h.label} className="col-span-2 flex flex-col-reverse bg-white px-5 py-5 sm:col-span-1 md:px-6">
+              <dt className="mt-1 text-sm text-muted-foreground">{h.label}</dt>
+              <dd className="font-semibold">{h.value}</dd>
             </div>
-            <dl className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
-              {aice.highlights.map((h) => (
-                <div key={h.label} className="bg-white p-5">
-                  <dt className="text-xs text-muted-foreground">{h.label}</dt>
-                  <dd className="mt-1 font-semibold">{h.value}</dd>
-                </div>
+          ))}
+        </dl>
+
+        {/* 2. 자격 과정 4종 */}
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {aice.levels.map((l) => (
+            <li key={l.name} className="flex flex-col rounded-2xl border bg-white p-6">
+              <h3 className="text-lg leading-snug font-bold">{l.name}</h3>
+              <p className="mt-1 text-sm font-medium text-brand">{l.target}</p>
+              <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">{l.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="mr-1 font-semibold text-muted-foreground">함께 운영하는 데이터 자격</span>
+          {aice.otherCerts.map((c) => (
+            <Badge key={c} variant="secondary">
+              {c}
+            </Badge>
+          ))}
+        </p>
+
+        {/* 3. AX로 이어지는 방식(왼쪽) + 실습 플랫폼 codingx.ai(오른쪽) */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col rounded-2xl bg-brand-soft p-7 md:p-8">
+            <p className="text-sm font-semibold text-brand">AICE → AX</p>
+            <h3 className="mt-2 text-xl font-bold">AICE 교육이 AX로 이어지는 방식</h3>
+            <ol className="mt-6 space-y-4">
+              {aice.bridge.map((b, i) => (
+                <li key={b} className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5 leading-relaxed">{b}</span>
+                </li>
               ))}
-            </dl>
-            <div className="rounded-xl bg-brand-soft p-6">
-              <p className="font-bold">AICE 교육이 AX로 이어지는 방식</p>
-              <ol className="mt-4 space-y-3">
-                {aice.bridge.map((b, i) => (
-                  <li key={b} className="flex gap-3 text-sm">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
-                      {i + 1}
-                    </span>
-                    {b}
-                  </li>
-                ))}
-              </ol>
-              <Button asChild variant="link" className="mt-3 px-0">
-                <Link href="/ax">
-                  AX 서비스 보기 <ArrowRight />
-                </Link>
-              </Button>
-            </div>
+            </ol>
+            <Link
+              href="/ax"
+              className="mt-auto inline-flex items-center gap-1 pt-8 font-semibold text-brand hover:underline"
+            >
+              AX 서비스 보기 <ArrowRight className="size-4" />
+            </Link>
           </div>
 
           {/* codingx.ai: 메뉴 대신 AICE 실습 플랫폼으로 본문에서 소개 */}

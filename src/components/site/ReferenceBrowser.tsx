@@ -25,22 +25,26 @@ function Chips<T extends string>({
   onChange: (v: Filter<T>) => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 w-14 text-sm font-semibold text-muted-foreground">{label}</span>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "rounded-full border px-3.5 py-1.5 text-sm transition",
-            value === o.value ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:border-primary/40",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="group" aria-label={`${label} 필터`} className="flex items-center gap-3">
+      <span className="w-9 shrink-0 text-sm font-semibold">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-sm font-medium transition",
+              value === o.value
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-brand-soft hover:text-brand",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -64,50 +68,52 @@ export function ReferenceBrowser({ cases }: { cases: CaseStudy[] }) {
 
   return (
     <div>
-      <div className="space-y-3 rounded-xl border bg-muted/40 p-5">
-        <Chips
-          label="유형"
-          value={caseType}
-          onChange={setCaseType}
-          options={[
-            { value: "all", label: "전체" },
-            ...(Object.keys(CASE_TYPE_LABEL) as CaseType[]).map((k) => ({ value: k, label: CASE_TYPE_LABEL[k] })),
-          ]}
-        />
-        <Chips
-          label="고객"
-          value={clientType}
-          onChange={setClientType}
-          options={[
-            { value: "all", label: "전체" },
-            ...(["company", "university", "public"] as ClientType[]).map((k) => ({
-              value: k,
-              label: CLIENT_TYPE_LABEL[k],
-            })),
-          ]}
-        />
-        {years.length > 1 && (
+      {/* 필터: 박스 대신 위아래 선만 두고, 건수는 오른쪽에 */}
+      <div className="flex flex-col gap-4 border-y py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-10">
           <Chips
-            label="연도"
-            value={year}
-            onChange={setYear}
-            options={[{ value: "all", label: "전체" }, ...years.map((y) => ({ value: y, label: y }))]}
+            label="유형"
+            value={caseType}
+            onChange={setCaseType}
+            options={[
+              { value: "all", label: "전체" },
+              ...(Object.keys(CASE_TYPE_LABEL) as CaseType[]).map((k) => ({ value: k, label: CASE_TYPE_LABEL[k] })),
+            ]}
           />
-        )}
+          <Chips
+            label="고객"
+            value={clientType}
+            onChange={setClientType}
+            options={[
+              { value: "all", label: "전체" },
+              ...(["company", "university", "public"] as ClientType[]).map((k) => ({
+                value: k,
+                label: CLIENT_TYPE_LABEL[k],
+              })),
+            ]}
+          />
+          {years.length > 1 && (
+            <Chips
+              label="연도"
+              value={year}
+              onChange={setYear}
+              options={[{ value: "all", label: "전체" }, ...years.map((y) => ({ value: y, label: y }))]}
+            />
+          )}
+        </div>
+        <p className="shrink-0 text-sm text-muted-foreground" aria-live="polite">
+          총 <strong className="text-base text-foreground">{filtered.length}</strong>건
+        </p>
       </div>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        총 <strong className="text-foreground">{filtered.length}</strong>건
-      </p>
-
       {filtered.length > 0 ? (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
             <CaseCard key={c.id} item={c} />
           ))}
         </div>
       ) : (
-        <p className="mt-4 rounded-xl border py-16 text-center text-muted-foreground">조건에 맞는 레퍼런스가 없습니다.</p>
+        <p className="mt-8 rounded-xl border py-16 text-center text-muted-foreground">조건에 맞는 레퍼런스가 없습니다.</p>
       )}
     </div>
   )

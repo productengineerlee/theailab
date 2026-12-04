@@ -10,11 +10,13 @@ interface PhotoGalleryProps {
   photos: string[]
   /** 사진 대체 텍스트 앞에 붙는 이름. 예: "A대학교 교육 현장" */
   label: string
+  /** PC에서 옆 칸 높이에 맞춰 큰 사진이 남은 높이를 채웁니다. 부모가 높이를 정해 줘야 합니다. */
+  fill?: boolean
   className?: string
 }
 
 /** 현장 사진: 큰 사진 한 장 + 아래 썸네일. 큰 사진을 누르면 전체 화면으로 넘겨 봅니다. */
-export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, label, fill = false, className }: PhotoGalleryProps) {
   const [current, setCurrent] = useState(0)
   const [zoom, setZoom] = useState(false)
   if (photos.length === 0) return null
@@ -49,13 +51,13 @@ export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
     )
 
   return (
-    <div className={className}>
+    <div className={cn(fill && "lg:flex lg:flex-col", className)}>
       {/* 큰 사진 */}
-      <div className="group relative overflow-hidden rounded-2xl bg-muted">
+      <div className={cn("group relative overflow-hidden rounded-2xl bg-muted", fill && "lg:min-h-72 lg:flex-1")}>
         <button
           type="button"
           onClick={() => setZoom(true)}
-          className="block w-full"
+          className={cn("block w-full", fill && "lg:absolute lg:inset-0 lg:h-full")}
           aria-label={`${label} 사진 ${current + 1} 크게 보기`}
         >
           <Image
@@ -64,7 +66,7 @@ export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
             width={1200}
             height={900}
             unoptimized
-            className="aspect-[4/3] w-full object-cover"
+            className={cn("aspect-[16/10] w-full object-cover", fill && "lg:aspect-auto lg:h-full")}
           />
         </button>
         {arrows}
@@ -75,7 +77,7 @@ export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
 
       {/* 썸네일 */}
       {count > 1 && (
-        <ul className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+        <ul className="mt-2.5 grid grid-cols-6 gap-2">
           {photos.map((src, i) => (
             <li key={`${i}-${src}`}>
               <button
@@ -84,7 +86,7 @@ export function PhotoGallery({ photos, label, className }: PhotoGalleryProps) {
                 aria-label={`${label} 사진 ${i + 1} 보기`}
                 aria-current={i === current}
                 className={cn(
-                  "block w-full overflow-hidden rounded-lg ring-2 ring-offset-2 transition",
+                  "block w-full overflow-hidden rounded-md ring-2 ring-offset-1 transition",
                   i === current ? "ring-brand" : "ring-transparent opacity-70 hover:opacity-100",
                 )}
               >

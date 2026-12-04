@@ -40,6 +40,8 @@ export const hero = {
   title: ["AI를 배우는 데서 끝나지 않고,", "일하는 방식까지 바꿉니다"],
   description:
     "구성원이 자기 업무에 맞는 AI 에이전트를 직접 만들어 보고, 효과가 확인된 과제는 실제 업무 시스템으로 구축합니다. 더에이아이랩은 교육과 구축을 하나로 잇는 AX 파트너입니다.",
+  /** 배너 아래 '읽어 보기' 링크. 누르면 '우리의 방식' 섹션으로 내려갑니다. */
+  scrollLabel: "교육에서 AX까지, 어떻게 진행되나요",
 }
 
 export const problems = {
@@ -479,6 +481,7 @@ export const sampleCurriculum = {
   days: [
     {
       day: "1일차",
+      focus: "에이전트를 이해하고 직무에 적용해 봅니다",
       modules: [
         { name: "기초와 자동화", body: "바이브코딩과 AI 프로젝트 기능으로 나만의 AI 도우미 만들기", type: "강의" },
         { name: "에이전트 이해와 도구 체험", body: "챗봇과 에이전트의 차이, 구성요소, 최신 동향과 실습", type: "실습" },
@@ -488,6 +491,7 @@ export const sampleCurriculum = {
     },
     {
       day: "2일차",
+      focus: "업무 도구와 연결해 나만의 에이전트를 만듭니다",
       modules: [
         { name: "도구 연결과 반복 업무 자동화", body: "메일·캘린더·드라이브 연결, 워크플로 저장과 예약 실행", type: "실습" },
         { name: "응대·검토 업무 지원", body: "규정·FAQ 기반 답변 초안, 사람 검토 후 발송 원칙", type: "실습" },

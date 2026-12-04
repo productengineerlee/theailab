@@ -28,7 +28,7 @@ export const seedCases: CaseStudy[] = [
     id: "sample-1",
     slug: "sample-university-agent",
     // 현장 사진 자리표시 이미지. 실제 사진이 생기면 바꿉니다.
-    photos: [1, 2, 3, 4, 5, 6].map((n) => `/images/references/placeholder-${n}.svg`),
+    photos: ["/images/references/nps-genai-class.webp", "/images/references/seoul-edu-digital.webp", "/images/references/jeonju-citizen-genai.webp", ...[4, 5, 6].map((n) => `/images/references/placeholder-${n}.svg`)],
     title: "교수·직원 맞춤형 AI 에이전트 실무 교육",
     caseType: "education_ax",
     clientType: "university",
