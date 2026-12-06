@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     serverActions: {
-      // 어드민 업로드 허용: 이미지 4MB, 결과물 파일 10MB, 현장 사진 여러 장을 한 번에 저장
-      bodySizeLimit: "50mb",
+      // 파일은 브라우저에서 저장소로 바로 올리고 서버에는 주소만 보냅니다(Vercel 요청 제한 약 4.5MB)
+      bodySizeLimit: "4mb",
     },
   },
   turbopack: {

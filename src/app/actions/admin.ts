@@ -4,8 +4,9 @@ import { revalidatePath, updateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireAdmin } from "@/lib/admin"
 import { TAGS } from "@/lib/data"
-import { isSupabaseConfigured } from "@/lib/supabase/env"
+import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
+import { checkUpload, fileExt, MEDIA_BUCKET } from "@/lib/upload"
 import type { CaseOutput, CaseType, ClientType, CurriculumRow, EmploymentType, ExpertArea, InquiryStatus } from "@/lib/types"
 
 export interface FormState {
@@ -68,48 +69,47 @@ export async function deleteInquiry(id: string) {
   redirect("/admin/inquiries")
 }
 
-/* ───────────── 이미지 업로드 ───────────── */
+/* ───────────── 이미지·파일 업로드 ─────────────
+ * 보통은 브라우저가 저장소에 먼저 올리고(submitWithoutReset) 여기에는 주소(문자열)만 옵니다.
+ * 이 경우 우리 저장소(media) 주소인지만 확인합니다. 파일 자체가 오면(예전 방식) 서버에서 올립니다.
+ */
 
-const MAX_IMAGE = 4 * 1024 * 1024
+type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"]
 
-async function uploadImage(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  file: FormDataEntryValue | null,
-  folder: string,
-): Promise<string | null> {
-  if (!(file instanceof File) || file.size === 0) return null
-  if (!file.type.startsWith("image/")) throw new Error("이미지 파일만 올릴 수 있습니다.")
-  if (file.size > MAX_IMAGE) throw new Error("이미지는 4MB 이하만 올릴 수 있습니다.")
+const mediaUrlPrefix = `${supabaseUrl}/storage/v1/object/public/${MEDIA_BUCKET}/`
 
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "png"
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`
-  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type })
-  if (error) throw new Error(`이미지 업로드 실패: ${error.message}`)
-  return supabase.storage.from("media").getPublicUrl(path).data.publicUrl
+function acceptUploadedUrl(value: string): string | null {
+  const v = value.trim()
+  if (!v) return null
+  if (!v.startsWith(mediaUrlPrefix)) throw new Error("업로드 주소가 올바르지 않습니다. 파일을 다시 골라 주세요.")
+  return v
 }
 
-/* ───────────── 결과물 파일 업로드 ───────────── */
-
-const MAX_FILE = 10 * 1024 * 1024
-const FILE_EXT = ["pdf", "ppt", "pptx", "doc", "docx", "xls", "xlsx", "hwp", "hwpx", "zip", "png", "jpg", "jpeg", "webp", "gif", "mp4"]
-
-async function uploadFile(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  file: FormDataEntryValue | null,
-  folder: string,
-): Promise<string | null> {
+async function uploadImage(supabase: AdminClient, file: FormDataEntryValue | null, folder: string): Promise<string | null> {
+  if (typeof file === "string") return acceptUploadedUrl(file)
   if (!(file instanceof File) || file.size === 0) return null
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? ""
-  if (!FILE_EXT.includes(ext)) throw new Error(`올릴 수 없는 파일 형식입니다: ${file.name}`)
-  if (file.size > MAX_FILE) throw new Error(`파일은 10MB 이하만 올릴 수 있습니다: ${file.name}`)
+  const problem = checkUpload(file, "image")
+  if (problem) throw new Error(problem)
+
+  const path = `${folder}/${crypto.randomUUID()}.${fileExt(file.name) || "png"}`
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type })
+  if (error) throw new Error(`이미지 업로드 실패: ${error.message}`)
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+async function uploadFile(supabase: AdminClient, file: FormDataEntryValue | null, folder: string): Promise<string | null> {
+  if (typeof file === "string") return acceptUploadedUrl(file)
+  if (!(file instanceof File) || file.size === 0) return null
+  const problem = checkUpload(file, "file")
+  if (problem) throw new Error(problem)
 
   // 저장 경로는 영문으로 만들고, 원래 파일 이름은 내려받을 때 쓰도록 쿼리로 남깁니다.
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`
+  const path = `${folder}/${crypto.randomUUID()}.${fileExt(file.name)}`
   const { error } = await supabase.storage
-    .from("media")
+    .from(MEDIA_BUCKET)
     .upload(path, file, { contentType: file.type || "application/octet-stream" })
   if (error) throw new Error(`파일 업로드 실패: ${error.message}`)
-  return supabase.storage.from("media").getPublicUrl(path, { download: file.name }).data.publicUrl
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path, { download: file.name }).data.publicUrl
 }
 
 /** 같은 이름으로 여러 번 들어온 칸을 순서대로 읽습니다. */
@@ -125,10 +125,7 @@ function readCurriculum(fd: FormData): CurriculumRow[] {
     .filter((r) => r.session || r.time || r.topic || r.content)
 }
 
-async function readOutputs(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  fd: FormData,
-): Promise<CaseOutput[]> {
+async function readOutputs(supabase: AdminClient, fd: FormData): Promise<CaseOutput[]> {
   const titles = all(fd, "outTitle")
   const descs = all(fd, "outDesc")
   const links = all(fd, "outUrl")
@@ -175,7 +172,9 @@ export async function saveCase(id: string | null, _prev: FormState, fd: FormData
   try {
     logoUrl = (await uploadImage(supabase, fd.get("logoFile"), "logos")) ?? textOrNull(fd, "clientLogoUrl")
     coverUrl = (await uploadImage(supabase, fd.get("coverFile"), "covers")) ?? textOrNull(fd, "coverImageUrl")
-    const newPhotos = fd.getAll("photoFiles").filter((f): f is File => f instanceof File && f.size > 0)
+    const newPhotos = fd
+      .getAll("photoFiles")
+      .filter((f) => (typeof f === "string" ? f.trim() !== "" : f instanceof File && f.size > 0))
     if (photos.length + newPhotos.length > MAX_PHOTOS) {
       return { status: "error", message: `현장 사진은 ${MAX_PHOTOS}장까지 올릴 수 있습니다.` }
     }

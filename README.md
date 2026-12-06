@@ -40,15 +40,18 @@ http://localhost:3000 에서 확인합니다. Supabase를 연결하지 않아도
 ## Supabase 연결
 
 1. Supabase에서 프로젝트를 만들고, **SQL Editor**에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다.
-   테이블(`cases`, `experts`, `showcases`, `site_stats`, `inquiries`, `admins`), 접근 규칙(RLS), 이미지 저장소(`media`)가 만들어집니다.
-2. `.env.example`을 `.env.local`로 복사하고 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 넣습니다.
-3. **Authentication > Users > Add user**로 관리자 계정을 만들고, SQL Editor에서 관리자로 등록합니다.
+   테이블(`cases`, `experts`, `showcases`, `press`, `jobs`, `site_stats`, `inquiries`, `admins`), 접근 규칙(RLS), 이미지 저장소(`media`)가 만들어집니다.
+2. 이어서 [`supabase/seed.sql`](supabase/seed.sql)을 실행해 초기 데이터를 넣습니다.
+   전문가·언론 보도·실적 숫자는 공개 상태로, 예시 레퍼런스·결과물·채용 공고는 **비공개**로 들어갑니다.
+   (Supabase를 연결하면 사이트는 `seed.ts` 대신 DB를 읽으므로, 이 단계를 건너뛰면 해당 페이지가 비어 보입니다.)
+3. `.env.example`을 `.env.local`로 복사하고 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 넣습니다.
+4. **Authentication > Users > Add user**로 관리자 계정을 만들고, SQL Editor에서 관리자로 등록합니다.
 
    ```sql
    insert into public.admins (user_id, email)
    select id, email from auth.users where email = '관리자이메일@example.com';
    ```
-4. `npm run dev` 후 `/admin/login`에서 로그인합니다.
+5. `npm run dev` 후 `/admin/login`에서 로그인합니다.
 
 ### 보안 구조
 
@@ -102,5 +105,10 @@ npm run lint    # 린트
 
 ## 배포
 
-Vercel에 저장소를 연결하고 위 환경변수를 등록하면 됩니다.
+Vercel 프로젝트 `theailab`이 이 저장소의 `main`에 연결되어 있어, `main`에 올리면 자동으로 배포됩니다.
+환경변수는 Vercel **Settings > Environment Variables**에 등록합니다(`.env.example` 참고, `RESEND_API_KEY`는 Secret).
+
+- 관리자 화면의 이미지·파일은 브라우저에서 Supabase 저장소로 바로 올리고, 서버에는 주소만 보냅니다.
+  Vercel은 서버로 보내는 요청을 약 4.5MB로 제한하기 때문입니다. (이미지 4MB, 결과물 파일 10MB까지)
+- 오픈할 때 `NEXT_PUBLIC_SHOW_DRAFT_MARKS=false`로 "예시" 배지를 숨깁니다.
 기존 theailab.co 주소를 옮길 때는 예전 URL(`/en/page/21`, `/bbs/...` 등)을 새 페이지로 보내는 리다이렉트를 `next.config.ts`의 `redirects`에 추가하세요.
