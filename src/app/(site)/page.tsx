@@ -9,7 +9,9 @@ import { ProblemCards } from "@/components/site/ProblemCards"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
 import { AiFoundation } from "@/components/site/AiFoundation"
 import { HeroJourney } from "@/components/site/HeroJourney"
-import { aiFoundation, approach, hero, problems, segments, workflow } from "@/content/site"
+import { BuildCapability } from "@/components/site/BuildCapability"
+import { AxCasesBlock } from "@/components/site/AxCasesBlock"
+import { aiFoundation, approach, axCases, buildCapability, hero, homeFlow, problems, segments, workflow } from "@/content/site"
 import { getPublishedCases, getPublishedShowcases } from "@/lib/data"
 
 const segmentIcon = {
@@ -20,6 +22,9 @@ const segmentIcon = {
 
 export default async function HomePage() {
   const [cases, showcases] = await Promise.all([getPublishedCases(), getPublishedShowcases()])
+  // 'AX 구축' 사례는 '03 일이 바뀐다'에, 나머지(교육·교육형 AX)는 아래 레퍼런스에 보여 줍니다.
+  const axBuildCases = cases.filter((c) => c.caseType === "ax_build")
+  const otherCases = cases.filter((c) => c.caseType !== "ax_build")
 
   return (
     <>
@@ -89,14 +94,45 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* 5-1. AI 역량 기반: 분석형(AICE) + 생성형 → AX */}
+      {/* 01 배운다: 교육 역량 — 분석형(AICE) + 생성형 → AX */}
       <Section>
         <SectionHeader
-          eyebrow="교육 역량"
+          eyebrow={homeFlow.learnEyebrow}
           title={aiFoundation.title}
           description={aiFoundation.description}
         />
         <AiFoundation />
+      </Section>
+
+      {/* 02 만들어 본다: 구축 역량 + 수강생이 만든 교육 결과물 */}
+      <Section tone="muted">
+        <SectionHeader
+          eyebrow={homeFlow.buildEyebrow}
+          title={buildCapability.title}
+          description={buildCapability.description}
+        />
+        <BuildCapability />
+        {showcases.length > 0 && (
+          <div className="mt-16 md:mt-20">
+            <h3 className="text-xl font-bold md:text-2xl">{buildCapability.showcaseTitle}</h3>
+            <p className="mt-2 text-muted-foreground">{buildCapability.showcaseDescription}</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {showcases.slice(0, 4).map((s) => (
+                <ShowcaseCard key={s.id} item={s} />
+              ))}
+            </div>
+          </div>
+        )}
+      </Section>
+
+      {/* 03 일이 바뀐다: AX 사례 (없으면 예상 시나리오 + 파일럿 파트너 안내) */}
+      <Section>
+        <SectionHeader
+          eyebrow={homeFlow.changeEyebrow}
+          title={axCases.title}
+          description={axBuildCases.length > 0 ? axCases.description : axCases.scenarioDescription}
+        />
+        <AxCasesBlock cases={axBuildCases} />
       </Section>
 
       {/* 6. 워크플로우 요약 */}
@@ -156,25 +192,9 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* 8. 결과물 미리보기 */}
-      {showcases.length > 0 && (
-        <Section tone="muted">
-          <SectionHeader
-            eyebrow="교육 결과물"
-            title="교육이 끝나면, 각자 만든 에이전트가 남습니다"
-            description="수강생이 자기 업무에 맞춰 직접 설계하고 시범 구축한 에이전트 예시입니다."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {showcases.slice(0, 4).map((s) => (
-              <ShowcaseCard key={s.id} item={s} />
-            ))}
-          </div>
-        </Section>
-      )}
-
       {/* 9. 최근 레퍼런스 */}
-      {cases.length > 0 && (
-        <Section>
+      {otherCases.length > 0 && (
+        <Section tone="muted">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <SectionHeader eyebrow="레퍼런스" title="최근 함께한 프로젝트" className="mb-0 md:mb-0" />
             <Button asChild variant="outline" className="w-fit">
@@ -184,7 +204,7 @@ export default async function HomePage() {
             </Button>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {cases.slice(0, 3).map((c) => (
+            {otherCases.slice(0, 3).map((c) => (
               <CaseCard key={c.id} item={c} />
             ))}
           </div>
