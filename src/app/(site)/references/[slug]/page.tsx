@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatPeriod } from "@/components/site/CaseCard"
 import { CurriculumBoard } from "@/components/site/CurriculumBoard"
+import { caseDetail } from "@/content/site"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PhotoGallery } from "@/components/site/PhotoGallery"
 import { getCaseBySlug, getPublishedCases } from "@/lib/data"
@@ -74,6 +75,9 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
   ].filter((b): b is { title: string; body: string; icon: LucideIcon } => Boolean(b.body))
 
   const photos = [item.coverImageUrl, ...item.photos].filter((p): p is string => Boolean(p))
+  // 'AX 구축'은 교육 없이 바로 구축한 사례라 사진 제목과 상담 버튼이 다릅니다.
+  const kind = item.caseType === "ax_build" ? "ax_build" : "default"
+  const consult = caseDetail.consult[kind]
 
   return (
     <>
@@ -98,9 +102,9 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
           <section className={cn("grid gap-8", photos.length > 0 && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10")}>
             {photos.length > 0 && (
               <div className="flex flex-col">
-                <BlockTitle>현장 사진</BlockTitle>
+                <BlockTitle>{caseDetail.photosTitle[kind]}</BlockTitle>
                 {/* PC에서는 오른쪽 정보 카드와 아래 끝이 같도록 큰 사진이 남은 높이를 채웁니다 */}
-                <PhotoGallery photos={photos} label={`${item.clientName} 교육 현장`} fill className="flex-1" />
+                <PhotoGallery photos={photos} label={`${item.clientName} ${caseDetail.photosLabel[kind]}`} fill className="flex-1" />
               </div>
             )}
             {facts.length > 0 && (
@@ -129,8 +133,8 @@ async function ReferenceDetail({ params }: { params: PageProps<"/references/[slu
                     ))}
                   </dl>
                   <Button asChild className="mt-6 w-full">
-                    <Link href="/contact?type=education">
-                      비슷한 교육 상담하기 <ArrowRight />
+                    <Link href={consult.href}>
+                      {consult.label} <ArrowRight />
                     </Link>
                   </Button>
                 </div>

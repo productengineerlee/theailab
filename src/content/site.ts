@@ -915,3 +915,14 @@ export const careers = {
   documents: "이력서와 경력기술서(자유 양식)를 보내 주세요. 강사 지원은 강의 이력을 함께 적어 주세요.",
   empty: "지금은 모집 중인 공고가 없습니다. 함께하고 싶으시면 언제든 메일로 이력서를 보내 주세요.",
 }
+
+/** 레퍼런스 상세 페이지에서 유형에 따라 달라지는 문구. 'AX 구축'은 교육 없이 바로 구축한 사례입니다. */
+export const caseDetail = {
+  photosTitle: { default: "현장 사진", ax_build: "구축 화면" },
+  /** 사진 크게 보기 등에 붙는 설명: "{고객명} 교육 현장" / "{고객명} 구축 화면" */
+  photosLabel: { default: "교육 현장", ax_build: "구축 화면" },
+  consult: {
+    default: { label: "비슷한 교육 상담하기", href: "/contact?type=education" },
+    ax_build: { label: "유사 AX 상담하기", href: "/contact?type=ax" },
+  },
+}
