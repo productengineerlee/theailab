@@ -39,7 +39,7 @@ export function AiFoundation({ showLinks = true }: { showLinks?: boolean }) {
                     {p.key === "analytic" ? (
                       <>
                         <Link href="/education#aice" className="flex items-center gap-1 font-semibold text-brand">
-                          AICE 교육 보기 <ArrowRight className="size-4" />
+                          교육 보기 <ArrowRight className="size-4" />
                         </Link>
                         <a
                           href={company.codingxUrl}
@@ -60,7 +60,7 @@ export function AiFoundation({ showLinks = true }: { showLinks?: boolean }) {
                       </>
                     ) : (
                       <Link href="/education#programs" className="flex items-center gap-1 font-semibold text-brand">
-                        에이전트 교육 보기 <ArrowRight className="size-4" />
+                        교육 보기 <ArrowRight className="size-4" />
                       </Link>
                     )}
                   </div>

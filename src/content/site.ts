@@ -55,7 +55,6 @@ export const hero = {
 
 export const problems = {
   title: "AI 도구는 도입했는데, 왜 일하는 방식은 그대로일까요?",
-  problemLabel: "문제",
   items: [
     {
       title: "우리 조직의 맥락을 모릅니다",
@@ -571,16 +570,16 @@ export const aiFoundation = {
       label: "분석형 AI",
       title: "데이터로 판단합니다",
       body: "데이터를 정리·분석하고 시각화하고, 예측·분류 모델을 만드는 역량입니다.",
-      points: ["AICE Basic · Associate(국가공인) · Professional", "머신러닝 모델링 실무", "데이터 분석·시각화"],
-      badge: "AICE · ML",
+      points: ["데이터 분석·시각화", "AI 모델링 실무", "자격연계(AICE 국가공인)"],
+      badge: "AI 모델링",
     },
     {
       key: "generative",
       label: "생성형 AI",
       title: "직접 만들고, 업무를 맡깁니다",
       body: "업무 도구를 직접 만들고, 반복 업무를 에이전트로 자동화하는 역량입니다.",
-      points: ["바이브코딩으로 업무 도구 만들기", "AI 에이전트 실무", "AICE Generative"],
-      badge: "Vibe Coding · Agent",
+      points: ["바이브코딩으로 업무 도구 만들기", "AI 에이전트 실무", "자격연계(AICE Generative 1급/2급)"],
+      badge: "AI Agent",
     },
   ],
 }
