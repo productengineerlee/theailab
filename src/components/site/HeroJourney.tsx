@@ -31,16 +31,21 @@ export function HeroJourney({ label, steps, stages, className }: HeroJourneyProp
         </span>
       </div>
 
-      <ol className="mt-6">
+      <ol className="mt-6 flex flex-col gap-5">
         {steps.map((s, i) => {
           const Icon = ICONS[i] ?? Building2
           const stage = stages[i]
           const last = i === steps.length - 1
           return (
-            <li key={s.title} className="relative flex gap-4 pb-5 last:pb-0">
-              {/* 단계를 잇는 점선 */}
+            // 아이콘은 오른쪽 카드의 세로 가운데에 둡니다.
+            <li key={s.title} className="relative flex items-center gap-4">
+              {/* 단계를 잇는 점선: 이 아이콘 아래 끝(가운데 + 1.5rem)에서 다음 아이콘 위 끝까지.
+                  카드 높이가 같으므로 길이 = 카드 높이 + 간격(1.25rem) - 아이콘 높이(3rem) */}
               {!last && (
-                <span aria-hidden className="absolute top-12 bottom-0 left-6 border-l-2 border-dashed border-white/15" />
+                <span
+                  aria-hidden
+                  className="absolute top-[calc(50%+1.5rem)] left-6 h-[calc(100%-1.75rem)] border-l-2 border-dashed border-white/15"
+                />
               )}
               <span
                 className={cn(
