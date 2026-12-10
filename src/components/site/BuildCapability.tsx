@@ -23,7 +23,7 @@ export function BuildCapability() {
               <Icon className="size-5" aria-hidden />
             </span>
             <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">{item.body}</p>
           </div>
         )
       })}
@@ -33,7 +33,7 @@ export function BuildCapability() {
       >
         <div>
           <h3 className="text-lg font-bold">{next.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-primary-foreground/75">{next.body}</p>
+          <p className="mt-2 text-base leading-relaxed text-primary-foreground/75">{next.body}</p>
         </div>
         <span className="mt-6 flex items-center gap-1 text-sm font-semibold">
           {next.cta}
