@@ -247,6 +247,9 @@ export const workflow: { draft: boolean; contractNote: string; steps: WorkflowSt
 export const scenarios = {
   draft: true,
   note: "아래는 적용 예상 시나리오이며, 실제 성과는 조직과 업무에 따라 다릅니다.",
+  teamLabel: "부서",
+  beforeLabel: "지금",
+  afterLabel: "에이전트 도입 후",
   groups: [
     {
       key: "company",
