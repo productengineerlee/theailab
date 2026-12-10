@@ -8,6 +8,7 @@ import { ShowcaseCard } from "@/components/site/ShowcaseCard"
 import { ProblemCards } from "@/components/site/ProblemCards"
 import { WorkflowStrip } from "@/components/site/WorkflowStrip"
 import { AiFoundation } from "@/components/site/AiFoundation"
+import { HeroJourney } from "@/components/site/HeroJourney"
 import { aiFoundation, approach, hero, problems, segments, workflow } from "@/content/site"
 import { getPublishedCases, getPublishedShowcases } from "@/lib/data"
 
@@ -28,24 +29,41 @@ export default async function HomePage() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_70%_at_80%_10%,oklch(0.55_0.21_272/0.55),transparent_70%),radial-gradient(40%_60%_at_0%_100%,oklch(0.45_0.15_250/0.35),transparent_70%)]"
         />
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-28 pb-14 md:px-8 md:pt-32 md:pb-16">
-          <p className="mb-5 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
-            {hero.eyebrow}
-          </p>
-          <h1 className="max-w-4xl text-[1.75rem] leading-[1.25] font-bold tracking-tight sm:text-4xl md:text-6xl md:leading-[1.15]">
-            {hero.title[0]}
-            <br />
-            <span className="text-indigo-200">{hero.title[1]}</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{hero.description}</p>
-          {/* 상담 버튼은 상단 메뉴바에 늘 있으므로, 처음 온 사람은 본문을 읽도록 안내만 합니다 */}
-          <a
-            href="#approach"
-            className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-indigo-200 transition hover:text-white md:text-base"
-          >
-            {hero.scrollLabel}
-            <ArrowDown className="size-4 transition group-hover:translate-y-0.5" aria-hidden />
-          </a>
+        {/* 옅은 격자무늬: 위·오른쪽에서 진하고 아래로 사라집니다 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_80%_at_75%_20%,black,transparent_75%)]"
+        />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pt-32 pb-16 md:px-8 md:pt-36 md:pb-20 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-16">
+          <div>
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-indigo-200">
+              <span aria-hidden className="size-1.5 rounded-full bg-indigo-300" />
+              {hero.eyebrow}
+            </p>
+            <h1 className="text-[1.75rem] leading-[1.25] font-bold tracking-tight text-balance sm:text-4xl md:text-5xl md:leading-[1.15] xl:text-[3.25rem]">
+              {hero.title[0]}
+              <br />
+              <span className="bg-gradient-to-r from-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+                {hero.title[1]}
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">{hero.description}</p>
+            {/* 상담 버튼은 상단 메뉴바에 늘 있으므로, 처음 온 사람은 본문을 읽도록 안내만 합니다 */}
+            <a
+              href="#approach"
+              className="group mt-9 inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/40 hover:bg-white/5 hover:text-white md:text-base"
+            >
+              {hero.scrollLabel}
+              <ArrowDown className="size-4 text-indigo-200 transition group-hover:translate-y-0.5" aria-hidden />
+            </a>
+          </div>
+          {/* 좁은 화면에서는 배너가 너무 길어지고 바로 아래 '우리의 방식'과 겹치므로 PC에서만 보입니다 */}
+          <HeroJourney
+            label={hero.journey.label}
+            steps={approach.steps}
+            stages={hero.journey.stages}
+            className="hidden lg:block"
+          />
         </div>
       </section>
 
