@@ -88,7 +88,7 @@ export default async function HomePage() {
                 {i + 1}
               </span>
               <h3 className="mt-5 text-xl font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              <p className="mt-2 text-base leading-relaxed text-muted-foreground">{s.body}</p>
             </div>
           ))}
         </div>
@@ -174,11 +174,11 @@ export default async function HomePage() {
               >
                 <Icon className="size-8 text-brand" />
                 <h3 className="mt-5 text-xl font-bold">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{s.description}</p>
+                <p className="mt-2 text-base text-muted-foreground">{s.description}</p>
                 <ul className="mt-5 space-y-2 border-t pt-5">
                   {s.examples.map((e) => (
-                    <li key={e} className="flex gap-2 text-sm">
-                      <Check className="mt-0.5 size-4 shrink-0 text-brand" />
+                    <li key={e} className="flex gap-2 text-base">
+                      <Check className="mt-1 size-4 shrink-0 text-brand" />
                       {e}
                     </li>
                   ))}

@@ -26,7 +26,7 @@ export function CaseCard({ item }: { item: CaseStudy }) {
       </div>
       <p className="mt-4 text-sm font-medium text-muted-foreground">{item.clientName}</p>
       <h3 className="mt-1 text-lg leading-snug font-bold">{item.title}</h3>
-      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
+      <p className="mt-2 line-clamp-3 text-base leading-relaxed text-muted-foreground">{item.summary}</p>
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-5 text-xs text-muted-foreground">
         {period && (
           <span className="flex items-center gap-1">

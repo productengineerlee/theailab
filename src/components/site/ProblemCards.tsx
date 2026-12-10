@@ -23,7 +23,7 @@ export function ProblemCards({ label }: ProblemCardsProps) {
               )}
             </div>
             <h3 className="mt-3 text-lg font-bold">{p.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">{p.body}</p>
           </div>
           {/* 해결 */}
           <div className="relative border-t border-brand/15 bg-brand-soft px-6 pt-7 pb-6">
@@ -33,7 +33,7 @@ export function ProblemCards({ label }: ProblemCardsProps) {
             >
               <ArrowDown className="size-4" />
             </span>
-            <p className="text-sm leading-relaxed font-semibold">{p.answer}</p>
+            <p className="text-base leading-relaxed font-semibold">{p.answer}</p>
           </div>
         </div>
       ))}

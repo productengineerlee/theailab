@@ -25,11 +25,11 @@ export function AiFoundation({ showLinks = true }: { showLinks?: boolean }) {
                 </div>
                 <p className="mt-5 text-sm font-semibold text-brand">{p.label}</p>
                 <h3 className="mt-1 text-xl font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">{p.body}</p>
                 <ul className="mt-5 space-y-2 border-t pt-5">
                   {p.points.map((pt) => (
-                    <li key={pt} className="flex gap-2 text-sm">
-                      <Check className="mt-0.5 size-4 shrink-0 text-brand" />
+                    <li key={pt} className="flex gap-2 text-base">
+                      <Check className="mt-1 size-4 shrink-0 text-brand" />
                       {pt}
                     </li>
                   ))}
