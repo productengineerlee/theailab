@@ -111,5 +111,4 @@ Vercel 프로젝트 `theailab`이 이 저장소의 `main`에 연결되어 있어
 - 관리자 화면의 이미지·파일은 브라우저에서 Supabase 저장소로 바로 올리고, 서버에는 주소만 보냅니다.
   Vercel은 서버로 보내는 요청을 약 4.5MB로 제한하기 때문입니다. (이미지 4MB, 결과물 파일 10MB까지)
 - 오픈할 때 `NEXT_PUBLIC_SHOW_DRAFT_MARKS=false`로 "예시" 배지를 숨깁니다.
-- **공개 전 잠금**: `*.vercel.app` 주소는 관리자로 로그인해야만 볼 수 있습니다(`src/proxy.ts`). theailab.co로 옮기면 그 주소는 자동으로 열립니다. 모든 주소를 잠그려면 `SITE_LOCK=on`, 잠금을 끄려면 `SITE_LOCK=off`.
 기존 theailab.co 주소를 옮길 때는 예전 URL(`/en/page/21`, `/bbs/...` 등)을 새 페이지로 보내는 리다이렉트를 `next.config.ts`의 `redirects`에 추가하세요.
