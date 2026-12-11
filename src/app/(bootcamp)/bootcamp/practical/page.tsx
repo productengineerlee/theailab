@@ -1,0 +1,234 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowRight, Award, ChevronRight, FileCheck2, Users } from "lucide-react"
+import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
+import { PageHero } from "@/components/site/PageHero"
+import { Section, SectionHeader } from "@/components/site/Section"
+import { Button } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { bootcamp, bootcampPractical as bp } from "@/content/site"
+
+export const metadata: Metadata = {
+  title: "첨단산업 부트캠프 · 실전인재형 제안",
+  description: bp.description,
+}
+
+function HoursCell({ hours }: { hours: number }) {
+  return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
+}
+
+export default function BootcampPracticalPage() {
+  const cap = bp.capstone
+  const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
+  return (
+    <>
+      <PageHero eyebrow={bp.eyebrow} title={bp.title} description={bp.description}>
+        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Link href={bootcamp.consult.href}>
+            {bootcamp.consult.label} <ArrowRight />
+          </Link>
+        </Button>
+      </PageHero>
+
+      <BootcampFacts facts={bp.facts} />
+
+      {/* 설계 원칙 */}
+      <Section>
+        <SectionHeader eyebrow="DESIGN" title={bp.principlesTitle} />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {bp.principles.map((p, i) => (
+            <li key={p.title} className="rounded-2xl border bg-white p-6">
+              <span className="text-3xl font-bold text-indigo-300 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <p className="mt-3 text-lg font-bold">{p.title}</p>
+              <p className="mt-2 text-base leading-relaxed text-muted-foreground">{p.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 전체 구성 */}
+      <Section tone="muted">
+        <SectionHeader eyebrow="PROGRAM" title={bp.structureTitle} description={bp.structureDescription} />
+        <ol className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+          {bp.stages.map((s, i) => (
+            <li key={s.level} className="relative flex flex-col rounded-2xl border bg-white p-6 md:p-7">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm font-semibold text-brand">
+                  {s.level} · {s.target}
+                </span>
+                <span className="text-3xl font-bold tabular-nums">
+                  {s.hours}
+                  <span className="ml-0.5 text-base font-semibold text-muted-foreground">h</span>
+                </span>
+              </div>
+              <p className="mt-3 text-xl font-bold">{s.name}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{s.schedule}</p>
+              <ul className="mt-5 flex flex-wrap gap-1.5 border-t pt-5">
+                {s.outputs.map((o) => (
+                  <li key={o} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
+                    {o}
+                  </li>
+                ))}
+              </ul>
+              {i < bp.stages.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute top-1/2 -right-[1.1rem] z-10 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-white text-brand lg:flex"
+                >
+                  <ChevronRight className="size-3.5" />
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {/* 초급 */}
+      <Section>
+        <SectionHeader eyebrow="STEP 1" title={bp.basic.title} description={bp.basic.description} />
+        <div className="overflow-x-auto rounded-2xl border">
+          <table className="w-full min-w-[40rem] text-left text-base">
+            <thead className="bg-muted/50 text-sm">
+              <tr>
+                <th scope="col" className="px-5 py-3 font-semibold">영역</th>
+                <th scope="col" className="px-5 py-3 font-semibold">내용</th>
+                <th scope="col" className="px-5 py-3 font-semibold">시간</th>
+                <th scope="col" className="px-5 py-3 font-semibold">방식</th>
+                <th scope="col" className="px-5 py-3 font-semibold">자격</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {bp.basic.rows.map((r) => (
+                <tr key={r.area}>
+                  <th scope="row" className="px-5 py-4 font-semibold">{r.area}</th>
+                  <td className="px-5 py-4 text-muted-foreground">{r.body}</td>
+                  <td className="px-5 py-4"><HoursCell hours={r.hours} /></td>
+                  <td className="px-5 py-4 whitespace-nowrap">{r.mode}</td>
+                  <td className="px-5 py-4">
+                    {r.note && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
+                        <Award className="size-3.5" /> {r.note}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      {/* 중급 */}
+      <Section tone="muted">
+        <SectionHeader eyebrow="STEP 2" title={bp.tracksTitle} description={bp.tracksDescription} />
+        <Tabs defaultValue={bp.tracks[0].key}>
+          <TabsList className="mb-6 h-auto flex-wrap">
+            {bp.tracks.map((t) => (
+              <TabsTrigger key={t.key} value={t.key} className="px-4">
+                {t.name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {bp.tracks.map((t) => (
+            <TabsContent key={t.key} value={t.key}>
+              <div className="overflow-hidden rounded-2xl border bg-white">
+                <ul className="divide-y">
+                  {t.rows.map((r) => (
+                    <li key={r.area} className="grid gap-1 px-6 py-4 md:grid-cols-[16rem_minmax(0,1fr)_4rem] md:items-center md:gap-6">
+                      <p className="font-semibold">{r.area}</p>
+                      <p className="text-base text-muted-foreground">{r.body}</p>
+                      <p className="md:text-right"><HoursCell hours={r.hours} /></p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex items-start gap-3 border-t bg-brand-soft/60 px-6 py-5">
+                  <FileCheck2 className="mt-0.5 size-5 shrink-0 text-brand" />
+                  <p className="text-base">
+                    <span className="font-semibold text-brand">산출물</span> {t.output}
+                  </p>
+                </div>
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
+        <p className="mt-4 text-sm text-muted-foreground">※ {bp.trackExpansion}</p>
+      </Section>
+
+      {/* 고급 */}
+      <Section>
+        <SectionHeader eyebrow="STEP 3" title={cap.title} description={cap.description} />
+        <div className="flex items-start gap-3 rounded-2xl border p-5 md:p-6">
+          <Users className="mt-0.5 size-5 shrink-0 text-brand" />
+          <p className="text-base leading-relaxed">{cap.team}</p>
+        </div>
+
+        <ol className="mt-8 grid gap-3 md:grid-cols-5">
+          {cap.steps.map((s, i) => (
+            <li key={s.name} className="flex flex-col rounded-2xl border bg-white p-5">
+              <span className="text-sm font-semibold text-brand">{i + 1}단계</span>
+              <p className="mt-1 text-lg font-bold">{s.name}</p>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              <div className="mt-4">
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${(s.hours / capTotal) * 100}%` }} />
+                </div>
+                <p className="mt-1.5 text-sm font-semibold tabular-nums">{s.hours}h</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+          <div>
+            <h3 className="text-xl font-bold">{cap.topicsTitle}</h3>
+            <ul className="mt-5 space-y-3">
+              {cap.topics.map((t) => (
+                <li key={t.track} className="rounded-xl bg-muted/50 p-4">
+                  <p className="text-sm font-semibold text-brand">{t.track}</p>
+                  <p className="mt-1 text-base leading-relaxed">{t.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
+            <ul className="mt-5 space-y-4">
+              {cap.evaluation.map((e) => (
+                <li key={e.item}>
+                  <div className="flex justify-between text-base">
+                    <span>{e.item}</span>
+                    <span className="font-semibold tabular-nums">{e.weight}%</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-brand" style={{ width: `${e.weight * 4}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex items-center gap-2 rounded-xl border p-4 text-base">
+              <Award className="size-5 shrink-0 text-brand" />
+              <span>
+                <span className="font-semibold">인센티브</span> {cap.incentive}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 rounded-2xl bg-ink p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
+          <div>
+            <p className="text-lg font-bold">{bp.partnerNote.title}</p>
+            <p className="mt-1 text-base text-white/70">{bp.partnerNote.body}</p>
+          </div>
+          <Button asChild variant="outline" className="w-fit shrink-0 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
+            <Link href={bootcamp.partnerBand.href}>
+              {bootcamp.partnerBand.cta} <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </Section>
+
+      <BootcampLms />
+      <BootcampCta />
+    </>
+  )
+}

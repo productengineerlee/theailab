@@ -83,3 +83,22 @@ export function BootcampUniversities() {
     </div>
   )
 }
+
+/** 제안서 상단 핵심 숫자 줄 (PC 4칸, 모바일 2칸) */
+export function BootcampFacts({ facts }: { facts: { label: string; value: string }[] }) {
+  return (
+    <div className="border-b bg-white">
+      <dl className="mx-auto grid w-full max-w-6xl grid-cols-2 px-5 md:grid-cols-4 md:px-8">
+        {facts.map((f, i) => (
+          <div
+            key={f.label}
+            className={i % 2 === 1 ? "border-l py-6 pl-5 md:pl-8" : i > 0 ? "py-6 md:border-l md:pl-8" : "py-6"}
+          >
+            <dt className="text-sm text-muted-foreground">{f.label}</dt>
+            <dd className="mt-1 text-xl font-bold md:text-2xl">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}

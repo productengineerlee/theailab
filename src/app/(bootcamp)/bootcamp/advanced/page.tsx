@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { BootcampCta, BootcampLms } from "@/components/site/BootcampBlocks"
+import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -24,17 +24,7 @@ export default function BootcampAdvancedPage() {
         </Button>
       </PageHero>
 
-      {/* 핵심 숫자 */}
-      <div className="border-b bg-white">
-        <dl className="mx-auto grid w-full max-w-6xl grid-cols-2 px-5 md:grid-cols-4 md:px-8">
-          {ba.facts.map((f, i) => (
-            <div key={f.label} className={i % 2 === 1 ? "border-l py-6 pl-5 md:pl-8" : i > 0 ? "py-6 md:border-l md:pl-8" : "py-6"}>
-              <dt className="text-sm text-muted-foreground">{f.label}</dt>
-              <dd className="mt-1 text-xl font-bold md:text-2xl">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <BootcampFacts facts={ba.facts} />
 
       <Section>
         <SectionHeader eyebrow="PROGRAM" title={ba.structureTitle} description={ba.structureDescription} />

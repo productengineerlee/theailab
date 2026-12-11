@@ -1042,6 +1042,7 @@ export const bootcamp = {
   nav: [
     { href: "/bootcamp", label: "부트캠프 홈" },
     { href: "/bootcamp/advanced", label: "첨단인재형" },
+    { href: "/bootcamp/practical", label: "실전인재형" },
     { href: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/contact?type=education" },
@@ -1064,7 +1065,7 @@ export const bootcamp = {
       target: "인문·사회·예술·서비스 계열 재학생",
       summary: "전공 직무에 AI를 결합해 직무 포트폴리오와 기업 과제 결과물을 만듭니다.",
       hours: "225시간",
-      status: "soon",
+      status: "ready",
     },
     {
       slug: "problem",
@@ -1305,5 +1306,139 @@ export const bootcampAdvanced = {
       { label: "수료율", value: "80% 이상" },
       { label: "자격시험 응시율", value: "90% 이상", note: "초·중급" },
     ],
+  },
+}
+
+/** 첨단산업 부트캠프 · 실전인재형 제안 (비전공 재학생 대상 AI 융합 실전 직무교육과정) */
+export const bootcampPractical = {
+  draft: true, // [확정 필요] 2027 공고 확정 후 시간·자격·과제 문구 최종 확인
+  eyebrow: "첨단산업 부트캠프 · 실전인재형",
+  title: "전공 직무에 AI를 더해,\n바로 일할 수 있는 실전 인재로",
+  description:
+    "인문·사회·예술·서비스 계열 재학생이 자기 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다.",
+  facts: [
+    { label: "대상", value: "비전공 재학생" },
+    { label: "교육 시간", value: "총 225시간" },
+    { label: "직무 트랙", value: "3개 중 2개 개설" },
+    { label: "결과물", value: "포트폴리오 + 기업 과제" },
+  ],
+  principlesTitle: "설계 원칙",
+  principles: [
+    { title: "직무 단위 설계", body: "마케팅&콘텐츠, 사회조사·데이터분석, 경영기획·HR 업무혁신 3개 직무 트랙 중 대학이 2개를 골라 개설합니다." },
+    { title: "비전공자 친화", body: "초급은 노코드 중심으로 시작하고, 코드 기반 분석은 사회조사 트랙의 중급에만 둡니다." },
+    { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 사회조사 트랙은 AICE Associate(국가공인)에 선택 응시합니다." },
+    { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 팀이 기업 과제를 풀고 경진대회로 마무리합니다." },
+  ],
+  structureTitle: "전체 구성",
+  structureDescription: "초급 45h + 중급 60h + 고급 120h = 225시간. 단계마다 운영 시기와 결과물이 다릅니다.",
+  stages: [
+    {
+      level: "초급",
+      name: "AI 융합 공통 기초",
+      hours: 45,
+      target: "전체",
+      schedule: "정규학기 중 · VOD 22h + 오프라인 23h",
+      outputs: ["AICE Basic", "AICE Generative 2급", "AI 활용 기초"],
+    },
+    {
+      level: "중급",
+      name: "직무 적용 심화",
+      hours: 60,
+      target: "트랙별",
+      schedule: "계절학기 또는 4주 집중(몰입형)",
+      outputs: ["직무 포트폴리오 1건", "AICE Associate 응시(선택)"],
+    },
+    {
+      level: "고급",
+      name: "AI 융합 실전 프로젝트 캡스톤",
+      hours: 120,
+      target: "중급 이수자",
+      schedule: "방학 집중 + 캡스톤 연계",
+      outputs: ["기업 과제 결과물", "경진대회 발표"],
+    },
+  ],
+  basic: {
+    title: "초급 · AI 융합 공통 기초 (45h)",
+    description: "전공과 관계없이 생성형·분석형 AI를 이해하고, 노코드로 데이터를 분석하며, 책임 있게 활용하는 기본 역량을 갖춥니다.",
+    rows: [
+      { area: "생성형 AI 기초", body: "생성형 AI 원리와 활용", hours: 10, mode: "온라인 VOD", note: "" },
+      { area: "분석형 AI 기초", body: "데이터와 머신러닝 기초", hours: 10, mode: "온라인 VOD", note: "" },
+      { area: "AI와 윤리·법·저작권", body: "AI 윤리, 관련 법, 저작권 쟁점", hours: 2, mode: "온라인 VOD", note: "" },
+      { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 분석 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic · 국가공인 예정(12월)" },
+      { area: "생성형 AI 자격검정", body: "보고서·데이터 분석·AI 에이전트 입문 실습, 자격 대비와 응시", hours: 5, mode: "오프라인", note: "AICE Generative 2급" },
+    ],
+  },
+  tracksTitle: "중급 · 직무 적용 심화 (60h, 트랙 선택)",
+  tracksDescription: "전공 지식에 AI를 결합해 직무 과제를 직접 수행하고, 트랙별로 직무 포트폴리오 1건을 완성합니다.",
+  tracks: [
+    {
+      key: "marketing",
+      name: "마케팅&콘텐츠",
+      rows: [
+        { area: "생성형 AI 콘텐츠 기획·제작", body: "카피, 이미지, 숏폼 영상 제작", hours: 18 },
+        { area: "데이터 기반 마케팅 분석", body: "고객·캠페인 데이터 노코드 분석, 시장 구조 분석", hours: 18 },
+        { area: "퍼포먼스·SNS 운영 AI 활용", body: "광고 소재 A/B 테스트, 콘텐츠 캘린더 자동화", hours: 12 },
+        { area: "바이브코딩 AI 에이전트 입문", body: "반복 업무 자동화", hours: 6 },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+      ],
+      output: "가상 브랜드 캠페인 기획서 + AI로 제작한 콘텐츠 포트폴리오",
+    },
+    {
+      key: "research",
+      name: "사회조사·데이터분석",
+      rows: [
+        { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12 },
+        { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화 (AICE Associate 선택 응시)", hours: 24 },
+        { area: "텍스트·여론 분석", body: "뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6 },
+        { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12 },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+      ],
+      output: "사회·시장 조사 인사이트 리포트 (데이터 수집 → 분석 → 제언)",
+    },
+    {
+      key: "planning",
+      name: "경영기획·HR 업무혁신",
+      rows: [
+        { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 채용 AI의 편향·공정성 쟁점", hours: 12 },
+        { area: "경영기획 AI 활용", body: "KPI·재무 데이터 분석, 사업계획서·보고서 작성 자동화", hours: 18 },
+        { area: "바이브코딩 AI 에이전트 구축", body: "사내 지식 챗봇, 업무 자동화 프로토타입 제작", hours: 12 },
+        { area: "직무 시나리오 실습", body: "직무 상황별 과제 수행", hours: 12 },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+      ],
+      output: "업무 자동화 프로토타입 + 경영기획·HR 개선안",
+    },
+  ],
+  trackExpansion: "추가 직무 트랙 후보: 금융·재무 분석, 서비스·CS 운영 자동화",
+  capstone: {
+    title: "고급 · AI 융합 실전 프로젝트 캡스톤 (120h)",
+    description: "참여 기업이 제시한 실제 과제를 융합팀으로 해결하고, 경진대회 형식으로 성과를 검증합니다.",
+    team: "트랙이 섞인 3~5명 팀 (예: 마케팅 1~2명 + 분석 1~2명 + 기획 1명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
+    steps: [
+      { name: "킥오프", body: "기업 과제 발표, 팀 빌딩, 과제 선택, 멘토 배정", hours: 12 },
+      { name: "문제 정의·설계", body: "현황 분석, 데이터 확보, 해결안 설계, 중간 멘토링", hours: 24 },
+      { name: "구현", body: "AI 솔루션·콘텐츠·분석 모델 프로토타입 제작", hours: 48 },
+      { name: "검증·고도화", body: "기업 피드백, 현장 검증, 개선", hours: 20 },
+      { name: "경진대회", body: "최종 발표, 기업 심사, 시상, 성과 공유회", hours: 16 },
+    ],
+    topicsTitle: "과제 예시 (참여 기업과 협의)",
+    topics: [
+      { track: "마케팅&콘텐츠", body: "지역 기업·소상공인 대상 AI 콘텐츠 마케팅 캠페인 설계와 성과 측정" },
+      { track: "사회조사", body: "고객 설문·리뷰·여론 데이터 분석으로 서비스 개선안 도출" },
+      { track: "경영기획·HR", body: "신입 온보딩·사내 문의 대응 AI 챗봇 구축, 이직 요인 분석" },
+      { track: "융합 과제", body: "금융·유통·문화 분야 산업 연계 AX 프로젝트" },
+    ],
+    evaluationTitle: "평가 (기업 멘토·교수·외부 심사위원 공동 심사)",
+    evaluation: [
+      { item: "문제 정의", weight: 20 },
+      { item: "데이터·AI 활용의 적절성", weight: 25 },
+      { item: "결과물 완성도", weight: 25 },
+      { item: "실무 적용성", weight: 20 },
+      { item: "협업·발표", weight: 10 },
+    ],
+    incentive: "우수팀 시상, 참여 기업 인턴·채용 연계",
+  },
+  partnerNote: {
+    title: "캡스톤 과제를 함께 낼 기업·기관을 미리 모읍니다",
+    body: "참여 기업 풀이 넓을수록 학생들의 과제 선택과 인턴 기회가 늘어납니다. 기업 과제 발굴과 매칭까지 더에이아이랩이 함께합니다.",
   },
 }

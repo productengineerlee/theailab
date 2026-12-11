@@ -14,23 +14,20 @@ export const metadata: Metadata = {
 }
 
 export default function BootcampHomePage() {
-  const ready = bootcamp.programs.find((p) => p.status === "ready")
   return (
     <>
       <PageHero eyebrow={bootcamp.hero.eyebrow} title={bootcamp.hero.title} description={bootcamp.hero.description}>
-        {ready && (
-          <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-            <Link href={`/bootcamp/${ready.slug}`}>
-              {ready.name} 제안서 보기 <ArrowRight />
-            </Link>
-          </Button>
-        )}
+        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Link href="#programs">
+            유형별 제안서 보기 <ArrowRight />
+          </Link>
+        </Button>
         <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
           <Link href={bootcamp.partnerBand.href}>기업·기관 참여</Link>
         </Button>
       </PageHero>
 
-      <Section>
+      <Section id="programs">
         <SectionHeader title={bootcamp.programsTitle} description={bootcamp.programsDescription} />
         <ul className="grid gap-4 md:grid-cols-2">
           {bootcamp.programs.map((p) => {
