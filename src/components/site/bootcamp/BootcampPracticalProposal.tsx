@@ -1,18 +1,14 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Award, Briefcase, ChevronRight, ClipboardList, FileCheck2, Layers, Megaphone, Users } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
+import { BootcampBizConditions, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { bootcamp, bootcampPractical as bp } from "@/content/site"
+import { bootcamp, bootcampPractical as bp, getBootcampBusiness, type BootcampBizKey } from "@/content/site"
 import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = {
-  title: "첨단산업 부트캠프 · 실전인재형 제안",
-  description: bp.description,
-}
 
 /** 과제 예시 아이콘: 마케팅, 사회조사, 경영기획·HR, 융합 순 */
 const topicIcons = [Megaphone, ClipboardList, Briefcase, Layers]
@@ -24,12 +20,20 @@ function HoursCell({ hours }: { hours: number }) {
   return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
 }
 
-export default function BootcampPracticalPage() {
+interface BootcampPracticalProposalProps {
+  bizKey: BootcampBizKey
+}
+
+/** 실전인재형 제안서 본문. 커리큘럼은 같고, 사업별 운영 조건·추가 과정만 달라집니다. */
+export function BootcampPracticalProposal({ bizKey }: BootcampPracticalProposalProps) {
+  const biz = getBootcampBusiness(bizKey)
+  const type = biz.types.find((t) => t.slug === "practical")!
+  const facts = bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
   return (
     <>
-      <PageHero eyebrow={bp.eyebrow} title={bp.title} description={bp.description}>
+      <PageHero eyebrow={`${biz.name} · ${type.name}`} title={bp.title} description={bp.description}>
         <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
           <Link href={bootcamp.consult.href}>
             {bootcamp.consult.label} <ArrowRight />
@@ -37,7 +41,8 @@ export default function BootcampPracticalPage() {
         </Button>
       </PageHero>
 
-      <BootcampFacts facts={bp.facts} />
+      <BootcampFacts facts={facts} />
+      <BootcampBizConditions bizKey={bizKey} slug="practical" />
 
       {/* 설계 원칙 */}
       <Section>
@@ -259,6 +264,7 @@ export default function BootcampPracticalPage() {
         </div>
       </Section>
 
+      {bizKey === "youth" && <BootcampYouthExtras />}
       <BootcampLms />
       <BootcampCta />
     </>

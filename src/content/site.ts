@@ -1041,54 +1041,16 @@ export const bootcamp = {
   },
   nav: [
     { href: "/bootcamp", label: "부트캠프 홈" },
-    { href: "/bootcamp/advanced", label: "첨단인재형" },
-    { href: "/bootcamp/practical", label: "실전인재형" },
+    { href: "/bootcamp/hightech", label: "첨단산업" },
     { href: "/bootcamp/youth", label: "청년도약" },
     { href: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/contact?type=education" },
   programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
-  programsDescription: "사업과 학생 전공에 맞는 유형을 고르시면 해당 제안서로 안내합니다.",
-  programs: [
-    {
-      slug: "advanced",
-      business: "첨단산업 부트캠프",
-      name: "첨단인재형",
-      target: "이공계·개발 지향 재학생",
-      summary: "분석형 AI와 생성형 AI 두 트랙을 초급부터 고급·캡스톤까지 단계별로 운영합니다.",
-      hours: "트랙별 210시간",
-      status: "ready",
-    },
-    {
-      slug: "practical",
-      business: "첨단산업 부트캠프",
-      name: "실전인재형",
-      target: "인문·사회·예술·서비스 계열 재학생",
-      summary: "전공 직무에 AI를 결합해 직무 포트폴리오와 기업 과제 결과물을 만듭니다.",
-      hours: "225시간",
-      status: "ready",
-    },
-    {
-      slug: "problem",
-      business: "첨단산업 부트캠프",
-      name: "문제해결형",
-      target: "재학생 융합팀",
-      summary: "기업·기관이 제시한 실제 문제를 대학생 팀이 단기 프로젝트로 해결합니다.",
-      hours: "공고 후 확정",
-      status: "soon",
-      soonNote: "운영계획 공고 후 공개",
-    },
-    {
-      slug: "youth",
-      business: "청년도약 부트캠프",
-      name: "청년도약",
-      target: "미취업 청년·고졸·대학 졸업자",
-      summary: "AI 실무 과정에 교양·사회 공통필수를 더해 취업 역량을 키웁니다.",
-      hours: "직무 210시간 + 공통필수",
-      status: "ready",
-    },
-  ] satisfies BootcampProgram[],
+  programsDescription: "사업을 고르고, 그 안에서 학생에 맞는 유형의 제안서를 보세요. 같은 유형은 커리큘럼이 같고 운영 조건만 다릅니다.",
   soonLabel: "제안서 준비 중",
+  compareTitle: "두 사업은 무엇이 다른가요?",
+  compareNote: "커리큘럼은 유형별로 같고, 아래 운영 조건이 사업에 따라 달라집니다.",
   whyTitle: "대학이 더에이아이랩을 선택하는 이유",
   why: [
     {
@@ -1316,9 +1278,9 @@ export const bootcampPractical = {
   eyebrow: "첨단산업 부트캠프 · 실전인재형",
   title: "전공 직무에 AI를 더해,\n바로 일할 수 있는 실전 인재로",
   description:
-    "인문·사회·예술·서비스 계열 재학생이 자기 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다.",
+    "인문·사회·예술·서비스 계열 등 비전공자가 자기 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다.",
   facts: [
-    { label: "대상", value: "비전공 재학생" },
+    { label: "대상", value: "비전공자" },
     { label: "교육 시간", value: "총 225시간" },
     { label: "직무 트랙", value: "3개 중 2개 개설" },
     { label: "결과물", value: "포트폴리오 + 기업 과제" },
@@ -1446,25 +1408,8 @@ export const bootcampPractical = {
 
 /** 청년도약 부트캠프 제안 (직무 과정은 첨단인재형과 같은 2트랙을 쓰고, 공통필수를 더함) */
 export const bootcampYouth = {
-  draft: true, // [확정 필요] 청년도약 공고 기준 대상·공통필수 시간·이수 요건
-  eyebrow: "청년도약 부트캠프",
-  title: "AI 실무 역량과 기초 소양을 함께,\n취업으로 이어지는 부트캠프",
-  description:
-    "미취업 청년, 고졸, 대학 졸업자가 분석형·생성형 AI 직무 과정과 교양·사회 공통필수를 함께 이수하며 자격과 프로젝트 결과물로 취업 역량을 갖춥니다.",
-  facts: [
-    { label: "대상", value: "미취업 청년·졸업자" },
-    { label: "직무 과정", value: "트랙별 210시간" },
-    { label: "공통필수", value: "VOD 120시간" },
-    { label: "자격 연계", value: "AICE 4종" },
-  ],
-  diffTitle: "첨단인재형과 무엇이 다른가요?",
-  diff: [
-    { label: "대상", advanced: "대학 재학생", youth: "미취업 청년, 고졸, 대학 졸업자" },
-    { label: "직무 과정", advanced: "분석형·생성형 2트랙 × 3단계", youth: "같음 (분석형·생성형 2트랙 × 3단계)" },
-    { label: "공통필수", advanced: "없음", youth: "교양·사회 VOD (초급·중급 각 60시간)" },
-    { label: "운영 초점", advanced: "학사 일정·학점 연계", youth: "자격·포트폴리오로 취업 역량 확보" },
-  ],
-  commonTitle: "공통필수 과정 (청년도약 필수)",
+  draft: true, // [확정 필요] 청년도약 공고 기준 이수 요건 (공통필수는 두 유형 모두 적용 - 확정)
+  commonTitle: "공통필수 과정 (청년도약)",
   commonDescription: "모두 온라인 VOD로 운영해 직무 과정과 병행해 이수할 수 있습니다.",
   common: [
     { level: "초급", kind: "교양", title: "자기이해와 회복탄력성", hours: 30, format: "VOD 30차시" },
@@ -1472,12 +1417,152 @@ export const bootcampYouth = {
     { level: "중급", kind: "교양", title: "AI 이해와 활용", hours: 30, format: "VOD 30차시" },
     { level: "중급", kind: "사회", title: "AI와 사회변화", hours: 30, format: "VOD 30차시" },
   ],
-  tracksTitle: "직무 과정 구성",
-  tracksDescription: "첨단인재형과 같은 분석형·생성형 AI 2트랙을 초급부터 고급·캡스톤까지 운영합니다. 과목 단위로 골라 운영할 수 있습니다.",
   careerTitle: "수료 후 취업으로 이어지도록",
   career: [
-    { title: "자격으로 증명", body: "초·중급마다 AICE 자격에 응시해, 이력서에 쓸 수 있는 객관적인 역량 증빙을 남깁니다." },
-    { title: "프로젝트 포트폴리오", body: "고급 과정의 실전 과목과 캡스톤 결과물이 그대로 취업용 포트폴리오가 됩니다." },
+    { title: "자격으로 증명", body: "AICE 자격에 응시해, 이력서에 쓸 수 있는 객관적인 역량 증빙을 남깁니다." },
+    { title: "프로젝트 포트폴리오", body: "고급 과정의 프로젝트와 캡스톤 결과물이 그대로 취업용 포트폴리오가 됩니다." },
     { title: "인턴 기업·기관 연결", body: "수료생 인턴을 받을 참여 기업·기관 풀을 미리 모아, 맞는 수료생과 연결합니다." },
   ],
+}
+
+export type BootcampBizKey = "hightech" | "youth"
+export type BootcampTypeSlug = "advanced" | "practical" | "problem"
+
+export interface BootcampBizType {
+  slug: BootcampTypeSlug
+  name: string
+  /** ready: 제안서 페이지 있음 / soon: 준비 중 */
+  status: "ready" | "soon"
+  soonNote?: string
+  target: string
+  summary: string
+  hours: string
+  /** 이 사업·유형의 참여대학 요건 */
+  university?: string
+  /** 참여기업 직무 범위 */
+  industry?: string
+  /** 이 사업·유형의 운영 초점 (공고 '주요내용' 요약) */
+  focus?: string
+  /** 제안서 상단 핵심 숫자의 '대상' 값 (짧게) */
+  factTarget?: string
+}
+
+export interface BootcampBusiness {
+  key: BootcampBizKey
+  name: string
+  short: string
+  hero: { eyebrow: string; title: string; description: string }
+  /** 사업 공통 운영 조건 (사업 비교표와 유형 페이지 '운영 조건'에 씀) */
+  conditions: { label: string; value: string; /** 핵심 숫자 줄에 쓰는 짧은 값 */ short: string }[]
+  /** 모든 사업의 공통 참여기업 요건 */
+  companyCommon: string[]
+  types: BootcampBizType[]
+}
+
+/** 부트캠프 사업 2개 (사업 → 유형 구조). 유형별 커리큘럼은 bootcampAdvanced·bootcampPractical 하나를 함께 씁니다. */
+export const bootcampBusinesses: BootcampBusiness[] = [
+  {
+    key: "hightech",
+    name: "첨단산업 부트캠프",
+    short: "첨단산업",
+    hero: {
+      eyebrow: "첨단산업 인재양성 부트캠프",
+      title: "재학생을 위한 AI 부트캠프,\n학사 일정에 맞춰 설계합니다",
+      description:
+        "정규학기와 계절학기에 맞춰 운영하고, 학점과 연계할 수 있습니다. 전공과 진로에 따라 첨단인재형·실전인재형·문제해결형 중에서 고르세요.",
+    },
+    conditions: [
+      { label: "대상", value: "대학 재학생", short: "대학 재학생" },
+      { label: "학점", value: "학점 부여 가능 (대학 학칙에 따름)", short: "학점 부여 가능" },
+      { label: "운영 시기", value: "정규학기·계절학기에 맞춰 운영", short: "정규·계절학기" },
+      { label: "공통필수", value: "없음", short: "없음" },
+    ],
+    companyCommon: [
+      "직무분석, 교육과정 개발·운영, 인증 등 운영 전반에 참여할 수 있는 기업",
+      "기업의 인력 채용 계획을 대학 및 협업기관 등에 공유할 수 있는 기업",
+    ],
+    types: [
+      {
+        slug: "advanced",
+        name: "첨단인재형",
+        status: "ready",
+        target: "이공계·개발 지향 재학생",
+        summary: "분석형 AI와 생성형 AI 두 트랙을 초급부터 고급·캡스톤까지 단계별로 운영합니다.",
+        hours: "트랙별 210시간",
+        industry: "인공지능, 반도체, 이차전지, 디스플레이, 바이오, 항공우주, 미래차, 로봇 등 첨단산업",
+      },
+      {
+        slug: "practical",
+        name: "실전인재형",
+        status: "ready",
+        target: "인문·사회·예술·서비스 계열 재학생",
+        summary: "전공 직무에 AI를 결합해 직무 포트폴리오와 기업 과제 결과물을 만듭니다.",
+        hours: "225시간",
+        industry: "금융, 사회복지, 교육 등 다양한 직무에서 AI를 활용하는 기업",
+        factTarget: "비전공 재학생",
+      },
+      {
+        slug: "problem",
+        name: "문제해결형",
+        status: "soon",
+        soonNote: "운영계획 공고 후 공개",
+        target: "재학생 융합팀",
+        summary: "기업·기관이 제시한 실제 문제를 대학생 팀이 단기 프로젝트로 해결합니다.",
+        hours: "공고 후 확정",
+      },
+    ],
+  },
+  {
+    key: "youth",
+    name: "청년도약 부트캠프",
+    short: "청년도약",
+    hero: {
+      eyebrow: "청년도약 인재양성 부트캠프",
+      title: "비재학 청년을 위한 AI 부트캠프,\n교육에서 취업까지 잇습니다",
+      description:
+        "대학의 교육 인프라로 청년(비재학생)에게 AI 직무 교육과 경력설계를 함께 제공합니다. 첨단인재형과 실전인재형 중에서 고르세요.",
+    },
+    // 확정(2026-12): 공통필수는 두 유형 모두 적용, 비학점(이수증)
+    conditions: [
+      { label: "대상", value: "청년 (비재학생)", short: "비재학 청년" },
+      { label: "학점", value: "비학점 (이수증 중심)", short: "비학점 (이수증)" },
+      { label: "운영 시기", value: "학사 일정과 무관하게 집중 운영 가능", short: "집중 운영 가능" },
+      { label: "공통필수", value: "교양·사회 VOD 120시간 (초·중급 각 60시간)", short: "VOD 120시간" },
+    ],
+    companyCommon: [
+      "직무분석, 교육과정 개발·운영, 인증 등 운영 전반에 참여할 수 있는 기업",
+      "기업의 인력 채용 계획을 대학 및 협업기관 등에 공유할 수 있는 기업",
+    ],
+    types: [
+      {
+        slug: "advanced",
+        name: "첨단인재형",
+        status: "ready",
+        target: "첨단산업 직무를 준비하는 청년(비재학생)",
+        summary: "첨단산업 부트캠프 교육 프로그램에 경력설계와 사회활동을 더해 종합 지원합니다.",
+        hours: "트랙별 210시간 + 공통필수",
+        university: "첨단산업 인재양성 부트캠프 운영대학",
+        industry: "인공지능, 반도체, 이차전지, 디스플레이, 바이오, 항공우주, 미래차, 로봇 등 첨단산업",
+        focus: "첨단산업 부트캠프 교육 프로그램 + 경력설계·사회활동 등 대학 인프라를 활용한 종합 지원",
+      },
+      {
+        slug: "practical",
+        name: "실전인재형",
+        status: "ready",
+        target: "대학·전문대학 졸업 또는 비재학 청년",
+        summary: "기업과 함께 실습 중심 교육과 AX 실전 직무 역량 프로그램을 운영합니다.",
+        hours: "225시간 + 공통필수",
+        university: "고등교육법 제2조 제1호 대학 및 제4호 전문대학",
+        industry: "금융, 사회복지, 교육 등 다양한 직무에서 AI를 활용하는 기업",
+        focus: "기업과 함께하는 실습 중심 교육 + AX 실전 직무 역량 제고 프로그램",
+        factTarget: "비재학 청년",
+      },
+    ],
+  },
+]
+
+export function getBootcampBusiness(key: BootcampBizKey): BootcampBusiness {
+  const b = bootcampBusinesses.find((x) => x.key === key)
+  if (!b) throw new Error(`unknown bootcamp business: ${key}`)
+  return b
 }

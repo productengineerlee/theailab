@@ -1,22 +1,25 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
+import { BootcampBizConditions, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
-import { bootcamp, bootcampAdvanced as ba } from "@/content/site"
+import { bootcamp, bootcampAdvanced as ba, getBootcampBusiness, type BootcampBizKey } from "@/content/site"
 
-export const metadata: Metadata = {
-  title: "첨단산업 부트캠프 · 첨단인재형 제안",
-  description: ba.description,
+
+interface BootcampAdvancedProposalProps {
+  bizKey: BootcampBizKey
 }
 
-export default function BootcampAdvancedPage() {
+/** 첨단인재형 제안서 본문. 커리큘럼은 같고, 사업별 운영 조건·추가 과정만 달라집니다. */
+export function BootcampAdvancedProposal({ bizKey }: BootcampAdvancedProposalProps) {
+  const biz = getBootcampBusiness(bizKey)
+  const type = biz.types.find((t) => t.slug === "advanced")!
   return (
     <>
-      <PageHero eyebrow={ba.eyebrow} title={ba.title} description={ba.description}>
+      <PageHero eyebrow={`${biz.name} · ${type.name}`} title={ba.title} description={ba.description}>
         <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
           <Link href={bootcamp.consult.href}>
             {bootcamp.consult.label} <ArrowRight />
@@ -25,6 +28,7 @@ export default function BootcampAdvancedPage() {
       </PageHero>
 
       <BootcampFacts facts={ba.facts} />
+      <BootcampBizConditions bizKey={bizKey} slug="advanced" />
 
       <Section>
         <SectionHeader eyebrow="PROGRAM" title={ba.structureTitle} description={ba.structureDescription} />
@@ -37,6 +41,7 @@ export default function BootcampAdvancedPage() {
         <BootcampTrackDetail tracks={ba.tracks} />
       </Section>
 
+      {bizKey === "youth" && <BootcampYouthExtras />}
       <BootcampOperations />
       <BootcampLms />
       <BootcampCta />
