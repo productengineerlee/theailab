@@ -991,3 +991,319 @@ export const bootcampPartner = {
     body: "담당자가 확인 후 연락드리겠습니다. 문제 내용을 더 구체화할 때도 함께 도와드립니다.",
   },
 }
+
+/* ───────────────────────── 대학 AI 부트캠프 ───────────────────────── */
+
+export interface BootcampCourse {
+  title: string
+  hours: number
+}
+
+export interface BootcampLevel {
+  level: "초급" | "중급" | "고급"
+  hours: number
+  courses: BootcampCourse[]
+  /** 운영 형태. 예: 온라인 VOD 15h + 오프라인 실강 30h */
+  format: string
+  /** 자격·평가 */
+  cert: string
+  certNote?: string
+  topics: string[]
+  tools: string[]
+}
+
+export interface BootcampTrack {
+  key: string
+  name: string
+  subtitle: string
+  levels: BootcampLevel[]
+}
+
+export interface BootcampProgram {
+  slug: string
+  business: string
+  name: string
+  target: string
+  summary: string
+  hours: string
+  /** ready: 제안서 페이지 있음 / soon: 준비 중 */
+  status: "ready" | "soon"
+  soonNote?: string
+}
+
+export const bootcamp = {
+  draft: true, // [확정 필요] 2027 사업 공고에 맞춰 유형·시간·자격 문구 최종 확인
+  hero: {
+    eyebrow: "대학 AI 부트캠프",
+    title: "대학 맞춤형 AI 부트캠프,\n설계부터 자격 취득·운영까지",
+    description:
+      "첨단산업·청년도약 AI 부트캠프를 대학의 학사 일정과 학생 수준에 맞춰 설계하고, 자격 취득과 프로젝트까지 함께 운영합니다.",
+  },
+  nav: [
+    { href: "/bootcamp", label: "부트캠프 홈" },
+    { href: "/bootcamp/advanced", label: "첨단인재형" },
+    { href: "/bootcamp/partner", label: "기업·기관 참여" },
+  ],
+  consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/contact?type=education" },
+  programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
+  programsDescription: "사업과 학생 전공에 맞는 유형을 고르시면 해당 제안서로 안내합니다.",
+  programs: [
+    {
+      slug: "advanced",
+      business: "첨단산업 부트캠프",
+      name: "첨단인재형",
+      target: "이공계·개발 지향 재학생",
+      summary: "분석형 AI와 생성형 AI 두 트랙을 초급부터 고급·캡스톤까지 단계별로 운영합니다.",
+      hours: "트랙별 210시간",
+      status: "ready",
+    },
+    {
+      slug: "practical",
+      business: "첨단산업 부트캠프",
+      name: "실전인재형",
+      target: "인문·사회·예술·서비스 계열 재학생",
+      summary: "전공 직무에 AI를 결합해 직무 포트폴리오와 기업 과제 결과물을 만듭니다.",
+      hours: "225시간",
+      status: "soon",
+    },
+    {
+      slug: "problem",
+      business: "첨단산업 부트캠프",
+      name: "문제해결형",
+      target: "재학생 융합팀",
+      summary: "기업·기관이 제시한 실제 문제를 대학생 팀이 단기 프로젝트로 해결합니다.",
+      hours: "공고 후 확정",
+      status: "soon",
+      soonNote: "운영계획 공고 후 공개",
+    },
+    {
+      slug: "youth",
+      business: "청년도약 부트캠프",
+      name: "청년도약",
+      target: "미취업 청년·고졸·대학 졸업자",
+      summary: "AI 실무 과정에 교양·사회 공통필수를 더해 취업 역량을 키웁니다.",
+      hours: "과정별 구성",
+      status: "soon",
+    },
+  ] satisfies BootcampProgram[],
+  soonLabel: "제안서 준비 중",
+  whyTitle: "대학이 더에이아이랩을 선택하는 이유",
+  why: [
+    {
+      title: "대학 맞춤형 설계",
+      body: "학사 일정, 학점 체계, 수강생 수준에 맞춰 AI 기초부터 ML·생성형 AI까지 과정을 설계합니다.",
+    },
+    {
+      title: "실습 중심 운영 (강의 3 : 실습 7)",
+      body: "노코드 툴(AIDU), Python, 생성형 AI 도구를 직접 다루는 프로젝트형 학습입니다.",
+    },
+    {
+      title: "AICE 자격 취득 연계",
+      body: "AICE Basic·Associate·Generative 자격검정과 연계해 교육 성과를 객관적으로 인증합니다.",
+    },
+    {
+      title: "온·오프라인 병행",
+      body: "사전 녹화 VOD와 오프라인 실강을 함께 운영해 접근성과 몰입도를 모두 확보합니다.",
+    },
+    {
+      title: "석·박사급 실무 전문가 강사진",
+      body: "AICE·머신러닝·데이터 분석·AI 에이전트 개발 분야 석·박사급 강사가 과정별로 맡습니다.",
+    },
+    {
+      title: "수준별 실습 운영",
+      body: "사전 설문으로 수준을 나누고, 같은 실습 안에서 입문·활용·심화 과제를 함께 제공합니다.",
+    },
+  ],
+  lms: {
+    eyebrow: "운영 관리",
+    title: "대학별 전용 연수원(LMS) 제공 · 관리자 계정 지급",
+    description: "사업단·대학 담당자가 학습 현황을 실시간으로 직접 확인하고, 사업 성과 보고에 바로 활용할 수 있습니다.",
+    items: [
+      { title: "대시보드", body: "과정별 운영 현황을 한눈에 확인" },
+      { title: "학습 이력 관리", body: "수강생별 학습 기록 자동 축적" },
+      { title: "진도율 관리", body: "이수 기준 대비 진도 실시간 추적" },
+      { title: "성적 산출", body: "평가 결과 자동 산출과 리포트" },
+      { title: "회원 관리", body: "수강생 등록·변경을 손쉽게" },
+    ],
+  },
+  universities: {
+    title: "첨단산업·청년도약 AI 부트캠프를 함께한 대학",
+    names: [
+      "아주대학교",
+      "국립군산대학교",
+      "국립창원대학교",
+      "한양대학교",
+      "영남대학교",
+      "조선이공대학교",
+      "가천대학교",
+      "한양대학교 ERICA",
+    ],
+  },
+  partnerBand: {
+    title: "수료생 인턴과 기업 과제를 함께할 기업·기관을 모으고 있습니다",
+    body: "인턴 수용, 문제해결형 과제 제시, 캡스톤 멘토·심사로 참여하실 수 있습니다.",
+    cta: "기업·기관 참여 신청",
+    href: "/bootcamp/partner",
+  },
+  ctaTitle: "우리 대학에 맞는 부트캠프 구성을 제안받아 보세요",
+  ctaBody: "사업 유형, 예산, 학사 일정, 학생 수준을 알려 주시면 과목 단위로 조합한 제안서와 상세 견적을 드립니다.",
+}
+
+/** 첨단산업 부트캠프 · 첨단인재형 제안서 */
+export const bootcampAdvanced = {
+  draft: true, // [확정 필요] 고급 과정 120h 기준 세부 모듈, 일차별 시간표
+  eyebrow: "첨단산업 부트캠프 · 첨단인재형",
+  title: "분석형 AI와 생성형 AI,\n두 트랙을 초급부터 캡스톤까지",
+  description:
+    "수강생의 전공과 진로에 따라 트랙을 고르고 초급 → 중급 → 고급으로 단계적으로 심화합니다. 초·중급은 AICE 자격으로, 고급은 프로젝트와 캡스톤 결과물로 역량을 확인합니다.",
+  facts: [
+    { label: "구성", value: "2트랙 × 3단계" },
+    { label: "교육 시간", value: "트랙별 210시간" },
+    { label: "운영 방식", value: "강의 3 : 실습 7" },
+    { label: "자격 연계", value: "AICE 4종" },
+  ],
+  structureTitle: "과정 구성 한눈에 보기",
+  structureDescription: "초급·중급은 자격과 연계하고, 고급은 실전 과목과 캡스톤디자인으로 구성합니다. 과목 단위로 골라 운영할 수 있습니다.",
+  detailTitle: "트랙별 세부 구성",
+  detailDescription: "단계마다 앞 단계의 결과물과 역량이 다음 단계의 출발점이 되도록 연결했습니다.",
+  capstoneNote: "캡스톤디자인(60h)은 두 트랙 공통 일정으로 개최합니다.",
+  tracks: [
+    {
+      key: "analytic",
+      name: "분석형 AI",
+      subtitle: "데이터 기반 AI 모델링·분석 실무 AI 개발자 과정",
+      levels: [
+        {
+          level: "초급",
+          hours: 45,
+          courses: [{ title: "기초 기계학습", hours: 45 }],
+          format: "온라인 VOD 15h + 오프라인 실강 30h",
+          cert: "AICE Basic",
+          certNote: "국가공인 예정(12월)",
+          topics: [
+            "인공지능 기초와 AI 구현 프로세스",
+            "AIDU 노코드 데이터 분석·전처리",
+            "분류·회귀·딥러닝 모델링과 평가",
+            "조별 데이터 분석 AI 프로젝트",
+          ],
+          tools: ["AIDU"],
+        },
+        {
+          level: "중급",
+          hours: 45,
+          courses: [{ title: "실전 기계학습", hours: 45 }],
+          format: "온라인 VOD 15h + 오프라인 실강 30h",
+          cert: "AICE Associate",
+          certNote: "국가공인",
+          topics: [
+            "Python 기초",
+            "NumPy·Pandas 데이터 분석과 시각화(EDA)",
+            "결측치·이상치 처리 등 데이터 전처리",
+            "머신러닝(랜덤포레스트·XGBoost 등)과 딥러닝 모델링",
+          ],
+          tools: ["Python", "Jupyter·Colab", "scikit-learn", "TensorFlow/Keras"],
+        },
+        {
+          level: "고급",
+          hours: 120,
+          courses: [
+            { title: "실전 AI개발", hours: 30 },
+            { title: "실전 LLM개발", hours: 30 },
+            { title: "AI개발 캡스톤디자인", hours: 60 },
+          ],
+          format: "오프라인 실강",
+          cert: "프로젝트·캡스톤 평가",
+          topics: [
+            "머신러닝 심화와 비지도학습",
+            "이미지(CNN)·시계열·자연어 처리",
+            "LLM을 활용한 AI 개발",
+            "개인 프로젝트와 캡스톤 결과 발표",
+          ],
+          tools: ["Python", "TensorFlow/Keras", "LLM API"],
+        },
+      ],
+    },
+    {
+      key: "generative",
+      name: "생성형 AI",
+      subtitle: "생성형 AI 기반 서비스 기획·구현 실무 전문가 과정",
+      levels: [
+        {
+          level: "초급",
+          hours: 45,
+          courses: [{ title: "기초 생성형 AI 활용", hours: 45 }],
+          format: "온라인 VOD 15h + 오프라인 실강 30h",
+          cert: "AICE Generative 2급",
+          topics: [
+            "생성형 AI·LLM 원리와 한계, AI 윤리·저작권",
+            "프롬프트 엔지니어링",
+            "문서·조사·데이터·콘텐츠 업무 활용",
+            "멀티모달 활용과 반복 업무 자동화",
+          ],
+          tools: ["ChatGPT", "Gemini", "Claude", "Perplexity"],
+        },
+        {
+          level: "중급",
+          hours: 45,
+          courses: [{ title: "실전 생성형 AI 활용(바이브코딩)", hours: 45 }],
+          format: "온라인 VOD 15h + 오프라인 실강 30h",
+          cert: "AICE Generative 1급",
+          topics: [
+            "바이브코딩으로 웹 서비스 기획·개발·배포",
+            "LLM API를 연동한 AI 기능 웹 도구",
+            "챗봇 개발과 MCP 기반 기능 테스트",
+            "DB 연동, 로그인·보안",
+          ],
+          tools: ["코딩 에이전트", "GitHub", "Vercel", "Supabase"],
+        },
+        {
+          level: "고급",
+          hours: 120,
+          courses: [
+            { title: "AI 서비스 자동화 에이전트 개발", hours: 30 },
+            { title: "바이브코딩 활용 서비스 구현", hours: 30 },
+            { title: "생성형 AI 캡스톤디자인", hours: 60 },
+          ],
+          format: "오프라인 실강",
+          cert: "프로젝트·캡스톤 평가",
+          topics: [
+            "LLM API·LangChain 기반 AI 에이전트와 Tool Calling",
+            "RAG·Vector Store 검색 에이전트",
+            "가드레일을 적용한 안전한 에이전트",
+            "에이전트 서비스 배포와 캡스톤 발표",
+          ],
+          tools: ["Python", "LangChain", "Streamlit", "MCP"],
+        },
+      ],
+    },
+  ] satisfies BootcampTrack[],
+  evaluation: {
+    title: "이수평가",
+    description: "출결은 사업단 기준을 따르고, 과정별 평가 총점 60점 이상이면 이수 처리합니다.",
+    columns: ["평가 항목", "초급·중급", "고급"],
+    rows: [
+      ["실습 과제", "30%", "40%"],
+      ["프로젝트", "30%", "60%"],
+      ["주관식 시험", "40%", "-"],
+    ],
+    note: "자격시험은 해당 과정 수강생 전원이 응시하고 결과를 따로 관리합니다.",
+  },
+  practice: {
+    title: "수준별 실습 운영",
+    description: "같은 실습 안에서 과제 난이도를 달리해, 수강생 전원이 결과물을 완성하도록 합니다.",
+    levels: [
+      { name: "입문", target: "해당 분야 경험이 적은 수강생", body: "예제·템플릿을 자기 주제로 바꿔 완성하는 기본 과제, 보조강사 우선 지원" },
+      { name: "활용", target: "관련 수업·도구 경험이 있는 수강생", body: "기본 과제에 분석 관점과 기능을 더하는 과제" },
+      { name: "심화", target: "코딩·개발 경험자", body: "다단계 분석·모델 개선, 서비스 기능 확장 과제" },
+    ],
+    support: "주강사가 강의·시연하는 동안 보조강사가 개별 실습과 오류 해결을 맡습니다.",
+  },
+  goals: {
+    title: "운영 목표",
+    items: [
+      { label: "교육 만족도", value: "4.5점 이상", note: "5점 만점" },
+      { label: "수료율", value: "80% 이상" },
+      { label: "자격시험 응시율", value: "90% 이상", note: "초·중급" },
+    ],
+  },
+}
