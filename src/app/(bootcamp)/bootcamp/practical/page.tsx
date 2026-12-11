@@ -1,17 +1,24 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Award, ChevronRight, FileCheck2, Users } from "lucide-react"
+import { ArrowRight, Award, Briefcase, ChevronRight, ClipboardList, FileCheck2, Layers, Megaphone, Users } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { bootcamp, bootcampPractical as bp } from "@/content/site"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "첨단산업 부트캠프 · 실전인재형 제안",
   description: bp.description,
 }
+
+/** 과제 예시 아이콘: 마케팅, 사회조사, 경영기획·HR, 융합 순 */
+const topicIcons = [Megaphone, ClipboardList, Briefcase, Layers]
+
+/** 평가 항목 색: 같은 브랜드색의 농도 차이로 구분 */
+const evalShades = ["bg-brand", "bg-brand/85", "bg-brand/70", "bg-brand/55", "bg-brand/40"]
 
 function HoursCell({ hours }: { hours: number }) {
   return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
@@ -178,40 +185,65 @@ export default function BootcampPracticalPage() {
           ))}
         </ol>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="text-xl font-bold">{cap.topicsTitle}</h3>
-            <ul className="mt-5 space-y-3">
-              {cap.topics.map((t) => (
-                <li key={t.track} className="rounded-xl bg-muted/50 p-4">
-                  <p className="text-sm font-semibold text-brand">{t.track}</p>
-                  <p className="mt-1 text-base leading-relaxed">{t.body}</p>
+        {/* 과제 예시 */}
+        <div className="mt-14">
+          <h3 className="text-xl font-bold">{cap.topicsTitle}</h3>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {cap.topics.map((t, i) => {
+              const Icon = topicIcons[i] ?? Layers
+              return (
+                <li key={t.track} className="flex flex-col rounded-2xl border bg-white p-5 transition-colors hover:border-brand/40">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                    <Icon className="size-5" />
+                  </span>
+                  <p className="mt-4 text-sm font-semibold text-brand">{t.track}</p>
+                  <p className="mt-1.5 text-base leading-relaxed font-medium">{t.body}</p>
                 </li>
-              ))}
-            </ul>
+              )
+            })}
+          </ul>
+        </div>
+
+        {/* 평가 */}
+        <div className="mt-14 rounded-2xl border bg-muted/30 p-6 md:p-8">
+          <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
+          <div className="mt-6 flex h-10 overflow-hidden rounded-lg" role="img" aria-label="평가 항목별 배점 비중">
+            {cap.evaluation.map((e, i) => (
+              <div
+                key={e.item}
+                className={cn("flex items-center justify-center border-r border-white/60 text-xs font-bold text-white last:border-r-0 sm:text-sm", evalShades[i])}
+                style={{ width: `${e.weight}%` }}
+              >
+                {e.weight}%
+              </div>
+            ))}
           </div>
-          <div>
-            <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
-            <ul className="mt-5 space-y-4">
-              {cap.evaluation.map((e) => (
-                <li key={e.item}>
-                  <div className="flex justify-between text-base">
-                    <span>{e.item}</span>
-                    <span className="font-semibold tabular-nums">{e.weight}%</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${e.weight * 4}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 flex items-center gap-2 rounded-xl border p-4 text-base">
-              <Award className="size-5 shrink-0 text-brand" />
-              <span>
-                <span className="font-semibold">인센티브</span> {cap.incentive}
-              </span>
-            </p>
-          </div>
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:flex lg:gap-0">
+            {cap.evaluation.map((e, i) => (
+              <li
+                key={e.item}
+                className="flex items-start gap-2.5 lg:w-(--w) lg:pr-3"
+                style={{ "--w": `${e.weight}%` } as React.CSSProperties}
+              >
+                <span aria-hidden className={cn("mt-1.5 size-3 shrink-0 rounded-sm", evalShades[i])} />
+                <div>
+                  <p className="text-2xl font-bold tabular-nums">
+                    {e.weight}
+                    <span className="ml-0.5 text-sm font-semibold text-muted-foreground">%</span>
+                  </p>
+                  <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{e.item}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-7 flex items-center gap-2.5 border-t pt-5 text-base">
+            <Award className="size-5 shrink-0 text-brand" />
+            <span>
+              <span className="font-semibold">인센티브</span>
+              <span className="mx-2 text-muted-foreground/50">|</span>
+              {cap.incentive}
+            </span>
+          </p>
         </div>
 
         <div className="mt-12 flex flex-col gap-4 rounded-2xl bg-ink p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
