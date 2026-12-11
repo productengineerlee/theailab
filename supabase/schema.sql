@@ -299,6 +299,60 @@ drop policy if exists "inquiries: 관리자 삭제" on public.inquiries;
 create policy "inquiries: 관리자 삭제" on public.inquiries
   for delete to authenticated using (public.is_admin());
 
+-- ───────────── 부트캠프 기업·기관 참여 신청 ─────────────
+-- 인턴 수용(기업 풀)과 문제해결형 과제 제시를 한 양식으로 받습니다.
+-- intern·problems는 공고에 따라 질문이 바뀔 수 있어 jsonb로 둡니다.
+create table if not exists public.partner_applications (
+  id                uuid primary key default gen_random_uuid(),
+  created_at        timestamptz not null default now(),
+  org_name          text not null check (char_length(org_name) between 1 and 100),
+  org_type          text not null check (org_type in ('large', 'mid', 'small', 'public', 'research', 'other')),
+  industry          text check (char_length(industry) <= 100),
+  employees         text check (char_length(employees) <= 30),
+  region            text not null check (char_length(region) between 1 and 30),
+  org_url           text check (char_length(org_url) <= 300),
+  interest_fields   text[] not null default '{}' check (cardinality(interest_fields) <= 20),
+  contact_name      text not null check (char_length(contact_name) between 1 and 50),
+  contact_dept      text check (char_length(contact_dept) <= 100),
+  contact_phone     text not null check (char_length(contact_phone) between 8 and 30),
+  contact_email     text not null check (char_length(contact_email) between 3 and 120),
+  participation     text[] not null check (cardinality(participation) between 1 and 4
+                      and participation <@ array['intern', 'problem', 'mentor', 'hiring']),
+  intern            jsonb check (intern is null or octet_length(intern::text) <= 5000),
+  problems          jsonb not null default '[]' check (jsonb_typeof(problems) = 'array' and octet_length(problems::text) <= 30000),
+  message           text check (char_length(message) <= 3000),
+  disclose_name     boolean not null default false,
+  status            text not null default 'new' check (status in ('new', 'reviewing', 'agreed', 'on_hold')),
+  admin_memo        text,
+  updated_at        timestamptz not null default now()
+);
+
+create index if not exists partner_applications_created_at_idx on public.partner_applications (created_at desc);
+
+drop trigger if exists partner_applications_updated_at on public.partner_applications;
+create trigger partner_applications_updated_at before update on public.partner_applications
+  for each row execute function public.set_updated_at();
+
+alter table public.partner_applications enable row level security;
+
+-- 누구나 '신청'만 가능. 조회·수정·삭제는 관리자만.
+drop policy if exists "partner_applications: 누구나 신청" on public.partner_applications;
+create policy "partner_applications: 누구나 신청" on public.partner_applications
+  for insert to anon, authenticated
+  with check (status = 'new' and admin_memo is null);
+
+drop policy if exists "partner_applications: 관리자 조회" on public.partner_applications;
+create policy "partner_applications: 관리자 조회" on public.partner_applications
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists "partner_applications: 관리자 수정" on public.partner_applications;
+create policy "partner_applications: 관리자 수정" on public.partner_applications
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "partner_applications: 관리자 삭제" on public.partner_applications;
+create policy "partner_applications: 관리자 삭제" on public.partner_applications
+  for delete to authenticated using (public.is_admin());
+
 -- ───────────── 이미지 저장소 ─────────────
 insert into storage.buckets (id, name, public)
 values ('media', 'media', true)

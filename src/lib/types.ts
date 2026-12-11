@@ -210,3 +210,60 @@ export interface JobPosting {
   isSample: boolean
   sortOrder: number
 }
+
+/* ───────────── 부트캠프 기업·기관 참여 신청 ───────────── */
+export type PartnerStatus = "new" | "reviewing" | "agreed" | "on_hold"
+export type PartnerWay = "intern" | "problem" | "mentor" | "hiring"
+
+export const PARTNER_STATUS_LABEL: Record<PartnerStatus, string> = {
+  new: "신규",
+  reviewing: "검토 중",
+  agreed: "협약 완료",
+  on_hold: "보류",
+}
+
+export interface PartnerIntern {
+  roles: string[]
+  roleOther: string
+  headcount: string
+  timings: string[]
+  duration: string
+  workMode: string
+  paid: string
+  hiring: string
+  skills: string
+}
+
+export interface PartnerProblem {
+  title: string
+  background: string
+  outputs: string[]
+  data: string
+  dataNote: string
+  support: string[]
+  confidential: string
+  link: string
+}
+
+export interface PartnerApplication {
+  id: string
+  createdAt: string
+  orgName: string
+  orgType: string
+  industry: string | null
+  employees: string | null
+  region: string
+  orgUrl: string | null
+  interestFields: string[]
+  contactName: string
+  contactDept: string | null
+  contactPhone: string
+  contactEmail: string
+  participation: PartnerWay[]
+  intern: PartnerIntern | null
+  problems: PartnerProblem[]
+  message: string | null
+  discloseName: boolean
+  status: PartnerStatus
+  adminMemo: string | null
+}

@@ -4,7 +4,7 @@ import { getPublishedCases, getPublishedExperts, getPublishedJobs } from "@/lib/
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.theailab.co"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/ax", "/education", "/experts", "/references", "/about", "/news", "/careers", "/contact"].map((p) => ({
+  const pages = ["", "/ax", "/education", "/experts", "/references", "/about", "/news", "/careers", "/contact", "/bootcamp/partner"].map((p) => ({
     url: `${siteUrl}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.8,

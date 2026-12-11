@@ -7,7 +7,7 @@ import { TAGS } from "@/lib/data"
 import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
 import { checkUpload, fileExt, MEDIA_BUCKET } from "@/lib/upload"
-import type { CaseOutput, CaseType, ClientType, CurriculumRow, EmploymentType, ExpertArea, InquiryStatus } from "@/lib/types"
+import type { CaseOutput, CaseType, ClientType, CurriculumRow, EmploymentType, ExpertArea, InquiryStatus, PartnerStatus } from "@/lib/types"
 
 export interface FormState {
   status: "idle" | "success" | "error"
@@ -67,6 +67,25 @@ export async function deleteInquiry(id: string) {
   const { supabase } = await requireAdmin()
   await supabase.from("inquiries").delete().eq("id", id)
   redirect("/admin/inquiries")
+}
+
+/* ───────────── 부트캠프 참여 신청 ───────────── */
+
+export async function updatePartner(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase
+    .from("partner_applications")
+    .update({ status: text(fd, "status") as PartnerStatus, admin_memo: textOrNull(fd, "adminMemo") })
+    .eq("id", id)
+  if (error) return { status: "error", message: error.message }
+  revalidatePath("/admin", "layout")
+  return { status: "success", message: "저장했습니다." }
+}
+
+export async function deletePartner(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("partner_applications").delete().eq("id", id)
+  redirect("/admin/partners")
 }
 
 /* ───────────── 이미지·파일 업로드 ─────────────

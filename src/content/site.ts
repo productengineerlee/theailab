@@ -929,3 +929,65 @@ export const caseDetail = {
     ax_build: { label: "유사 AX 상담하기", href: "/contact?type=ax" },
   },
 }
+
+/** 부트캠프 기업·기관 참여 신청 (인턴 수용 + 문제해결형 과제 제시를 한 양식으로) */
+export const bootcampPartner = {
+  draft: true, // [확정 필요] 문제해결형 운영계획 공고 후 질문 보완
+  hero: {
+    eyebrow: "부트캠프 기업·기관 참여",
+    title: "대학 AI 부트캠프 수료생과\n함께할 기업·기관을 찾습니다",
+    description:
+      "수료생 인턴을 받거나, 기업·기관의 실제 문제를 대학생 프로젝트 과제로 제시해 주세요. 한 번 신청하시면 맞는 대학과 과정에 연결해 드립니다.",
+  },
+  ways: [
+    { value: "intern", title: "인턴 수용", body: "부트캠프 수료생을 인턴으로 받습니다." },
+    { value: "problem", title: "문제 제시", body: "실제 문제를 대학생 단기 프로젝트 과제로 냅니다. (문제해결형)" },
+    { value: "mentor", title: "멘토·심사", body: "캡스톤·경진대회에 멘토나 심사위원으로 참여합니다." },
+    { value: "hiring", title: "채용 연계", body: "우수 수료생 채용을 검토합니다." },
+  ],
+  orgTypes: [
+    { value: "large", label: "대기업" },
+    { value: "mid", label: "중견기업" },
+    { value: "small", label: "중소·스타트업" },
+    { value: "public", label: "공공기관" },
+    { value: "research", label: "연구기관" },
+    { value: "other", label: "기타" },
+  ],
+  employees: ["10명 미만", "10~49명", "50~299명", "300~999명", "1,000명 이상"],
+  regions: [
+    "서울", "경기", "인천", "강원", "대전", "세종", "충북", "충남", "광주", "전북", "전남",
+    "대구", "경북", "부산", "울산", "경남", "제주", "전국(원격 가능)",
+  ],
+  interestFields: [
+    "바이오", "로봇", "미래차", "항공우주", "반도체", "제조", "에너지",
+    "금융", "유통·커머스", "문화·콘텐츠", "공공·행정", "IT·소프트웨어",
+  ],
+  intern: {
+    roles: [
+      { value: "ai_data", label: "AI 데이터 분석·모델링" },
+      { value: "ai_service", label: "AI 서비스·에이전트 개발" },
+      { value: "marketing", label: "마케팅·콘텐츠" },
+      { value: "research", label: "조사·데이터 분석" },
+      { value: "planning_hr", label: "경영기획·HR" },
+      { value: "other", label: "기타" },
+    ],
+    timings: ["하계 방학", "동계 방학", "학기 중", "협의"],
+    workModes: ["출근", "원격", "혼합"],
+    paid: ["유급", "무급", "협의"],
+    hiring: ["가능", "검토 중", "어려움"],
+  },
+  problem: {
+    max: 3,
+    outputs: ["분석 리포트", "AI 프로토타입", "콘텐츠·캠페인", "업무 자동화", "기타"],
+    data: ["제공 가능", "일부 가능", "제공 어려움"],
+    support: ["멘토 참여", "현장 방문", "중간 피드백", "시상·인센티브"],
+    confidential: ["공개 가능", "비밀유지 필요", "협의"],
+  },
+  consent:
+    "부트캠프 참여 연결을 위한 개인정보 수집·이용에 동의합니다. 수집 항목: 담당자명, 부서, 연락처, 이메일 / 보유 기간: 신청일로부터 2년.",
+  discloseLabel: "대학 제안서에 참여 기업·기관으로 이름을 소개해도 됩니다. (선택)",
+  success: {
+    title: "참여 신청이 접수되었습니다",
+    body: "담당자가 확인 후 연락드리겠습니다. 문제 내용을 더 구체화할 때도 함께 도와드립니다.",
+  },
+}

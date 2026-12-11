@@ -7,6 +7,7 @@ import {
   BarChart3,
   Bot,
   BriefcaseBusiness,
+  Building2,
   FolderKanban,
   LayoutDashboard,
   MessageSquareText,
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils"
 const items = [
   { href: "/admin", label: "대시보드", icon: LayoutDashboard, exact: true },
   { href: "/admin/inquiries", label: "상담 관리", icon: MessageSquareText },
+  { href: "/admin/partners", label: "부트캠프 참여 기업", icon: Building2 },
   { href: "/admin/cases", label: "레퍼런스", icon: FolderKanban },
   { href: "/admin/experts", label: "전문가", icon: Users },
   { href: "/admin/showcases", label: "결과물 예시", icon: Bot },

@@ -6,6 +6,9 @@ import type {
   Expert,
   Inquiry,
   JobPosting,
+  PartnerApplication,
+  PartnerIntern,
+  PartnerProblem,
   PressItem,
   Showcase,
   SiteStat,
@@ -178,5 +181,59 @@ export function toJob(r: Row): JobPosting {
     isPublished: Boolean(r.is_published),
     isSample: false,
     sortOrder: Number(r.sort_order ?? 0),
+  }
+}
+
+function toPartnerIntern(v: unknown): PartnerIntern | null {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null
+  const o = v as Row
+  return {
+    roles: strArr(o.roles),
+    roleOther: str(o.roleOther),
+    headcount: str(o.headcount),
+    timings: strArr(o.timings),
+    duration: str(o.duration),
+    workMode: str(o.workMode),
+    paid: str(o.paid),
+    hiring: str(o.hiring),
+    skills: str(o.skills),
+  }
+}
+
+function toPartnerProblems(v: unknown): PartnerProblem[] {
+  return objArr(v).map((o) => ({
+    title: str(o.title),
+    background: str(o.background),
+    outputs: strArr(o.outputs),
+    data: str(o.data),
+    dataNote: str(o.dataNote),
+    support: strArr(o.support),
+    confidential: str(o.confidential),
+    link: str(o.link),
+  }))
+}
+
+export function toPartnerApplication(r: Row): PartnerApplication {
+  return {
+    id: str(r.id),
+    createdAt: str(r.created_at),
+    orgName: str(r.org_name),
+    orgType: str(r.org_type),
+    industry: strOrNull(r.industry),
+    employees: strOrNull(r.employees),
+    region: str(r.region),
+    orgUrl: strOrNull(r.org_url),
+    interestFields: strArr(r.interest_fields),
+    contactName: str(r.contact_name),
+    contactDept: strOrNull(r.contact_dept),
+    contactPhone: str(r.contact_phone),
+    contactEmail: str(r.contact_email),
+    participation: strArr(r.participation) as PartnerApplication["participation"],
+    intern: toPartnerIntern(r.intern),
+    problems: toPartnerProblems(r.problems),
+    message: strOrNull(r.message),
+    discloseName: r.disclose_name === true,
+    status: r.status as PartnerApplication["status"],
+    adminMemo: strOrNull(r.admin_memo),
   }
 }
