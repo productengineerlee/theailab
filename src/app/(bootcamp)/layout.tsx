@@ -9,8 +9,8 @@ export default function BootcampLayout({ children }: { children: React.ReactNode
   return (
     <>
       <BootcampHeader />
-      {/* 모바일 머리글은 메뉴 줄이 하나 더 있어, 그만큼 남색 여백을 둡니다. */}
-      <div aria-hidden className="h-10 bg-ink md:hidden" />
+      {/* 모바일·태블릿 머리글은 메뉴 줄이 하나 더 있어, 그만큼 남색 여백을 둡니다. */}
+      <div aria-hidden className="h-10 bg-ink lg:hidden" />
       <main className="flex-1">{children}</main>
       <Footer />
     </>

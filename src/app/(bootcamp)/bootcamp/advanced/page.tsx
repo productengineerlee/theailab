@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
+import { BootcampCta, BootcampFacts, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -37,73 +37,7 @@ export default function BootcampAdvancedPage() {
         <BootcampTrackDetail tracks={ba.tracks} />
       </Section>
 
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-bold md:text-3xl">{ba.evaluation.title}</h2>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{ba.evaluation.description}</p>
-            <div className="mt-6 overflow-hidden rounded-2xl border">
-              <table className="w-full text-left text-base">
-                <thead className="bg-muted/50 text-sm">
-                  <tr>
-                    {ba.evaluation.columns.map((c) => (
-                      <th key={c} scope="col" className="px-5 py-3 font-semibold">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {ba.evaluation.rows.map((r) => (
-                    <tr key={r[0]}>
-                      <th scope="row" className="px-5 py-3 font-medium">
-                        {r[0]}
-                      </th>
-                      <td className="px-5 py-3">{r[1]}</td>
-                      <td className="px-5 py-3">{r[2]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">※ {ba.evaluation.note}</p>
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold md:text-3xl">{ba.practice.title}</h2>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{ba.practice.description}</p>
-            <ul className="mt-6 space-y-3">
-              {ba.practice.levels.map((l) => (
-                <li key={l.name} className="flex gap-4 rounded-2xl border p-5">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">
-                    {l.name}
-                  </span>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{l.target}</p>
-                    <p className="mt-0.5 text-base leading-relaxed">{l.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm text-muted-foreground">※ {ba.practice.support}</p>
-          </div>
-        </div>
-
-        <div className="mt-14 rounded-2xl bg-muted/60 p-6 md:p-8">
-          <p className="font-bold">{ba.goals.title}</p>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-            {ba.goals.items.map((g) => (
-              <div key={g.label}>
-                <dt className="text-sm text-muted-foreground">
-                  {g.label}
-                  {"note" in g && g.note && <span className="ml-1">({g.note})</span>}
-                </dt>
-                <dd className="mt-1 text-2xl font-bold text-brand">{g.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </Section>
-
+      <BootcampOperations />
       <BootcampLms />
       <BootcampCta />
     </>

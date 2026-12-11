@@ -3,7 +3,7 @@ import { ArrowRight, BarChart3, ClipboardCheck, Gauge, History, Users } from "lu
 import { Section, SectionHeader } from "@/components/site/Section"
 import { SentenceLines } from "@/components/site/SentenceLines"
 import { Button } from "@/components/ui/button"
-import { bootcamp } from "@/content/site"
+import { bootcamp, bootcampAdvanced } from "@/content/site"
 
 const lmsIcons = [BarChart3, History, Gauge, ClipboardCheck, Users]
 
@@ -95,10 +95,83 @@ export function BootcampFacts({ facts }: { facts: { label: string; value: string
             className={i % 2 === 1 ? "border-l py-6 pl-5 md:pl-8" : i > 0 ? "py-6 md:border-l md:pl-8" : "py-6"}
           >
             <dt className="text-sm text-muted-foreground">{f.label}</dt>
-            <dd className="mt-1 text-xl font-bold md:text-2xl">{f.value}</dd>
+            <dd className="mt-1 text-lg font-bold sm:text-xl lg:text-2xl">{f.value}</dd>
           </div>
         ))}
       </dl>
     </div>
+  )
+}
+
+/** 이수평가·수준별 실습·운영 목표 (첨단인재형·청년도약 직무 과정 공통) */
+export function BootcampOperations() {
+  const ba = bootcampAdvanced
+  return (
+    <Section>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 className="text-2xl font-bold md:text-3xl">{ba.evaluation.title}</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">{ba.evaluation.description}</p>
+          <div className="mt-6 overflow-hidden rounded-2xl border">
+            <table className="w-full text-left text-base">
+              <thead className="bg-muted/50 text-sm">
+                <tr>
+                  {ba.evaluation.columns.map((c) => (
+                    <th key={c} scope="col" className="px-5 py-3 font-semibold">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {ba.evaluation.rows.map((r) => (
+                  <tr key={r[0]}>
+                    <th scope="row" className="px-5 py-3 font-medium">
+                      {r[0]}
+                    </th>
+                    <td className="px-5 py-3">{r[1]}</td>
+                    <td className="px-5 py-3">{r[2]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">※ {ba.evaluation.note}</p>
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold md:text-3xl">{ba.practice.title}</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">{ba.practice.description}</p>
+          <ul className="mt-6 space-y-3">
+            {ba.practice.levels.map((l) => (
+              <li key={l.name} className="flex gap-4 rounded-2xl border p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+                  {l.name}
+                </span>
+                <div>
+                  <p className="text-sm text-muted-foreground">{l.target}</p>
+                  <p className="mt-0.5 text-base leading-relaxed">{l.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">※ {ba.practice.support}</p>
+        </div>
+      </div>
+
+      <div className="mt-14 rounded-2xl bg-muted/60 p-6 md:p-8">
+        <p className="font-bold">{ba.goals.title}</p>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+          {ba.goals.items.map((g) => (
+            <div key={g.label}>
+              <dt className="text-sm text-muted-foreground">
+                {g.label}
+                {"note" in g && g.note && <span className="ml-1">({g.note})</span>}
+              </dt>
+              <dd className="mt-1 text-2xl font-bold text-brand">{g.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Section>
   )
 }

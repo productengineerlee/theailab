@@ -1043,6 +1043,7 @@ export const bootcamp = {
     { href: "/bootcamp", label: "부트캠프 홈" },
     { href: "/bootcamp/advanced", label: "첨단인재형" },
     { href: "/bootcamp/practical", label: "실전인재형" },
+    { href: "/bootcamp/youth", label: "청년도약" },
     { href: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/contact?type=education" },
@@ -1083,8 +1084,8 @@ export const bootcamp = {
       name: "청년도약",
       target: "미취업 청년·고졸·대학 졸업자",
       summary: "AI 실무 과정에 교양·사회 공통필수를 더해 취업 역량을 키웁니다.",
-      hours: "과정별 구성",
-      status: "soon",
+      hours: "직무 210시간 + 공통필수",
+      status: "ready",
     },
   ] satisfies BootcampProgram[],
   soonLabel: "제안서 준비 중",
@@ -1441,4 +1442,42 @@ export const bootcampPractical = {
     title: "캡스톤 과제를 함께 낼 기업·기관을 미리 모읍니다",
     body: "참여 기업 풀이 넓을수록 학생들의 과제 선택과 인턴 기회가 늘어납니다. 기업 과제 발굴과 매칭까지 더에이아이랩이 함께합니다.",
   },
+}
+
+/** 청년도약 부트캠프 제안 (직무 과정은 첨단인재형과 같은 2트랙을 쓰고, 공통필수를 더함) */
+export const bootcampYouth = {
+  draft: true, // [확정 필요] 청년도약 공고 기준 대상·공통필수 시간·이수 요건
+  eyebrow: "청년도약 부트캠프",
+  title: "AI 실무 역량과 기초 소양을 함께,\n취업으로 이어지는 부트캠프",
+  description:
+    "미취업 청년, 고졸, 대학 졸업자가 분석형·생성형 AI 직무 과정과 교양·사회 공통필수를 함께 이수하며 자격과 프로젝트 결과물로 취업 역량을 갖춥니다.",
+  facts: [
+    { label: "대상", value: "미취업 청년·졸업자" },
+    { label: "직무 과정", value: "트랙별 210시간" },
+    { label: "공통필수", value: "VOD 120시간" },
+    { label: "자격 연계", value: "AICE 4종" },
+  ],
+  diffTitle: "첨단인재형과 무엇이 다른가요?",
+  diff: [
+    { label: "대상", advanced: "대학 재학생", youth: "미취업 청년, 고졸, 대학 졸업자" },
+    { label: "직무 과정", advanced: "분석형·생성형 2트랙 × 3단계", youth: "같음 (분석형·생성형 2트랙 × 3단계)" },
+    { label: "공통필수", advanced: "없음", youth: "교양·사회 VOD (초급·중급 각 60시간)" },
+    { label: "운영 초점", advanced: "학사 일정·학점 연계", youth: "자격·포트폴리오로 취업 역량 확보" },
+  ],
+  commonTitle: "공통필수 과정 (청년도약 필수)",
+  commonDescription: "모두 온라인 VOD로 운영해 직무 과정과 병행해 이수할 수 있습니다.",
+  common: [
+    { level: "초급", kind: "교양", title: "자기이해와 회복탄력성", hours: 30, format: "VOD 30차시" },
+    { level: "초급", kind: "사회", title: "AI와의 일자리 경쟁 그리고 공존", hours: 30, format: "VOD 30차시" },
+    { level: "중급", kind: "교양", title: "AI 이해와 활용", hours: 30, format: "VOD 30차시" },
+    { level: "중급", kind: "사회", title: "AI와 사회변화", hours: 30, format: "VOD 30차시" },
+  ],
+  tracksTitle: "직무 과정 구성",
+  tracksDescription: "첨단인재형과 같은 분석형·생성형 AI 2트랙을 초급부터 고급·캡스톤까지 운영합니다. 과목 단위로 골라 운영할 수 있습니다.",
+  careerTitle: "수료 후 취업으로 이어지도록",
+  career: [
+    { title: "자격으로 증명", body: "초·중급마다 AICE 자격에 응시해, 이력서에 쓸 수 있는 객관적인 역량 증빙을 남깁니다." },
+    { title: "프로젝트 포트폴리오", body: "고급 과정의 실전 과목과 캡스톤 결과물이 그대로 취업용 포트폴리오가 됩니다." },
+    { title: "인턴 기업·기관 연결", body: "수료생 인턴을 받을 참여 기업·기관 풀을 미리 모아, 맞는 수료생과 연결합니다." },
+  ],
 }

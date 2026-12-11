@@ -32,7 +32,7 @@ export function BootcampHeader() {
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="부트캠프 메뉴">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="부트캠프 메뉴">
           {bootcamp.nav.slice(1).map((item) => (
             <Link
               key={item.href}
@@ -55,8 +55,8 @@ export function BootcampHeader() {
         </Button>
       </div>
 
-      {/* 모바일: 메뉴가 셋뿐이라 펼친 채로 한 줄에 둡니다. */}
-      <nav className="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-1.5 md:hidden" aria-label="부트캠프 모바일 메뉴">
+      {/* 모바일·태블릿: 메뉴를 펼친 채 둘째 줄에 둡니다. */}
+      <nav className="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-1.5 lg:hidden" aria-label="부트캠프 모바일 메뉴">
         {bootcamp.nav.map((item) => (
           <Link
             key={item.href}
