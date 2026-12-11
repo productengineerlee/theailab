@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 
 async function LoginWithParams({ searchParams }: { searchParams: PageProps<"/admin/login">["searchParams"] }) {
-  const { error } = await searchParams
-  return <LoginForm forbidden={error === "forbidden"} />
+  const { error, next } = await searchParams
+  return <LoginForm forbidden={error === "forbidden"} next={typeof next === "string" ? next : undefined} />
 }
 
 export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login">) {

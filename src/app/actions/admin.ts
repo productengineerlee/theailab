@@ -41,7 +41,9 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
     await supabase.auth.signOut()
     return { status: "error", message: "관리자 권한이 없는 계정입니다." }
   }
-  redirect("/admin")
+  // 같은 사이트 안의 주소로만 돌려보냅니다. (//다른사이트 같은 주소는 막음)
+  const next = text(fd, "next")
+  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/admin")
 }
 
 export async function signOut() {
