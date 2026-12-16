@@ -23,19 +23,37 @@ export const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
   bootcamp: "부트캠프",
 }
 
-export type BootcampBusinessPick = "hightech" | "youth" | "undecided"
-export type BootcampTypePick = "advanced" | "practical" | "problem"
+/**
+ * 부트캠프 상담의 관심 사업·유형. 사업과 유형을 한 쌍으로 고릅니다.
+ * 값: "hightech:advanced"처럼 '사업:유형', 사업만 정했으면 "hightech:any", 아무것도 정하지 않았으면 "undecided".
+ */
+export const BOOTCAMP_PICK_GROUPS = [
+  { business: "hightech", label: "첨단산업 부트캠프", short: "첨단산업", types: ["advanced", "practical", "problem"] },
+  { business: "youth", label: "청년도약 부트캠프", short: "청년도약", types: ["advanced", "practical"] },
+] as const
 
-export const BOOTCAMP_BUSINESS_LABEL: Record<BootcampBusinessPick, string> = {
-  hightech: "첨단산업 부트캠프",
-  youth: "청년도약 부트캠프",
-  undecided: "아직 정하지 않음",
-}
-
-export const BOOTCAMP_TYPE_LABEL: Record<BootcampTypePick, string> = {
+export const BOOTCAMP_TYPE_LABEL = {
   advanced: "첨단인재형",
   practical: "실전인재형",
   problem: "문제해결형",
+  any: "유형 미정",
+} as const
+
+export const BOOTCAMP_PICK_UNDECIDED = "undecided"
+
+/** 고를 수 있는 모든 값 (DB check 제약과 같아야 합니다) */
+export const BOOTCAMP_PICKS: string[] = [
+  ...BOOTCAMP_PICK_GROUPS.flatMap((g) => [...g.types, "any"].map((t) => `${g.business}:${t}`)),
+  BOOTCAMP_PICK_UNDECIDED,
+]
+
+/** "hightech:advanced" → "첨단산업 · 첨단인재형" */
+export function bootcampPickLabel(pick: string): string {
+  if (pick === BOOTCAMP_PICK_UNDECIDED) return "사업·유형 아직 정하지 않음"
+  const [biz, type] = pick.split(":")
+  const g = BOOTCAMP_PICK_GROUPS.find((x) => x.business === biz)
+  const t = BOOTCAMP_TYPE_LABEL[type as keyof typeof BOOTCAMP_TYPE_LABEL]
+  return g && t ? `${g.short} · ${t}` : pick
 }
 
 export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = {
@@ -170,8 +188,8 @@ export interface Inquiry {
   message: string | null
   sourcePage: string | null
   /** 부트캠프 상담에서만 값이 있음 */
-  bootcampBusinesses: BootcampBusinessPick[]
-  bootcampTypes: BootcampTypePick[]
+  /** 관심 사업·유형 쌍 (BOOTCAMP_PICKS 값) */
+  bootcampPicks: string[]
   status: InquiryStatus
   adminMemo: string | null
 }

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { BOOTCAMP_BUSINESS_LABEL, BOOTCAMP_TYPE_LABEL, CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
+import { bootcampPickLabel, CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
 
 async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
   const { id } = await params
@@ -25,8 +25,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
     ["문의 유형", INQUIRY_TYPE_LABEL[q.inquiryType]],
     ...(isBootcamp
       ? ([
-          ["관심 사업", q.bootcampBusinesses.map((b) => BOOTCAMP_BUSINESS_LABEL[b]).join(", ") || null],
-          ["관심 유형", q.bootcampTypes.map((t) => BOOTCAMP_TYPE_LABEL[t]).join(", ") || null],
+          ["관심 사업·유형", q.bootcampPicks.map(bootcampPickLabel).join(", ") || null],
         ] as const)
       : []),
     ...(isBootcamp ? [] : ([["고객 유형", CLIENT_TYPE_LABEL[q.clientType]]] as const)),

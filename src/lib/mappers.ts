@@ -140,8 +140,7 @@ export function toInquiry(r: Row): Inquiry {
     preferredTiming: strOrNull(r.preferred_timing),
     message: strOrNull(r.message),
     sourcePage: strOrNull(r.source_page),
-    bootcampBusinesses: (Array.isArray(r.bootcamp_businesses) ? r.bootcamp_businesses : []) as Inquiry["bootcampBusinesses"],
-    bootcampTypes: (Array.isArray(r.bootcamp_types) ? r.bootcamp_types : []) as Inquiry["bootcampTypes"],
+    bootcampPicks: Array.isArray(r.bootcamp_picks) ? r.bootcamp_picks.map(String) : [],
     status: r.status as Inquiry["status"],
     adminMemo: strOrNull(r.admin_memo),
   }

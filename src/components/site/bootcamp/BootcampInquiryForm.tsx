@@ -12,10 +12,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { bootcampConsult } from "@/content/site"
 import {
-  BOOTCAMP_BUSINESS_LABEL,
+  BOOTCAMP_PICK_GROUPS,
+  BOOTCAMP_PICK_UNDECIDED,
+  BOOTCAMP_PICKS,
   BOOTCAMP_TYPE_LABEL,
-  type BootcampBusinessPick,
-  type BootcampTypePick,
+  bootcampPickLabel,
 } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -44,8 +45,22 @@ function Field({ id, label, required, error, children }: FieldProps) {
   )
 }
 
-const BUSINESSES = Object.keys(BOOTCAMP_BUSINESS_LABEL) as BootcampBusinessPick[]
-const TYPES = Object.keys(BOOTCAMP_TYPE_LABEL) as BootcampTypePick[]
+/** 사업·유형 한 칸 (체크박스 칩) */
+function PickChip({ value, label, checked, muted }: { value: string; label: string; checked: boolean; muted?: boolean }) {
+  return (
+    <label className="cursor-pointer">
+      <input
+        type="checkbox"
+        name="picks"
+        value={value}
+        defaultChecked={checked}
+        aria-label={bootcampPickLabel(value)}
+        className="peer sr-only"
+      />
+      <span className={cn(chipClass, muted && "border-dashed text-muted-foreground")}>{label}</span>
+    </label>
+  )
+}
 
 export function BootcampInquiryForm() {
   const params = useSearchParams()
@@ -71,15 +86,12 @@ export function BootcampInquiryForm() {
 
   const bizParam = params.get("biz")
   const typeParam = params.get("type")
-  const defaultBiz: string[] = Array.isArray(v.business)
-    ? v.business
-    : bizParam && (BUSINESSES as string[]).includes(bizParam)
-      ? [bizParam]
-      : []
-  const defaultTypes: string[] = Array.isArray(v.types)
-    ? v.types
-    : typeParam && (TYPES as string[]).includes(typeParam)
-      ? [typeParam]
+  // 제안서에서 넘어오면 해당 사업·유형을 미리 선택 (유형이 없으면 그 사업의 '유형 미정')
+  const fromParams = bizParam ? `${bizParam}:${typeParam ?? "any"}` : null
+  const defaultPicks: string[] = Array.isArray(v.picks)
+    ? v.picks
+    : fromParams && BOOTCAMP_PICKS.includes(fromParams)
+      ? [fromParams]
       : []
 
   return (
@@ -100,33 +112,45 @@ export function BootcampInquiryForm() {
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">
-          관심 사업 <span className="text-destructive">*</span>{" "}
+        <legend className="text-sm font-medium">
+          관심 사업·유형 <span className="text-destructive">*</span>{" "}
           <span className="font-normal text-muted-foreground">(여러 개 선택 가능)</span>
         </legend>
-        <div className="flex flex-wrap gap-2">
-          {BUSINESSES.map((b) => (
-            <label key={b} className="cursor-pointer">
-              <input type="checkbox" name="business" value={b} defaultChecked={defaultBiz.includes(b)} className="peer sr-only" />
-              <span className={chipClass}>{BOOTCAMP_BUSINESS_LABEL[b]}</span>
-            </label>
+        <div className={cn("mt-2 divide-y rounded-xl border", e.picks && "border-destructive")}>
+          {BOOTCAMP_PICK_GROUPS.map((g) => (
+            <div key={g.business} className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:gap-4">
+              <p className="shrink-0 text-sm font-semibold md:w-36">{g.label}</p>
+              <div className="flex flex-wrap gap-2">
+                {g.types.map((t) => (
+                  <PickChip
+                    key={t}
+                    value={`${g.business}:${t}`}
+                    label={BOOTCAMP_TYPE_LABEL[t]}
+                    checked={defaultPicks.includes(`${g.business}:${t}`)}
+                  />
+                ))}
+                <PickChip
+                  value={`${g.business}:any`}
+                  label={BOOTCAMP_TYPE_LABEL.any}
+                  checked={defaultPicks.includes(`${g.business}:any`)}
+                  muted
+                />
+              </div>
+            </div>
           ))}
+          <div className="flex p-4">
+            <PickChip
+              value={BOOTCAMP_PICK_UNDECIDED}
+              label={bootcampPickLabel(BOOTCAMP_PICK_UNDECIDED)}
+              checked={defaultPicks.includes(BOOTCAMP_PICK_UNDECIDED)}
+              muted
+            />
+          </div>
         </div>
-        {e.business && <p className="mt-1.5 text-sm text-destructive">{e.business}</p>}
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium">
-          관심 유형 <span className="font-normal text-muted-foreground">(여러 개 선택 가능)</span>
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {TYPES.map((t) => (
-            <label key={t} className="cursor-pointer">
-              <input type="checkbox" name="types" value={t} defaultChecked={defaultTypes.includes(t)} className="peer sr-only" />
-              <span className={chipClass}>{BOOTCAMP_TYPE_LABEL[t]}</span>
-            </label>
-          ))}
-        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          사업만 정하셨으면 그 사업의 &lsquo;유형 미정&rsquo;을 골라 주세요.
+        </p>
+        {e.picks && <p className="mt-1.5 text-sm text-destructive">{e.picks}</p>}
       </fieldset>
 
       <div className="grid gap-5 md:grid-cols-2">

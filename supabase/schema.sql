@@ -269,8 +269,8 @@ create table if not exists public.inquiries (
   message          text check (char_length(message) <= 3000),
   source_page      text check (char_length(source_page) <= 100),
   -- 부트캠프 상담(inquiry_type = 'bootcamp')에서만 씀
-  bootcamp_businesses text[] not null default '{}' check (bootcamp_businesses <@ array['hightech', 'youth', 'undecided']::text[]),
-  bootcamp_types   text[] not null default '{}' check (bootcamp_types <@ array['advanced', 'practical', 'problem']::text[]),
+  -- 관심 사업·유형 쌍. 예: 'hightech:advanced', 사업만 정하면 'youth:any', 미정이면 'undecided'
+  bootcamp_picks   text[] not null default '{}' check (bootcamp_picks <@ array['hightech:advanced', 'hightech:practical', 'hightech:problem', 'hightech:any', 'youth:advanced', 'youth:practical', 'youth:any', 'undecided']::text[]),
   status           text not null default 'new' check (status in ('new', 'contacting', 'done', 'on_hold')),
   admin_memo       text,
   updated_at       timestamptz not null default now()
@@ -282,19 +282,12 @@ create index if not exists inquiries_created_at_idx on public.inquiries (created
 alter table public.inquiries drop constraint if exists inquiries_inquiry_type_check;
 alter table public.inquiries add constraint inquiries_inquiry_type_check
   check (inquiry_type in ('education', 'ax', 'both', 'bootcamp'));
-alter table public.inquiries add column if not exists bootcamp_businesses text[] not null default '{}'
-  check (bootcamp_businesses <@ array['hightech', 'youth', 'undecided']::text[]);
--- 관심 사업을 하나만 받던 이전 칸(bootcamp_business)은 여러 개 선택으로 바꾸며 없앰
-do $$ begin
-  if exists (select 1 from information_schema.columns
-             where table_schema = 'public' and table_name = 'inquiries' and column_name = 'bootcamp_business') then
-    update public.inquiries set bootcamp_businesses = array[bootcamp_business]
-      where bootcamp_business is not null and bootcamp_businesses = '{}';
-    alter table public.inquiries drop column bootcamp_business;
-  end if;
-end $$;
-alter table public.inquiries add column if not exists bootcamp_types text[] not null default '{}'
-  check (bootcamp_types <@ array['advanced', 'practical', 'problem']::text[]);
+alter table public.inquiries add column if not exists bootcamp_picks text[] not null default '{}'
+  check (bootcamp_picks <@ array['hightech:advanced', 'hightech:practical', 'hightech:problem', 'hightech:any', 'youth:advanced', 'youth:practical', 'youth:any', 'undecided']::text[]);
+-- 사업과 유형을 따로 받던 이전 칸은 쌍으로 바꾸며 없앰
+alter table public.inquiries drop column if exists bootcamp_business;
+alter table public.inquiries drop column if exists bootcamp_businesses;
+alter table public.inquiries drop column if exists bootcamp_types;
 
 drop trigger if exists inquiries_updated_at on public.inquiries;
 create trigger inquiries_updated_at before update on public.inquiries

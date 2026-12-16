@@ -5,7 +5,7 @@ import { InquiryStatusBadge } from "@/components/admin/InquiryStatusBadge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { BOOTCAMP_BUSINESS_LABEL, CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
+import { bootcampPickLabel, CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type SP = PageProps<"/admin/inquiries">["searchParams"]
@@ -107,13 +107,9 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
                 <TableCell>{q.name}</TableCell>
                 <TableCell>
                   {INQUIRY_TYPE_LABEL[q.inquiryType]}
-                  {q.bootcampBusinesses.some((b) => b !== "undecided") && (
-                    <span className="ml-1 text-muted-foreground">
-                      ·{" "}
-                      {q.bootcampBusinesses
-                        .filter((b) => b !== "undecided")
-                        .map((b) => BOOTCAMP_BUSINESS_LABEL[b].replace(" 부트캠프", ""))
-                        .join("·")}
+                  {q.bootcampPicks.length > 0 && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {q.bootcampPicks.map(bootcampPickLabel).join(", ")}
                     </span>
                   )}
                 </TableCell>
