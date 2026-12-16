@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Briefcase, Building2, FolderKanban, MonitorPlay, Repeat2, Target, Users } from "lucide-react"
+import { ArrowRight, BadgeCheck, Briefcase, Building2, FolderKanban, MonitorPlay, Target, Users } from "lucide-react"
 import { BootcampFacts } from "@/components/site/BootcampBlocks"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -221,7 +221,6 @@ export function BootcampBizCompare() {
 export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
   const biz = getBootcampBusiness(bizKey)
   const type = biz.types.find((t) => t.slug === slug)
-  const other = bootcampBusinesses.find((b) => b.key !== bizKey && b.types.some((t) => t.slug === slug && t.status === "ready"))
   const extra = [
     type?.target && { icon: Users, label: "교육 대상", value: type.target },
     type?.university && { icon: Building2, label: "참여대학", value: type.university },
@@ -231,20 +230,8 @@ export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey
 
   return (
     <Section tone="muted" className="py-12 md:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-brand">{biz.name} · {type?.name}</p>
-          <h2 className="mt-1 text-2xl font-bold md:text-3xl">이 유형의 운영 조건</h2>
-        </div>
-        {other && (
-          <Link
-            href={bootcampTypeHref(other.key, slug)}
-            className="flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold hover:border-brand/50"
-          >
-            <Repeat2 className="size-4 text-brand" /> {other.short} {type?.name} 보기
-          </Link>
-        )}
-      </div>
+      <p className="text-sm font-semibold text-brand">{biz.name} · {type?.name}</p>
+      <h2 className="mt-1 text-2xl font-bold md:text-3xl">이 유형의 운영 조건</h2>
       {extra.length > 0 && (
         <dl className="mt-6 divide-y rounded-2xl border bg-white">
           {extra.map((e) => (
