@@ -66,9 +66,13 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
           const active = t.slug === slug
           if (t.status !== "ready") {
             return (
-              <span key={t.slug} className="flex shrink-0 items-center gap-1.5 px-3 py-4 text-[15px] font-medium text-muted-foreground/70">
+              <span
+                key={t.slug}
+                aria-disabled="true"
+                title={t.soonNote ?? bootcamp.soonLabel}
+                className="shrink-0 cursor-not-allowed px-3 py-4 text-[15px] font-semibold text-muted-foreground/40 select-none"
+              >
                 {t.name}
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{t.soonNote ?? "준비 중"}</span>
               </span>
             )
           }
