@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next"
 import { getPublishedCases, getPublishedExperts, getPublishedJobs } from "@/lib/data"
+import { subsiteHref } from "@/lib/subsites"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.theailab.co"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ["", "/ax", "/education", "/experts", "/references", "/about", "/news", "/careers", "/contact", "/bootcamp", "/bootcamp/hightech/advanced", "/bootcamp/hightech/practical", "/bootcamp/youth/advanced", "/bootcamp/youth/practical", "/bootcamp/consult", "/bootcamp/partner"].map((p) => ({
-    url: `${siteUrl}${p}`,
+    // 서브도메인이 켜진 구역은 서브도메인 주소로 (src/lib/subsites.ts)
+    url: subsiteHref(p) === p ? `${siteUrl}${p}` : subsiteHref(p),
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.8,
   }))

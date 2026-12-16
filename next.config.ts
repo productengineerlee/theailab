@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // 부트캠프를 사업(첨단산업·청년도약) → 유형 구조로 바꾸기 전 주소
+  // 로컬에서 서브도메인(camp.localhost 등)으로 열 때 개발 서버 리소스를 허용합니다.
+  allowedDevOrigins: ["*.localhost"],
   async redirects() {
     return [
       { source: "/bootcamp/advanced", destination: "/bootcamp/hightech/advanced", permanent: true },

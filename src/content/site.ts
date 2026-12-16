@@ -5,6 +5,8 @@
  * 확정되면 이 파일에서 바로 고치면 됩니다. (사이트 화면에는 따로 표시하지 않습니다.)
  */
 
+import { subsiteHref } from "@/lib/subsites"
+
 export const company = {
   name: "더에이아이랩",
   nameEn: "The AI Lab",
@@ -1040,13 +1042,13 @@ export const bootcamp = {
       "첨단산업·청년도약 AI 부트캠프를 대학의 학사 일정과 학생 수준에 맞춰 설계하고, 자격 취득과 프로젝트까지 함께 운영합니다.",
   },
   nav: [
-    // match: 이 주소로 시작하는 페이지에서 메뉴를 선택된 상태로 보여 줍니다.
-    { href: "/bootcamp", match: "/bootcamp", label: "부트캠프 홈" },
-    { href: "/bootcamp/hightech/advanced", match: "/bootcamp/hightech", label: "첨단산업" },
-    { href: "/bootcamp/youth/advanced", match: "/bootcamp/youth", label: "청년도약" },
-    { href: "/bootcamp/partner", match: "/bootcamp/partner", label: "기업·기관 참여" },
+    // href는 camp 서브도메인이 켜지면 그 주소로 바뀝니다(src/lib/subsites.ts). match: 이 경로로 시작하는 페이지에서 메뉴를 선택된 상태로 보여 줍니다.
+    { href: subsiteHref("/bootcamp"), match: "/bootcamp", label: "부트캠프 홈" },
+    { href: subsiteHref("/bootcamp/hightech/advanced"), match: "/bootcamp/hightech", label: "첨단산업" },
+    { href: subsiteHref("/bootcamp/youth/advanced"), match: "/bootcamp/youth", label: "청년도약" },
+    { href: subsiteHref("/bootcamp/partner"), match: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
-  consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/bootcamp/consult" },
+  consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: subsiteHref("/bootcamp/consult") },
   programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
   programsDescription: "사업을 고르고, 그 안에서 학생에 맞는 유형의 제안서를 보세요. 같은 유형은 커리큘럼이 같고 운영 조건만 다릅니다.",
   soonLabel: "제안서 준비 중",
@@ -1122,7 +1124,7 @@ export const bootcamp = {
     title: "수료생 인턴과 기업 과제를 함께할 기업·기관을 모으고 있습니다",
     body: "인턴 수용, 문제해결형 과제 제시, 캡스톤 멘토·심사로 참여하실 수 있습니다.",
     cta: "기업·기관 참여 신청",
-    href: "/bootcamp/partner",
+    href: subsiteHref("/bootcamp/partner"),
   },
   ctaTitle: "우리 대학에 맞는 부트캠프 구성을 제안받아 보세요",
   ctaBody: "사업 유형, 예산, 학사 일정, 학생 수준을 알려 주시면 과목 단위로 조합한 제안서와 상세 견적을 드립니다.",

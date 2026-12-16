@@ -1,9 +1,16 @@
 import Image from "next/image"
 import Link from "next/link"
 import { company, footerLinks, nav } from "@/content/site"
+import { mainHref } from "@/lib/subsites"
+
+interface FooterProps {
+  /** 서브도메인 구역에서 쓸 때: 본 사이트 링크에 본 사이트 주소를 붙입니다. */
+  external?: boolean
+}
 
 /** 하단 정보: 윗줄은 로고와 메뉴 한 줄, 아랫줄은 회사 정보와 연락처 */
-export function Footer() {
+export function Footer({ external = false }: FooterProps) {
+  const href = (path: string) => (external ? mainHref(path) : path)
   return (
     <footer className="border-t bg-white text-sm">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-8">
@@ -20,7 +27,7 @@ export function Footer() {
 
         <nav aria-label="하단 메뉴" className="flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
           {[...nav, ...footerLinks].map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-foreground">
+            <Link key={item.href} href={href(item.href)} className="hover:text-foreground">
               {item.label}
             </Link>
           ))}
@@ -50,7 +57,7 @@ export function Footer() {
             </p>
             <p className="pt-2">© {company.nameEn}. All rights reserved.</p>
           </div>
-          <Link href="/privacy" className="font-semibold text-foreground/80 hover:text-foreground">
+          <Link href={href("/privacy")} className="font-semibold text-foreground/80 hover:text-foreground">
             개인정보처리방침
           </Link>
         </div>

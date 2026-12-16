@@ -18,6 +18,7 @@ import {
   BOOTCAMP_TYPE_LABEL,
   bootcampPickLabel,
 } from "@/lib/types"
+import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
 const initialState: BootcampInquiryState = { status: "idle" }
@@ -84,7 +85,7 @@ export function BootcampInquiryForm() {
         <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{bootcampConsult.success.body}</p>
         {state.message && <p className="mt-4 text-sm text-amber-700">{state.message}</p>}
         <Button asChild variant="outline" className="mt-8">
-          <Link href="/bootcamp">{bootcampConsult.success.cta}</Link>
+          <Link href={subsiteHref("/bootcamp")}>{bootcampConsult.success.cta}</Link>
         </Button>
       </div>
     )

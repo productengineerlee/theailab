@@ -14,6 +14,7 @@ import {
   type BootcampBizType,
   type BootcampTypeSlug,
 } from "@/content/site"
+import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
 /** 부트캠프 상담 주소. 사업·유형을 넘기면 상담 양식에 미리 선택됩니다. */
@@ -26,7 +27,7 @@ export function bootcampConsultHref(bizKey?: BootcampBizKey, slug?: BootcampType
 }
 
 export function bootcampTypeHref(bizKey: BootcampBizKey, slug: BootcampTypeSlug) {
-  return `/bootcamp/${bizKey}/${slug}`
+  return subsiteHref(`/bootcamp/${bizKey}/${slug}`)
 }
 
 /** 유형 소개 블록의 id. 탭을 누르면 이 위치에서 이어 보입니다. */

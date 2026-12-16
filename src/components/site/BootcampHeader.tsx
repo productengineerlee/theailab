@@ -5,18 +5,21 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { bootcamp, company } from "@/content/site"
+import { mainHref, subsiteHref, toAppPath } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
 /** 부트캠프 구역 전용 머리글: 로고 + 부트캠프 메뉴 + 제안 상담 */
 export function BootcampHeader() {
   const pathname = usePathname()
-  const isActive = (match: string) => (match === "/bootcamp" ? pathname === match : pathname.startsWith(match))
+  // camp 서브도메인에서는 주소에 /bootcamp가 없어서, 앱 안의 경로로 맞춘 뒤 비교합니다.
+  const appPath = toAppPath(pathname, "/bootcamp")
+  const isActive = (match: string) => (match === "/bootcamp" ? appPath === match : appPath.startsWith(match))
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 md:h-18 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/" className="flex shrink-0 items-center" aria-label={`${company.name} 홈`}>
+          <Link href={mainHref("/")} className="flex shrink-0 items-center" aria-label={`${company.name} 홈`}>
             <Image
               src="/images/theailab-logo.png"
               alt={company.nameEn}
@@ -27,7 +30,7 @@ export function BootcampHeader() {
             />
           </Link>
           <span aria-hidden className="h-4 w-px bg-white/25" />
-          <Link href="/bootcamp" className="truncate text-sm font-semibold text-white md:text-[15px]">
+          <Link href={subsiteHref("/bootcamp")} className="truncate text-sm font-semibold text-white md:text-[15px]">
             AI 부트캠프
           </Link>
         </div>
