@@ -170,7 +170,7 @@ export interface Inquiry {
   message: string | null
   sourcePage: string | null
   /** 부트캠프 상담에서만 값이 있음 */
-  bootcampBusiness: BootcampBusinessPick | null
+  bootcampBusinesses: BootcampBusinessPick[]
   bootcampTypes: BootcampTypePick[]
   status: InquiryStatus
   adminMemo: string | null

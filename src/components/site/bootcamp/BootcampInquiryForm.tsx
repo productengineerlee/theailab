@@ -71,7 +71,11 @@ export function BootcampInquiryForm() {
 
   const bizParam = params.get("biz")
   const typeParam = params.get("type")
-  const defaultBiz = str("business") ?? (bizParam && (BUSINESSES as string[]).includes(bizParam) ? bizParam : undefined)
+  const defaultBiz: string[] = Array.isArray(v.business)
+    ? v.business
+    : bizParam && (BUSINESSES as string[]).includes(bizParam)
+      ? [bizParam]
+      : []
   const defaultTypes: string[] = Array.isArray(v.types)
     ? v.types
     : typeParam && (TYPES as string[]).includes(typeParam)
@@ -97,12 +101,13 @@ export function BootcampInquiryForm() {
 
       <fieldset>
         <legend className="mb-2 text-sm font-medium">
-          관심 사업 <span className="text-destructive">*</span>
+          관심 사업 <span className="text-destructive">*</span>{" "}
+          <span className="font-normal text-muted-foreground">(여러 개 선택 가능)</span>
         </legend>
         <div className="flex flex-wrap gap-2">
           {BUSINESSES.map((b) => (
             <label key={b} className="cursor-pointer">
-              <input type="radio" name="business" value={b} defaultChecked={defaultBiz === b} className="peer sr-only" />
+              <input type="checkbox" name="business" value={b} defaultChecked={defaultBiz.includes(b)} className="peer sr-only" />
               <span className={chipClass}>{BOOTCAMP_BUSINESS_LABEL[b]}</span>
             </label>
           ))}

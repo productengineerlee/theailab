@@ -25,7 +25,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
     ["문의 유형", INQUIRY_TYPE_LABEL[q.inquiryType]],
     ...(isBootcamp
       ? ([
-          ["관심 사업", q.bootcampBusiness ? BOOTCAMP_BUSINESS_LABEL[q.bootcampBusiness] : null],
+          ["관심 사업", q.bootcampBusinesses.map((b) => BOOTCAMP_BUSINESS_LABEL[b]).join(", ") || null],
           ["관심 유형", q.bootcampTypes.map((t) => BOOTCAMP_TYPE_LABEL[t]).join(", ") || null],
         ] as const)
       : []),

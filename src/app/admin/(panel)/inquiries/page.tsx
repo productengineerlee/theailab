@@ -107,8 +107,14 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
                 <TableCell>{q.name}</TableCell>
                 <TableCell>
                   {INQUIRY_TYPE_LABEL[q.inquiryType]}
-                  {q.bootcampBusiness && q.bootcampBusiness !== "undecided" && (
-                    <span className="ml-1 text-muted-foreground">· {BOOTCAMP_BUSINESS_LABEL[q.bootcampBusiness].replace(" 부트캠프", "")}</span>
+                  {q.bootcampBusinesses.some((b) => b !== "undecided") && (
+                    <span className="ml-1 text-muted-foreground">
+                      ·{" "}
+                      {q.bootcampBusinesses
+                        .filter((b) => b !== "undecided")
+                        .map((b) => BOOTCAMP_BUSINESS_LABEL[b].replace(" 부트캠프", ""))
+                        .join("·")}
+                    </span>
                   )}
                 </TableCell>
                 <TableCell>{CLIENT_TYPE_LABEL[q.clientType]}</TableCell>

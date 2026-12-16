@@ -31,7 +31,7 @@ function formValues(fd: FormData) {
   for (const k of new Set(fd.keys())) {
     if (k.startsWith("$")) continue
     const all = fd.getAll(k).filter((v): v is string => typeof v === "string")
-    out[k] = k === "types" ? all : (all[0] ?? "")
+    out[k] = k === "types" || k === "business" ? all : (all[0] ?? "")
   }
   return out
 }
@@ -40,7 +40,11 @@ export async function submitBootcampInquiry(_prev: BootcampInquiryState, fd: For
   // 스팸 방지: 사람에게 보이지 않는 필드에 값이 있으면 봇으로 보고 조용히 성공 처리
   if (text(fd, "website")) return { status: "success" }
 
-  const business = text(fd, "business") as BootcampBusinessPick
+  // 관심 사업은 여러 개 선택. '아직 정하지 않음'은 다른 사업과 함께 고르면 뺍니다.
+  let businesses = [...new Set(fd.getAll("business").map(String))].filter((b): b is BootcampBusinessPick =>
+    (BUSINESSES as string[]).includes(b),
+  )
+  if (businesses.length > 1) businesses = businesses.filter((b) => b !== "undecided")
   const types = fd
     .getAll("types")
     .map(String)
@@ -58,12 +62,12 @@ export async function submitBootcampInquiry(_prev: BootcampInquiryState, fd: For
     preferred_timing: text(fd, "preferredTiming", 100) || null,
     message: text(fd, "message", 3000) || null,
     source_page: text(fd, "source", 100) || null,
-    bootcamp_business: business,
+    bootcamp_businesses: businesses,
     bootcamp_types: [...new Set(types)],
   }
 
   const fieldErrors: BootcampInquiryState["fieldErrors"] = {}
-  if (!BUSINESSES.includes(business)) fieldErrors.business = "관심 사업을 선택해 주세요."
+  if (businesses.length === 0) fieldErrors.business = "관심 사업을 하나 이상 선택해 주세요."
   if (!data.organization) fieldErrors.organization = "대학·기관명을 입력해 주세요."
   if (!data.name) fieldErrors.name = "담당자명을 입력해 주세요."
   if (!/^[0-9+\-\s()]{8,}$/.test(data.phone)) fieldErrors.phone = "연락 가능한 전화번호를 입력해 주세요."
@@ -103,7 +107,7 @@ async function notifyBootcampInquiry(d: {
   headcount: string | null
   preferred_timing: string | null
   message: string | null
-  bootcamp_business: BootcampBusinessPick
+  bootcamp_businesses: BootcampBusinessPick[]
   bootcamp_types: BootcampTypePick[]
 }) {
   const apiKey = process.env.RESEND_API_KEY
@@ -111,10 +115,11 @@ async function notifyBootcampInquiry(d: {
     console.warn("[notifyBootcampInquiry] RESEND_API_KEY가 없어 메일을 보내지 않았습니다.")
     return
   }
+  const bizLabel = d.bootcamp_businesses.map((b) => BOOTCAMP_BUSINESS_LABEL[b]).join(", ")
   const to = (process.env.BOOTCAMP_NOTIFY_EMAIL || DEFAULT_BOOTCAMP_NOTIFY).split(",").map((s) => s.trim())
 
   const lines = [
-    `관심 사업: ${BOOTCAMP_BUSINESS_LABEL[d.bootcamp_business]}`,
+    `관심 사업: ${bizLabel}`,
     `관심 유형: ${d.bootcamp_types.map((t) => BOOTCAMP_TYPE_LABEL[t]).join(", ") || "-"}`,
     `대학·기관: ${d.organization}${d.department ? ` (${d.department})` : ""}`,
     `담당자: ${d.name} / ${d.phone} / ${d.email}`,
@@ -133,7 +138,7 @@ async function notifyBootcampInquiry(d: {
       from: process.env.INQUIRY_FROM_EMAIL ?? "onboarding@resend.dev",
       to,
       reply_to: d.email,
-      subject: `[부트캠프 상담] ${d.organization} · ${BOOTCAMP_BUSINESS_LABEL[d.bootcamp_business]}`,
+      subject: `[부트캠프 상담] ${d.organization} · ${bizLabel}`,
       text: lines.join("\n"),
     }),
   })
