@@ -1,4 +1,4 @@
-import { BootcampCta, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
+import { BootcampOperations } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -31,8 +31,6 @@ export function BootcampAdvancedProposal({ bizKey }: BootcampAdvancedProposalPro
 
       {bizKey === "youth" && <BootcampYouthExtras />}
       <BootcampOperations />
-      <BootcampLms />
-      <BootcampCta />
     </>
   )
 }

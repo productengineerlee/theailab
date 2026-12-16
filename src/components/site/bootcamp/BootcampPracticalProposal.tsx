@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { ArrowRight, Award, Briefcase, ChevronRight, ClipboardList, FileCheck2, Layers, Megaphone, Users } from "lucide-react"
-import { BootcampCta, BootcampLms } from "@/components/site/BootcampBlocks"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
@@ -258,8 +257,6 @@ export function BootcampPracticalProposal({ bizKey }: BootcampPracticalProposalP
       </Section>
 
       {bizKey === "youth" && <BootcampYouthExtras />}
-      <BootcampLms />
-      <BootcampCta />
     </>
   )
 }
