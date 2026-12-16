@@ -5,18 +5,21 @@ import { InquiryStatusBadge } from "@/components/admin/InquiryStatusBadge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
+import { BOOTCAMP_BUSINESS_LABEL, CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type SP = PageProps<"/admin/inquiries">["searchParams"]
 
 async function InquiryList({ searchParams }: { searchParams: SP }) {
-  const { status } = await searchParams
+  const { status, kind } = await searchParams
   const filter = typeof status === "string" && status in INQUIRY_STATUS_LABEL ? (status as InquiryStatus) : null
+  const kindFilter = kind === "bootcamp" || kind === "site" ? kind : null
   const { supabase } = await requireAdmin()
 
   let query = supabase.from("inquiries").select("*").order("created_at", { ascending: false }).limit(200)
   if (filter) query = query.eq("status", filter)
+  if (kindFilter === "bootcamp") query = query.eq("inquiry_type", "bootcamp")
+  if (kindFilter === "site") query = query.neq("inquiry_type", "bootcamp")
   const { data, error } = await query
   const items = (data ?? []).map(toInquiry)
 
@@ -28,13 +31,39 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
     })),
   ]
 
+  const kinds: { value: "bootcamp" | "site" | null; label: string }[] = [
+    { value: null, label: "모든 상담" },
+    { value: "bootcamp", label: "부트캠프" },
+    { value: "site", label: "교육·AX" },
+  ]
+  const href = (k: string | null, st: string | null) => {
+    const q = new URLSearchParams()
+    if (k) q.set("kind", k)
+    if (st) q.set("status", st)
+    return q.size ? `/admin/inquiries?${q}` : "/admin/inquiries"
+  }
+
   return (
     <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {kinds.map((k) => (
+          <Link
+            key={k.label}
+            href={href(k.value, filter)}
+            className={cn(
+              "rounded-lg border px-3 py-1.5 text-sm font-medium",
+              kindFilter === k.value ? "border-brand bg-brand-soft text-brand" : "bg-white text-muted-foreground",
+            )}
+          >
+            {k.label}
+          </Link>
+        ))}
+      </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link
             key={t.label}
-            href={t.value ? `/admin/inquiries?status=${t.value}` : "/admin/inquiries"}
+            href={href(kindFilter, t.value)}
             className={cn(
               "rounded-full border px-3 py-1 text-sm",
               filter === t.value ? "border-primary bg-primary text-primary-foreground" : "bg-white",
@@ -76,7 +105,12 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
                   </Link>
                 </TableCell>
                 <TableCell>{q.name}</TableCell>
-                <TableCell>{INQUIRY_TYPE_LABEL[q.inquiryType]}</TableCell>
+                <TableCell>
+                  {INQUIRY_TYPE_LABEL[q.inquiryType]}
+                  {q.bootcampBusiness && q.bootcampBusiness !== "undecided" && (
+                    <span className="ml-1 text-muted-foreground">· {BOOTCAMP_BUSINESS_LABEL[q.bootcampBusiness].replace(" 부트캠프", "")}</span>
+                  )}
+                </TableCell>
                 <TableCell>{CLIENT_TYPE_LABEL[q.clientType]}</TableCell>
                 <TableCell className="text-right text-muted-foreground">
                   {new Date(q.createdAt).toLocaleDateString("ko-KR")}
@@ -93,7 +127,7 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
 export default function AdminInquiriesPage({ searchParams }: PageProps<"/admin/inquiries">) {
   return (
     <>
-      <AdminPageHeader title="상담 관리" description="사이트에서 접수된 교육·AX 상담 요청입니다." />
+      <AdminPageHeader title="상담 관리" description="사이트에서 접수된 교육·AX 상담과 부트캠프 상담 요청입니다." />
       <Suspense fallback={<AdminLoading />}>
         <InquiryList searchParams={searchParams} />
       </Suspense>

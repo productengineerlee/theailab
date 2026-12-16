@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
+import { BOOTCAMP_BUSINESS_LABEL, BOOTCAMP_TYPE_LABEL, CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
 
 async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
   const { id } = await params
@@ -20,19 +20,26 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
   if (!data) notFound()
   const q = toInquiry(data)
 
+  const isBootcamp = q.inquiryType === "bootcamp"
   const rows = [
     ["문의 유형", INQUIRY_TYPE_LABEL[q.inquiryType]],
-    ["고객 유형", CLIENT_TYPE_LABEL[q.clientType]],
-    ["회사·기관명", q.organization],
-    ["부서·직무", q.department],
+    ...(isBootcamp
+      ? ([
+          ["관심 사업", q.bootcampBusiness ? BOOTCAMP_BUSINESS_LABEL[q.bootcampBusiness] : null],
+          ["관심 유형", q.bootcampTypes.map((t) => BOOTCAMP_TYPE_LABEL[t]).join(", ") || null],
+        ] as const)
+      : []),
+    ...(isBootcamp ? [] : ([["고객 유형", CLIENT_TYPE_LABEL[q.clientType]]] as const)),
+    [isBootcamp ? "대학·기관명" : "회사·기관명", q.organization],
+    [isBootcamp ? "소속" : "부서·직무", q.department],
     ["담당자", q.name],
     ["연락처", q.phone],
     ["이메일", q.email],
-    ["대상 인원", q.headcount],
-    ["희망 시기", q.preferredTiming],
+    [isBootcamp ? "예상 인원" : "대상 인원", q.headcount],
+    [isBootcamp ? "운영 희망 시기" : "희망 시기", q.preferredTiming],
     ["유입 경로", q.sourcePage],
     ["접수 일시", new Date(q.createdAt).toLocaleString("ko-KR")],
-  ] as const
+  ]
 
   return (
     <>

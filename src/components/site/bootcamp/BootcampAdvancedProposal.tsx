@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
-import { BootcampBizConditions, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
+import { BootcampBizConditions, BootcampYouthExtras, bootcampConsultHref } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
@@ -21,7 +21,7 @@ export function BootcampAdvancedProposal({ bizKey }: BootcampAdvancedProposalPro
     <>
       <PageHero eyebrow={`${biz.name} · ${type.name}`} title={ba.title} description={ba.description}>
         <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-          <Link href={bootcamp.consult.href}>
+          <Link href={bootcampConsultHref(bizKey, "advanced")}>
             {bootcamp.consult.label} <ArrowRight />
           </Link>
         </Button>

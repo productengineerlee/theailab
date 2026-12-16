@@ -1045,7 +1045,7 @@ export const bootcamp = {
     { href: "/bootcamp/youth", label: "청년도약" },
     { href: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
-  consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/contact?type=education" },
+  consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/bootcamp/consult" },
   programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
   programsDescription: "사업을 고르고, 그 안에서 학생에 맞는 유형의 제안서를 보세요. 같은 유형은 커리큘럼이 같고 운영 조건만 다릅니다.",
   soonLabel: "제안서 준비 중",
@@ -1566,4 +1566,25 @@ export function getBootcampBusiness(key: BootcampBizKey): BootcampBusiness {
   const b = bootcampBusinesses.find((x) => x.key === key)
   if (!b) throw new Error(`unknown bootcamp business: ${key}`)
   return b
+}
+
+/** 부트캠프 전용 상담 (/bootcamp/consult) */
+export const bootcampConsult = {
+  hero: {
+    eyebrow: "부트캠프 제안 상담",
+    title: "우리 대학에 맞는 부트캠프 구성을\n제안해 드립니다",
+    description: "사업과 유형, 예상 인원과 일정을 알려 주시면 과목 단위로 조합한 제안서와 상세 견적을 보내 드립니다.",
+  },
+  steps: [
+    { title: "상담 요청", body: "사업·유형과 일정을 알려 주세요." },
+    { title: "담당자 연락", body: "1영업일 안에 전화나 메일로 연락드립니다." },
+    { title: "맞춤 제안서", body: "과목 조합, 운영 방식, 견적을 정리해 보내 드립니다." },
+    { title: "협의·운영", body: "학사 일정에 맞춰 연수원 개설부터 운영까지 함께합니다." },
+  ],
+  submit: "부트캠프 상담 요청하기",
+  success: {
+    title: "부트캠프 상담 요청이 접수되었습니다",
+    body: "담당자가 1영업일 안에 연락드리겠습니다. 그동안 유형별 제안서를 둘러보세요.",
+    cta: "부트캠프 홈으로",
+  },
 }

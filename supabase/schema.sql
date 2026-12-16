@@ -257,7 +257,7 @@ create policy "site_stats: 관리자 전체 권한" on public.site_stats
 create table if not exists public.inquiries (
   id               uuid primary key default gen_random_uuid(),
   created_at       timestamptz not null default now(),
-  inquiry_type     text not null check (inquiry_type in ('education', 'ax', 'both')),
+  inquiry_type     text not null check (inquiry_type in ('education', 'ax', 'both', 'bootcamp')),
   client_type      text not null check (client_type in ('company', 'university', 'public', 'other')),
   organization     text not null check (char_length(organization) between 1 and 100),
   name             text not null check (char_length(name) between 1 and 50),
@@ -268,12 +268,24 @@ create table if not exists public.inquiries (
   preferred_timing text check (char_length(preferred_timing) <= 100),
   message          text check (char_length(message) <= 3000),
   source_page      text check (char_length(source_page) <= 100),
+  -- 부트캠프 상담(inquiry_type = 'bootcamp')에서만 씀
+  bootcamp_business text check (bootcamp_business in ('hightech', 'youth', 'undecided')),
+  bootcamp_types   text[] not null default '{}' check (bootcamp_types <@ array['advanced', 'practical', 'problem']::text[]),
   status           text not null default 'new' check (status in ('new', 'contacting', 'done', 'on_hold')),
   admin_memo       text,
   updated_at       timestamptz not null default now()
 );
 
 create index if not exists inquiries_created_at_idx on public.inquiries (created_at desc);
+
+-- 기존 DB에 부트캠프 상담을 더할 때 (위 create table은 이미 있으면 건너뛰므로 아래로 맞춥니다)
+alter table public.inquiries drop constraint if exists inquiries_inquiry_type_check;
+alter table public.inquiries add constraint inquiries_inquiry_type_check
+  check (inquiry_type in ('education', 'ax', 'both', 'bootcamp'));
+alter table public.inquiries add column if not exists bootcamp_business text
+  check (bootcamp_business in ('hightech', 'youth', 'undecided'));
+alter table public.inquiries add column if not exists bootcamp_types text[] not null default '{}'
+  check (bootcamp_types <@ array['advanced', 'practical', 'problem']::text[]);
 
 drop trigger if exists inquiries_updated_at on public.inquiries;
 create trigger inquiries_updated_at before update on public.inquiries

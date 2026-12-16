@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Award, Briefcase, ChevronRight, ClipboardList, FileCheck2, Layers, Megaphone, Users } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
-import { BootcampBizConditions, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
+import { BootcampBizConditions, BootcampYouthExtras, bootcampConsultHref } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
@@ -35,7 +35,7 @@ export function BootcampPracticalProposal({ bizKey }: BootcampPracticalProposalP
     <>
       <PageHero eyebrow={`${biz.name} · ${type.name}`} title={bp.title} description={bp.description}>
         <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-          <Link href={bootcamp.consult.href}>
+          <Link href={bootcampConsultHref(bizKey, "practical")}>
             {bootcamp.consult.label} <ArrowRight />
           </Link>
         </Button>

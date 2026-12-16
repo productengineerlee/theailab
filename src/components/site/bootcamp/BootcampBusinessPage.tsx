@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Handshake } from "lucide-react"
 import { BootcampCta, BootcampFacts, BootcampLms } from "@/components/site/BootcampBlocks"
-import { BootcampBizCompare, BootcampTypeCards } from "@/components/site/bootcamp/BootcampBiz"
+import { BootcampBizCompare, BootcampTypeCards, bootcampConsultHref } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,7 @@ export function BootcampBusinessPage({ bizKey }: { bizKey: BootcampBizKey }) {
           </Link>
         </Button>
         <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
-          <Link href={bootcamp.consult.href}>{bootcamp.consult.label}</Link>
+          <Link href={bootcampConsultHref(bizKey)}>{bootcamp.consult.label}</Link>
         </Button>
       </PageHero>
 

@@ -1,6 +1,6 @@
 export type CaseType = "education" | "education_ax" | "ax_build"
 export type ClientType = "company" | "university" | "public" | "other"
-export type InquiryType = "education" | "ax" | "both"
+export type InquiryType = "education" | "ax" | "both" | "bootcamp"
 export type InquiryStatus = "new" | "contacting" | "done" | "on_hold"
 
 export const CASE_TYPE_LABEL: Record<CaseType, string> = {
@@ -20,6 +20,22 @@ export const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
   education: "교육",
   ax: "AX",
   both: "교육 + AX",
+  bootcamp: "부트캠프",
+}
+
+export type BootcampBusinessPick = "hightech" | "youth" | "undecided"
+export type BootcampTypePick = "advanced" | "practical" | "problem"
+
+export const BOOTCAMP_BUSINESS_LABEL: Record<BootcampBusinessPick, string> = {
+  hightech: "첨단산업 부트캠프",
+  youth: "청년도약 부트캠프",
+  undecided: "아직 정하지 않음",
+}
+
+export const BOOTCAMP_TYPE_LABEL: Record<BootcampTypePick, string> = {
+  advanced: "첨단인재형",
+  practical: "실전인재형",
+  problem: "문제해결형",
 }
 
 export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = {
@@ -153,6 +169,9 @@ export interface Inquiry {
   preferredTiming: string | null
   message: string | null
   sourcePage: string | null
+  /** 부트캠프 상담에서만 값이 있음 */
+  bootcampBusiness: BootcampBusinessPick | null
+  bootcampTypes: BootcampTypePick[]
   status: InquiryStatus
   adminMemo: string | null
 }

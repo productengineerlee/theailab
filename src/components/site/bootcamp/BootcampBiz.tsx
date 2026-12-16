@@ -12,6 +12,15 @@ import {
 } from "@/content/site"
 import { cn } from "@/lib/utils"
 
+/** 부트캠프 상담 주소. 사업·유형을 넘기면 상담 양식에 미리 선택됩니다. */
+export function bootcampConsultHref(bizKey?: BootcampBizKey, slug?: BootcampTypeSlug) {
+  const q = new URLSearchParams()
+  if (bizKey) q.set("biz", bizKey)
+  if (slug) q.set("type", slug)
+  const qs = q.toString()
+  return qs ? `${bootcamp.consult.href}?${qs}` : bootcamp.consult.href
+}
+
 export function bootcampTypeHref(bizKey: BootcampBizKey, slug: BootcampTypeSlug) {
   return `/bootcamp/${bizKey}/${slug}`
 }

@@ -18,7 +18,7 @@ export interface InquiryState {
   values?: Record<string, string>
 }
 
-const INQUIRY_TYPES: InquiryType[] = ["education", "ax", "both"]
+const INQUIRY_TYPES: InquiryType[] = ["education", "ax", "both"] // 부트캠프는 bootcampInquiry.ts
 const CLIENT_TYPES: ClientType[] = ["company", "university", "public", "other"]
 
 const text = (fd: FormData, key: string, max = 200) => String(fd.get(key) ?? "").trim().slice(0, max)
