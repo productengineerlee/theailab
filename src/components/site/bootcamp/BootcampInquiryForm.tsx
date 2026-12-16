@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useActionState } from "react"
-import { CheckCircle2, Loader2 } from "lucide-react"
+import { Check, CheckCircle2, Loader2 } from "lucide-react"
 import { submitBootcampInquiry, type BootcampInquiryState } from "@/app/actions/bootcampInquiry"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -21,9 +21,6 @@ import {
 import { cn } from "@/lib/utils"
 
 const initialState: BootcampInquiryState = { status: "idle" }
-
-const chipClass =
-  "block rounded-lg border bg-white px-4 py-2 text-sm transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 hover:border-primary/40"
 
 interface FieldProps {
   id: string
@@ -45,19 +42,32 @@ function Field({ id, label, required, error, children }: FieldProps) {
   )
 }
 
-/** 사업·유형 한 칸 (체크박스 칩) */
+/** 사업·유형 한 칸: 앞에 V 체크 상자가 있는 버튼. 고르면 상자에 체크가 표시됩니다. */
 function PickChip({ value, label, checked, muted }: { value: string; label: string; checked: boolean; muted?: boolean }) {
   return (
-    <label className="cursor-pointer">
+    <label
+      className={cn(
+        "group flex cursor-pointer items-center gap-2 rounded-lg border bg-white py-2 pr-3.5 pl-3 text-sm transition select-none",
+        "hover:border-primary/40 has-checked:border-primary has-checked:bg-brand-soft has-checked:font-semibold has-checked:text-primary",
+        "has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
+        muted && "border-dashed text-muted-foreground has-checked:border-solid",
+      )}
+    >
       <input
         type="checkbox"
         name="picks"
         value={value}
         defaultChecked={checked}
         aria-label={bootcampPickLabel(value)}
-        className="peer sr-only"
+        className="sr-only"
       />
-      <span className={cn(chipClass, muted && "border-dashed text-muted-foreground")}>{label}</span>
+      <span
+        aria-hidden
+        className="flex size-4 shrink-0 items-center justify-center rounded border border-muted-foreground/40 bg-white text-white transition group-has-checked:border-primary group-has-checked:bg-primary"
+      >
+        <Check className="size-3 opacity-0 group-has-checked:opacity-100" strokeWidth={3} />
+      </span>
+      {label}
     </label>
   )
 }
@@ -119,7 +129,7 @@ export function BootcampInquiryForm() {
         <div className={cn("mt-2 divide-y rounded-xl border", e.picks && "border-destructive")}>
           {BOOTCAMP_PICK_GROUPS.map((g) => (
             <div key={g.business} className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:gap-4">
-              <p className="shrink-0 text-sm font-semibold md:w-36">{g.label}</p>
+              <p className="shrink-0 text-sm font-semibold md:w-32">{g.label}</p>
               <div className="flex flex-wrap gap-2">
                 {g.types.map((t) => (
                   <PickChip
