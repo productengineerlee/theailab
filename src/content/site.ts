@@ -1040,10 +1040,11 @@ export const bootcamp = {
       "첨단산업·청년도약 AI 부트캠프를 대학의 학사 일정과 학생 수준에 맞춰 설계하고, 자격 취득과 프로젝트까지 함께 운영합니다.",
   },
   nav: [
-    { href: "/bootcamp", label: "부트캠프 홈" },
-    { href: "/bootcamp/hightech", label: "첨단산업" },
-    { href: "/bootcamp/youth", label: "청년도약" },
-    { href: "/bootcamp/partner", label: "기업·기관 참여" },
+    // match: 이 주소로 시작하는 페이지에서 메뉴를 선택된 상태로 보여 줍니다.
+    { href: "/bootcamp", match: "/bootcamp", label: "부트캠프 홈" },
+    { href: "/bootcamp/hightech/advanced", match: "/bootcamp/hightech", label: "첨단산업" },
+    { href: "/bootcamp/youth/advanced", match: "/bootcamp/youth", label: "청년도약" },
+    { href: "/bootcamp/partner", match: "/bootcamp/partner", label: "기업·기관 참여" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: "/bootcamp/consult" },
   programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
@@ -1051,6 +1052,19 @@ export const bootcamp = {
   soonLabel: "제안서 준비 중",
   compareTitle: "두 사업은 무엇이 다른가요?",
   compareNote: "커리큘럼은 유형별로 같고, 아래 운영 조건이 사업에 따라 달라집니다.",
+  /** 두 사업 공통 참여기업 요건 (허브 비교표 아래) */
+  companyCommon: {
+    title: "참여기업 공통 요건",
+    description: "두 사업 모두 아래 요건을 갖춘 기업이 함께합니다. 유형별 참여기업 직무 범위는 각 제안서의 '이 사업의 운영 조건'에 있습니다.",
+    items: [
+      "직무분석, 교육과정 개발·운영, 인증 등 운영 전반에 참여할 수 있는 기업",
+      "기업의 인력 채용 계획을 대학 및 협업기관 등에 공유할 수 있는 기업",
+    ],
+    cta: "기업·기관 참여 안내",
+  },
+  /** 제안서 상단 유형 탭 */
+  typeTabsLabel: "유형",
+  typeConsult: "이 유형으로 상담",
   whyTitle: "대학이 더에이아이랩을 선택하는 이유",
   why: [
     {
@@ -1456,7 +1470,6 @@ export interface BootcampBusiness {
   /** 사업 공통 운영 조건 (사업 비교표와 유형 페이지 '운영 조건'에 씀) */
   conditions: { label: string; value: string; /** 핵심 숫자 줄에 쓰는 짧은 값 */ short: string }[]
   /** 모든 사업의 공통 참여기업 요건 */
-  companyCommon: string[]
   types: BootcampBizType[]
 }
 
@@ -1477,10 +1490,6 @@ export const bootcampBusinesses: BootcampBusiness[] = [
       { label: "학점", value: "학점 부여 가능 (대학 학칙에 따름)", short: "학점 부여 가능" },
       { label: "운영 시기", value: "정규학기·계절학기에 맞춰 운영", short: "정규·계절학기" },
       { label: "공통필수", value: "없음", short: "없음" },
-    ],
-    companyCommon: [
-      "직무분석, 교육과정 개발·운영, 인증 등 운영 전반에 참여할 수 있는 기업",
-      "기업의 인력 채용 계획을 대학 및 협업기관 등에 공유할 수 있는 기업",
     ],
     types: [
       {
@@ -1529,10 +1538,6 @@ export const bootcampBusinesses: BootcampBusiness[] = [
       { label: "학점", value: "비학점 (이수증 중심)", short: "비학점 (이수증)" },
       { label: "운영 시기", value: "학사 일정과 무관하게 집중 운영 가능", short: "집중 운영 가능" },
       { label: "공통필수", value: "교양·사회 VOD 120시간 (초·중급 각 60시간)", short: "VOD 120시간" },
-    ],
-    companyCommon: [
-      "직무분석, 교육과정 개발·운영, 인증 등 운영 전반에 참여할 수 있는 기업",
-      "기업의 인력 채용 계획을 대학 및 협업기관 등에 공유할 수 있는 기업",
     ],
     types: [
       {

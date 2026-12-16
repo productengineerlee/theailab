@@ -1,6 +1,10 @@
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Briefcase, Building2, Clock, FolderKanban, GraduationCap, MonitorPlay, Repeat2, Target, Users } from "lucide-react"
+import { ArrowRight, BadgeCheck, Briefcase, Building2, FolderKanban, MonitorPlay, Repeat2, Target, Users } from "lucide-react"
+import { BootcampFacts } from "@/components/site/BootcampBlocks"
+import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
+import { SentenceLines } from "@/components/site/SentenceLines"
+import { Button } from "@/components/ui/button"
 import {
   bootcamp,
   bootcampBusinesses,
@@ -25,54 +29,111 @@ export function bootcampTypeHref(bizKey: BootcampBizKey, slug: BootcampTypeSlug)
   return `/bootcamp/${bizKey}/${slug}`
 }
 
-/** 사업 안의 유형 카드 목록 (준비 중인 유형은 흐리게) */
-export function BootcampTypeCards({ bizKey, compact = false }: { bizKey: BootcampBizKey; compact?: boolean }) {
+/** 유형 소개 블록의 id. 탭을 누르면 이 위치에서 이어 보입니다. */
+const TYPE_ANCHOR = "type"
+
+/** 제안서 맨 위: 사업 히어로 + 사업 운영 조건 띠 + 유형 탭 */
+export function BootcampBizTop({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
   const biz = getBootcampBusiness(bizKey)
   return (
-    <ul className={cn("grid gap-4", biz.types.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2")}>
-      {biz.types.map((t) => (
-        <li key={t.slug}>
-          <BootcampTypeCard bizKey={bizKey} type={t} compact={compact} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <PageHero eyebrow={biz.hero.eyebrow} title={biz.hero.title} description={biz.hero.description}>
+        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Link href={bootcampConsultHref(bizKey)}>
+            {bootcamp.consult.label} <ArrowRight />
+          </Link>
+        </Button>
+      </PageHero>
+      <BootcampFacts facts={biz.conditions.map((c) => ({ label: c.label, value: c.short }))} />
+      <BootcampTypeTabs bizKey={bizKey} slug={slug} />
+    </>
   )
 }
 
-function BootcampTypeCard({ bizKey, type: t, compact }: { bizKey: BootcampBizKey; type: BootcampBizType; compact: boolean }) {
-  const isReady = t.status === "ready"
-  const body = (
-    <>
-      {!isReady && (
-        <span className="mb-3 w-fit rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-          {t.soonNote ?? bootcamp.soonLabel}
-        </span>
-      )}
-      <p className={cn("font-bold", compact ? "text-xl" : "text-2xl")}>{t.name}</p>
-      <p className="mt-1 text-base font-medium text-muted-foreground">{t.target}</p>
-      {!compact && <p className="mt-4 flex-1 text-base leading-relaxed">{t.summary}</p>}
-      <div className={cn("flex items-center justify-between border-t pt-4", compact ? "mt-4" : "mt-6")}>
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Clock className="size-4" /> {t.hours}
-        </span>
-        {isReady && (
-          <span className="flex items-center gap-1 text-sm font-semibold text-brand">
-            제안서 <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-          </span>
-        )}
-      </div>
-    </>
-  )
-  const cardClass = cn("flex h-full flex-col rounded-2xl border bg-white", compact ? "p-5" : "p-6 md:p-8")
-  return isReady ? (
-    <Link
-      href={bootcampTypeHref(bizKey, t.slug)}
-      className={cn(cardClass, "group transition hover:border-brand/50 hover:shadow-lg hover:shadow-black/5")}
+/** 사업 안의 유형 탭. 유형마다 주소가 따로 있고, 스크롤해도 머리글 아래에 붙어 있습니다. */
+function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
+  const biz = getBootcampBusiness(bizKey)
+  return (
+    <nav
+      aria-label={`${biz.short} 부트캠프 ${bootcamp.typeTabsLabel}`}
+      className="sticky top-[110px] z-30 border-b bg-white/95 backdrop-blur md:top-[118px] lg:top-[73px]"
     >
-      {body}
-    </Link>
-  ) : (
-    <div className={cn(cardClass, "bg-muted/30")}>{body}</div>
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-1 overflow-x-auto px-5 md:px-8">
+        <span className="mr-3 hidden shrink-0 text-sm font-semibold text-muted-foreground sm:block">
+          {biz.short} {bootcamp.typeTabsLabel}
+        </span>
+        {biz.types.map((t) => {
+          const active = t.slug === slug
+          if (t.status !== "ready") {
+            return (
+              <span key={t.slug} className="flex shrink-0 items-center gap-1.5 px-3 py-4 text-[15px] font-medium text-muted-foreground/70">
+                {t.name}
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{t.soonNote ?? "준비 중"}</span>
+              </span>
+            )
+          }
+          return (
+            <Link
+              key={t.slug}
+              href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative shrink-0 px-3 py-4 text-[15px] font-semibold transition-colors",
+                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.name}
+              {active && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand" />}
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+interface BootcampTypeIntroProps {
+  bizKey: BootcampBizKey
+  slug: BootcampTypeSlug
+  title: string
+  description: string
+  facts: readonly { label: string; value: string }[]
+}
+
+/** 유형 소개: 예전 제안서 히어로를 본문 첫 블록으로 (왼쪽 소개, 오른쪽 핵심 숫자) */
+export function BootcampTypeIntro({ bizKey, slug, title, description, facts }: BootcampTypeIntroProps) {
+  const biz = getBootcampBusiness(bizKey)
+  const type = biz.types.find((t) => t.slug === slug)
+  return (
+    <Section id={TYPE_ANCHOR} className="scroll-mt-[165px] md:scroll-mt-[173px] lg:scroll-mt-[128px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-semibold text-brand">
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5">{type?.name}</span>
+            {type?.target}
+          </p>
+          <h2 className="mt-4 text-2xl leading-snug font-bold tracking-tight text-balance md:text-4xl md:leading-tight">
+            <SentenceLines>{title}</SentenceLines>
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            <SentenceLines>{description}</SentenceLines>
+          </p>
+          <Button asChild size="lg" className="mt-7">
+            <Link href={bootcampConsultHref(bizKey, slug)}>
+              {bootcamp.typeConsult} <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+        <dl className="grid grid-cols-2 gap-3">
+          {facts.map((f) => (
+            <div key={f.label} className="rounded-2xl border bg-muted/30 p-5">
+              <dt className="text-sm text-muted-foreground">{f.label}</dt>
+              <dd className="mt-1.5 text-lg leading-snug font-bold md:text-xl">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Section>
   )
 }
 
@@ -82,17 +143,9 @@ export function BootcampBusinessChooser() {
     <div className="grid gap-6 lg:grid-cols-2">
       {bootcampBusinesses.map((b) => (
         <div key={b.key} className="flex flex-col rounded-3xl border bg-muted/30 p-5 md:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-brand">{b.conditions[0].value}</p>
-              <h3 className="mt-1 text-2xl font-bold">{b.name}</h3>
-            </div>
-            <Link
-              href={`/bootcamp/${b.key}`}
-              className="flex shrink-0 items-center gap-1 rounded-full border bg-white px-3 py-1.5 text-sm font-semibold hover:border-brand/50"
-            >
-              사업 안내 <ArrowRight className="size-4" />
-            </Link>
+          <div>
+            <p className="text-sm font-semibold text-brand">{b.conditions[0].value}</p>
+            <h3 className="mt-1 text-2xl font-bold">{b.name}</h3>
           </div>
           <ul className="mt-5 flex flex-1 flex-col gap-3">
             {b.types.map((t) => (
@@ -163,7 +216,6 @@ export function BootcampBizCompare() {
   )
 }
 
-const conditionIcons = [GraduationCap, BadgeCheck, Clock, MonitorPlay]
 
 /** 유형 제안서 상단: 이 사업에서의 운영 조건 + 같은 유형의 다른 사업 바로가기 */
 export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
@@ -178,11 +230,11 @@ export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey
   ].filter(Boolean) as { icon: typeof Building2; label: string; value: string }[]
 
   return (
-    <Section className="py-12 md:py-16">
+    <Section tone="muted" className="py-12 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-brand">{biz.name}</p>
-          <h2 className="mt-1 text-2xl font-bold md:text-3xl">이 사업의 운영 조건</h2>
+          <p className="text-sm font-semibold text-brand">{biz.name} · {type?.name}</p>
+          <h2 className="mt-1 text-2xl font-bold md:text-3xl">이 유형의 운영 조건</h2>
         </div>
         {other && (
           <Link
@@ -193,21 +245,8 @@ export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey
           </Link>
         )}
       </div>
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {biz.conditions.map((c, i) => {
-          const Icon = conditionIcons[i] ?? BadgeCheck
-          return (
-            <div key={c.label} className="rounded-2xl border bg-white p-5">
-              <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Icon className="size-4 text-brand" /> {c.label}
-              </dt>
-              <dd className="mt-2 text-base font-semibold leading-snug">{c.value}</dd>
-            </div>
-          )
-        })}
-      </dl>
       {extra.length > 0 && (
-        <dl className="mt-3 divide-y rounded-2xl border bg-muted/30">
+        <dl className="mt-6 divide-y rounded-2xl border bg-white">
           {extra.map((e) => (
             <div key={e.label} className="grid gap-1 px-5 py-4 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6">
               <dt className="flex items-center gap-2 text-sm font-semibold">

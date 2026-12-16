@@ -1,12 +1,8 @@
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { BootcampCta, BootcampFacts, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
+import { BootcampCta, BootcampLms, BootcampOperations } from "@/components/site/BootcampBlocks"
 import { BootcampTrackDetail, BootcampTrackMatrix } from "@/components/site/BootcampTracks"
-import { BootcampBizConditions, BootcampYouthExtras, bootcampConsultHref } from "@/components/site/bootcamp/BootcampBiz"
-import { PageHero } from "@/components/site/PageHero"
+import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { Button } from "@/components/ui/button"
-import { bootcamp, bootcampAdvanced as ba, getBootcampBusiness, type BootcampBizKey } from "@/content/site"
+import { bootcampAdvanced as ba, type BootcampBizKey } from "@/content/site"
 
 
 interface BootcampAdvancedProposalProps {
@@ -15,19 +11,11 @@ interface BootcampAdvancedProposalProps {
 
 /** 첨단인재형 제안서 본문. 커리큘럼은 같고, 사업별 운영 조건·추가 과정만 달라집니다. */
 export function BootcampAdvancedProposal({ bizKey }: BootcampAdvancedProposalProps) {
-  const biz = getBootcampBusiness(bizKey)
-  const type = biz.types.find((t) => t.slug === "advanced")!
   return (
     <>
-      <PageHero eyebrow={`${biz.name} · ${type.name}`} title={ba.title} description={ba.description}>
-        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-          <Link href={bootcampConsultHref(bizKey, "advanced")}>
-            {bootcamp.consult.label} <ArrowRight />
-          </Link>
-        </Button>
-      </PageHero>
+      <BootcampBizTop bizKey={bizKey} slug="advanced" />
 
-      <BootcampFacts facts={ba.facts} />
+      <BootcampTypeIntro bizKey={bizKey} slug="advanced" title={ba.title} description={ba.description} facts={ba.facts} />
       <BootcampBizConditions bizKey={bizKey} slug="advanced" />
 
       <Section>

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 /** 부트캠프 구역 전용 머리글: 로고 + 부트캠프 메뉴 + 제안 상담 */
 export function BootcampHeader() {
   const pathname = usePathname()
-  const isActive = (href: string) => (href === "/bootcamp" ? pathname === href : pathname.startsWith(href))
+  const isActive = (match: string) => (match === "/bootcamp" ? pathname === match : pathname.startsWith(match))
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink">
@@ -39,7 +39,7 @@ export function BootcampHeader() {
               href={item.href}
               className={cn(
                 "rounded-md px-3 py-2 text-[15px] font-medium transition-colors",
-                isActive(item.href) ? "bg-white/10 text-white" : "text-white/70 hover:text-white",
+                isActive(item.match) ? "bg-white/10 text-white" : "text-white/70 hover:text-white",
               )}
             >
               {item.label}
@@ -63,7 +63,7 @@ export function BootcampHeader() {
             href={item.href}
             className={cn(
               "shrink-0 rounded-md px-3 py-1.5 text-sm font-medium",
-              isActive(item.href) ? "bg-white/10 text-white" : "text-white/70",
+              isActive(item.match) ? "bg-white/10 text-white" : "text-white/70",
             )}
           >
             {item.label}

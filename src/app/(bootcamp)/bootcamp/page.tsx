@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Check } from "lucide-react"
+import { ArrowRight, Check, Handshake } from "lucide-react"
 import { BootcampCta, BootcampLms, BootcampUniversities } from "@/components/site/BootcampBlocks"
 import { BootcampBizCompare, BootcampBusinessChooser } from "@/components/site/bootcamp/BootcampBiz"
 import { PageHero } from "@/components/site/PageHero"
@@ -32,9 +32,34 @@ export default function BootcampHomePage() {
         <BootcampBusinessChooser />
       </Section>
 
-      <Section tone="muted">
+      <Section tone="muted" id="compare">
         <SectionHeader eyebrow="COMPARE" title={bootcamp.compareTitle} description={bootcamp.compareNote} />
         <BootcampBizCompare />
+
+        <div className="mt-10 rounded-2xl border bg-white p-6 md:p-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-brand">PARTNERS</p>
+              <h3 className="mt-1 text-xl font-bold">{bootcamp.companyCommon.title}</h3>
+              <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                {bootcamp.companyCommon.description}
+              </p>
+            </div>
+            <Button asChild variant="outline" className="w-fit shrink-0">
+              <Link href={bootcamp.partnerBand.href}>
+                {bootcamp.companyCommon.cta} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <ul className="mt-6 grid gap-3 md:grid-cols-2">
+            {bootcamp.companyCommon.items.map((c) => (
+              <li key={c} className="flex items-start gap-3 rounded-xl bg-muted/50 p-4">
+                <Handshake className="mt-0.5 size-5 shrink-0 text-brand" />
+                <span className="text-base leading-relaxed">{c}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <Section>
