@@ -19,12 +19,33 @@ export default function BootcampUniversitiesPage() {
       <Section>
         <SectionHeader title={bu.namesTitle} />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {bootcamp.universities.names.map((n) => (
-            <li key={n} className="flex items-center gap-3 rounded-xl border bg-white px-4 py-4 font-semibold">
-              <School className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 break-keep">{n}</span>
-            </li>
-          ))}
+          {bootcamp.universities.names.map((n) => {
+            const logo = bootcamp.universities.logos[n]
+            return (
+              <li
+                key={n}
+                className="flex min-h-24 flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-xl border bg-white px-4 py-5"
+              >
+                {logo ? (
+                  <>
+                    {/* 로고에 학교 이름이 들어 있어 이름은 대체 텍스트로만 둡니다. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- 크기가 제각각인 로고(svg 포함)를 높이만 맞춰 보여 줍니다 */}
+                    <img src={logo.src} alt={n} className="h-9 w-auto max-w-full object-contain md:h-10" />
+                    {logo.campus && (
+                      <span className="shrink-0 rounded-full bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary">
+                        {logo.campus}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="flex items-center gap-2 font-semibold">
+                    <School className="size-5 shrink-0 text-brand" aria-hidden />
+                    <span className="break-keep">{n}</span>
+                  </span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </Section>
       <Section tone="muted">

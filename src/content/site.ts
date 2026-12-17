@@ -1120,6 +1120,17 @@ export const bootcamp = {
       "한양대학교",
       "한양대학교 ERICA",
     ],
+    /** 참여대학 페이지에 보이는 로고 (public/images/universities). campus는 로고 옆에 붙는 캠퍼스 표기 */
+    logos: {
+      가천대학교: { src: "/images/universities/gachon.png" },
+      국립군산대학교: { src: "/images/universities/kunsan.png" },
+      국립창원대학교: { src: "/images/universities/changwon.svg" },
+      아주대학교: { src: "/images/universities/ajou.png" },
+      영남대학교: { src: "/images/universities/yeungnam.png" },
+      조선이공대학교: { src: "/images/universities/cst.png" },
+      한양대학교: { src: "/images/universities/hanyang.png", campus: "서울캠퍼스" },
+      "한양대학교 ERICA": { src: "/images/universities/hanyang.png", campus: "ERICA캠퍼스" },
+    } as Record<string, { src: string; campus?: string }>,
   },
   partnerBand: {
     title: "수료생 인턴과 기업 과제를 함께할 기업·기관을 모으고 있습니다",
