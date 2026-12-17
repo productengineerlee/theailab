@@ -304,3 +304,50 @@ export interface PartnerApplication {
   status: PartnerStatus
   adminMemo: string | null
 }
+
+/* ───────────── 부트캠프 참여기업 목록 (camp /companies) ───────────── */
+
+export interface BootcampCompany {
+  id: string
+  name: string
+  /** bootcampPartner.orgTypes의 value (large, mid, small, public, research, other) */
+  orgType: string
+  industry: string | null
+  region: string | null
+  description: string
+  ways: PartnerWay[]
+  /** 관심 직무·분야 */
+  roles: string[]
+  logoUrl: string | null
+  url: string | null
+  /** 예시(가상) 기업. 화면에 '예시' 배지가 붙고, 예시 표시를 끄면 목록에서 빠집니다. */
+  isSample: boolean
+  isPublished: boolean
+  sortOrder: number
+}
+
+/* ───────────── 참여대학 운영 사례 (camp /universities) ───────────── */
+
+/** 운영 사례의 사업·유형 (상담 양식의 값 중 실제 운영 유형만) */
+export const BOOTCAMP_COHORT_PICKS = ["hightech:advanced", "hightech:practical", "hightech:problem", "youth:advanced", "youth:practical"] as const
+
+export interface BootcampCohort {
+  id: string
+  slug: string
+  university: string
+  /** 회차 이름. 예: 2026 여름 계절학기 */
+  term: string
+  picks: string[]
+  periodStart: string | null
+  periodEnd: string | null
+  targetGroup: string | null
+  participants: number | null
+  hours: number | null
+  certificates: string[]
+  summary: string
+  curriculum: CurriculumRow[]
+  photos: string[]
+  outputs: CaseOutput[]
+  isPublished: boolean
+  sortOrder: number
+}

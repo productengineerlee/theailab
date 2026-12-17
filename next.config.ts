@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       // 사업 첫 화면은 없애고 첫 유형 제안서로 바로 보냅니다. (나중에 되살릴 수 있게 임시 이동)
       { source: "/bootcamp/hightech", destination: "/bootcamp/hightech/advanced", permanent: false },
       { source: "/bootcamp/youth", destination: "/bootcamp/youth/advanced", permanent: false },
+      // 참여 신청서는 참여기업 아래로 옮겼습니다.
+      { source: "/bootcamp/partner", destination: "/bootcamp/companies/apply", permanent: true },
     ]
   },
   experimental: {

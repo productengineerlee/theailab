@@ -1,9 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache"
-import { seedCases, seedExperts, seedJobs, seedPress, seedShowcases, seedStats } from "@/content/seed"
-import { toCase, toExpert, toJob, toPress, toShowcase, toStat } from "@/lib/mappers"
+import { seedBootcampCompanies, seedCases, seedExperts, seedJobs, seedPress, seedShowcases, seedStats } from "@/content/seed"
+import { toBootcampCohort, toBootcampCompany, toCase, toExpert, toJob, toPress, toShowcase, toStat } from "@/lib/mappers"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import type { CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
+import type { BootcampCohort, BootcampCompany, CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * 공개 페이지용 데이터 읽기.
@@ -18,6 +18,8 @@ export const TAGS = {
   experts: "experts",
   press: "press",
   jobs: "jobs",
+  bootcampCompanies: "bootcamp-companies",
+  bootcampCohorts: "bootcamp-cohorts",
 } as const
 
 export async function getPublishedCases(): Promise<CaseStudy[]> {
@@ -156,4 +158,57 @@ export async function getPublishedJobs(): Promise<JobPosting[]> {
 export async function getJobBySlug(slug: string): Promise<JobPosting | null> {
   const jobs = await getPublishedJobs()
   return jobs.find((j) => j.slug === slug) ?? null
+}
+
+/** 예시 표시를 끄면(오픈 시) 예시(가상) 기업은 목록에서 뺍니다. */
+const showSamples = process.env.NEXT_PUBLIC_SHOW_DRAFT_MARKS !== "false"
+
+/** 부트캠프 참여기업 목록 (camp /companies) */
+export async function getPublishedBootcampCompanies(): Promise<BootcampCompany[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.bootcampCompanies)
+
+  const list = isSupabaseConfigured ? await loadBootcampCompanies() : seedBootcampCompanies
+  return showSamples ? list : list.filter((c) => !c.isSample)
+}
+
+async function loadBootcampCompanies(): Promise<BootcampCompany[]> {
+  const { data, error } = await createPublicClient()
+    .from("bootcamp_companies")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+  if (error) {
+    console.error("[getPublishedBootcampCompanies]", error.message)
+    return []
+  }
+  return data.map(toBootcampCompany)
+}
+
+/** 참여대학 운영 사례 (camp /universities). 최근 운영 순 */
+export async function getPublishedBootcampCohorts(): Promise<BootcampCohort[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.bootcampCohorts)
+
+  if (!isSupabaseConfigured) return []
+
+  const { data, error } = await createPublicClient()
+    .from("bootcamp_cohorts")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("period_start", { ascending: false, nullsFirst: false })
+
+  if (error) {
+    console.error("[getPublishedBootcampCohorts]", error.message)
+    return []
+  }
+  return data.map(toBootcampCohort)
+}
+
+export async function getBootcampCohortBySlug(slug: string): Promise<BootcampCohort | null> {
+  const list = await getPublishedBootcampCohorts()
+  return list.find((c) => c.slug === slug) ?? null
 }

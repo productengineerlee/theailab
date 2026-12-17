@@ -59,17 +59,28 @@ export function BootcampHeader() {
       </div>
 
       {/* 모바일·태블릿: 메뉴를 펼친 채 둘째 줄에 둡니다. */}
-      <nav className="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-1.5 lg:hidden" aria-label="부트캠프 모바일 메뉴">
+      <nav
+        className="flex gap-0.5 overflow-x-auto border-t border-white/10 px-2 py-1.5 sm:gap-1 sm:px-3 lg:hidden"
+        aria-label="부트캠프 모바일 메뉴"
+      >
         {bootcamp.nav.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              "shrink-0 rounded-md px-3 py-1.5 text-sm font-medium",
+              "shrink-0 rounded-md px-2.5 py-1.5 text-sm font-medium sm:px-3",
               isActive(item.match) ? "bg-white/10 text-white" : "text-white/70",
             )}
           >
-            {item.label}
+            {/* 좁은 화면에서는 '부트캠프 홈'을 '홈'으로 줄여 다섯 메뉴가 한 줄에 들어가게 합니다. */}
+            {"mobileLabel" in item ? (
+              <>
+                <span className="sm:hidden">{item.mobileLabel}</span>
+                <span className="hidden sm:inline">{item.label}</span>
+              </>
+            ) : (
+              item.label
+            )}
           </Link>
         ))}
       </nav>

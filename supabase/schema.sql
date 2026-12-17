@@ -367,6 +367,92 @@ drop policy if exists "partner_applications: 관리자 삭제" on public.partner
 create policy "partner_applications: 관리자 삭제" on public.partner_applications
   for delete to authenticated using (public.is_admin());
 
+-- ───────────── 부트캠프 참여기업 목록 (camp /companies) ─────────────
+-- 신청서(partner_applications)와 별개로, 사이트에 보여 줄 기업 목록입니다.
+create table if not exists public.bootcamp_companies (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null check (char_length(name) between 1 and 100),
+  org_type     text not null default 'other' check (org_type in ('large', 'mid', 'small', 'public', 'research', 'other')),
+  industry     text,
+  region       text,
+  description  text not null default '',
+  ways         text[] not null default '{}' check (ways <@ array['intern', 'problem', 'mentor', 'hiring']),
+  roles        text[] not null default '{}',
+  logo_url     text,
+  url          text,
+  is_sample    boolean not null default false, -- 예시(가상) 기업
+  is_published boolean not null default false,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+drop trigger if exists bootcamp_companies_updated_at on public.bootcamp_companies;
+create trigger bootcamp_companies_updated_at before update on public.bootcamp_companies
+  for each row execute function public.set_updated_at();
+
+alter table public.bootcamp_companies enable row level security;
+
+drop policy if exists "bootcamp_companies: 공개 항목 조회" on public.bootcamp_companies;
+create policy "bootcamp_companies: 공개 항목 조회" on public.bootcamp_companies
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "bootcamp_companies: 관리자 전체 권한" on public.bootcamp_companies;
+create policy "bootcamp_companies: 관리자 전체 권한" on public.bootcamp_companies
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 예시(가상) 기업. 표가 비어 있을 때만 넣습니다. 실제 기업이 생기면 관리자 화면에서 지우거나 비공개로 돌리세요.
+insert into public.bootcamp_companies (name, org_type, industry, region, description, ways, roles, is_sample, is_published, sort_order)
+select * from (values
+  ('누리온데이터', 'small', 'IT·소프트웨어', '서울', '데이터 분석·시각화 서비스를 만드는 기업입니다. 수료생과 함께 고객사 데이터 대시보드를 만듭니다.', array['intern', 'problem'], array['데이터 분석', 'BI 대시보드'], true, true, 10),
+  ('한결스마트팩토리', 'mid', '제조', '경기', '제조 공정 데이터로 품질을 예측합니다. 불량 예측 과제를 문제해결형 과제로 제시합니다.', array['intern', 'problem', 'mentor'], array['품질 데이터 분석', '설비 예지보전'], true, true, 20),
+  ('마루바이오헬스', 'small', '바이오', '대전', '임상·연구 데이터 정리를 자동화합니다. 캡스톤 멘토로 참여합니다.', array['problem', 'mentor'], array['바이오 데이터', '문서 자동화'], true, true, 30),
+  ('다솜핀테크랩', 'small', '금융', '서울', '고객 상담 챗봇과 리스크 분석 서비스를 운영합니다. 우수 수료생 채용을 검토합니다.', array['intern', 'hiring'], array['금융 데이터 분석', 'LLM 서비스 기획'], true, true, 40),
+  ('시온커머스', 'mid', '유통·커머스', '부산', '온라인 리뷰 분석과 마케팅 자동화를 합니다. 마케팅 직무 인턴을 받습니다.', array['intern', 'problem'], array['마케팅 데이터', '콘텐츠 생성'], true, true, 50),
+  ('하람모빌리티', 'small', '미래차', '울산', '차량 센서 데이터로 이상을 탐지합니다. 센서 데이터 과제와 멘토링을 제공합니다.', array['problem', 'mentor'], array['센서 데이터', '이상 탐지'], true, true, 60),
+  ('소담에듀테크', 'small', 'IT·소프트웨어', '광주', '학습 데이터를 활용한 AI 튜터를 만듭니다. 교육 서비스 운영 직무를 채용합니다.', array['intern', 'hiring'], array['교육 콘텐츠', 'AI 서비스 운영'], true, true, 70),
+  ('가온복지재단', 'other', '공공·행정', '대구', '복지 상담 기록 요약과 행정 문서 자동화를 시도합니다. 사회복지 분야 과제를 제시합니다.', array['problem', 'mentor'], array['사회복지 행정', '문서 요약'], true, true, 80)
+) as v(name, org_type, industry, region, description, ways, roles, is_sample, is_published, sort_order)
+where not exists (select 1 from public.bootcamp_companies);
+
+-- ───────────── 참여대학 운영 사례 (camp /universities) ─────────────
+-- 대학별·회차별로 한 건씩. 사진·결과물은 media 저장소(공개)에 올립니다.
+create table if not exists public.bootcamp_cohorts (
+  id            uuid primary key default gen_random_uuid(),
+  slug          text not null unique check (slug ~ '^[a-z0-9-]+$'),
+  university    text not null check (char_length(university) between 1 and 100),
+  term          text not null check (char_length(term) between 1 and 100),
+  picks         text[] not null default '{}' check (picks <@ array['hightech:advanced', 'hightech:practical', 'hightech:problem', 'youth:advanced', 'youth:practical']),
+  period_start  date,
+  period_end    date,
+  target_group  text,
+  participants  integer,
+  hours         numeric,
+  certificates  text[] not null default '{}',
+  summary       text not null,
+  curriculum    jsonb not null default '[]',  -- [{session, time, topic, content}]
+  photo_urls    text[] not null default '{}',
+  output_items  jsonb not null default '[]',  -- [{title, description, url, isFile}]
+  is_published  boolean not null default false,
+  sort_order    integer not null default 0,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+drop trigger if exists bootcamp_cohorts_updated_at on public.bootcamp_cohorts;
+create trigger bootcamp_cohorts_updated_at before update on public.bootcamp_cohorts
+  for each row execute function public.set_updated_at();
+
+alter table public.bootcamp_cohorts enable row level security;
+
+drop policy if exists "bootcamp_cohorts: 공개 항목 조회" on public.bootcamp_cohorts;
+create policy "bootcamp_cohorts: 공개 항목 조회" on public.bootcamp_cohorts
+  for select to anon, authenticated using (is_published or public.is_admin());
+
+drop policy if exists "bootcamp_cohorts: 관리자 전체 권한" on public.bootcamp_cohorts;
+create policy "bootcamp_cohorts: 관리자 전체 권한" on public.bootcamp_cohorts
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ───────────── 이미지 저장소 ─────────────
 insert into storage.buckets (id, name, public)
 values ('media', 'media', true)

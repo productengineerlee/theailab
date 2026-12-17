@@ -1,4 +1,4 @@
-import type { CaseStudy, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
+import type { BootcampCompany, CaseStudy, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * Supabase가 연결되지 않았을 때 보여 줄 예시 데이터입니다.
@@ -356,4 +356,16 @@ export const seedJobs: JobPosting[] = [
     isSample: true,
     sortOrder: 2,
   },
+]
+
+/** 부트캠프 참여기업 예시 (가상 기업, 실존 기업 아님). Supabase가 없을 때 보이고, DB에도 같은 값을 넣습니다. */
+export const seedBootcampCompanies: BootcampCompany[] = [
+  { id: "sample-company-1", name: "누리온데이터", orgType: "small", industry: "IT·소프트웨어", region: "서울", description: "데이터 분석·시각화 서비스를 만드는 기업입니다. 수료생과 함께 고객사 데이터 대시보드를 만듭니다.", ways: ["intern", "problem"], roles: ["데이터 분석", "BI 대시보드"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 10 },
+  { id: "sample-company-2", name: "한결스마트팩토리", orgType: "mid", industry: "제조", region: "경기", description: "제조 공정 데이터로 품질을 예측합니다. 불량 예측 과제를 문제해결형 과제로 제시합니다.", ways: ["intern", "problem", "mentor"], roles: ["품질 데이터 분석", "설비 예지보전"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 20 },
+  { id: "sample-company-3", name: "마루바이오헬스", orgType: "small", industry: "바이오", region: "대전", description: "임상·연구 데이터 정리를 자동화합니다. 캡스톤 멘토로 참여합니다.", ways: ["problem", "mentor"], roles: ["바이오 데이터", "문서 자동화"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 30 },
+  { id: "sample-company-4", name: "다솜핀테크랩", orgType: "small", industry: "금융", region: "서울", description: "고객 상담 챗봇과 리스크 분석 서비스를 운영합니다. 우수 수료생 채용을 검토합니다.", ways: ["intern", "hiring"], roles: ["금융 데이터 분석", "LLM 서비스 기획"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 40 },
+  { id: "sample-company-5", name: "시온커머스", orgType: "mid", industry: "유통·커머스", region: "부산", description: "온라인 리뷰 분석과 마케팅 자동화를 합니다. 마케팅 직무 인턴을 받습니다.", ways: ["intern", "problem"], roles: ["마케팅 데이터", "콘텐츠 생성"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 50 },
+  { id: "sample-company-6", name: "하람모빌리티", orgType: "small", industry: "미래차", region: "울산", description: "차량 센서 데이터로 이상을 탐지합니다. 센서 데이터 과제와 멘토링을 제공합니다.", ways: ["problem", "mentor"], roles: ["센서 데이터", "이상 탐지"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 60 },
+  { id: "sample-company-7", name: "소담에듀테크", orgType: "small", industry: "IT·소프트웨어", region: "광주", description: "학습 데이터를 활용한 AI 튜터를 만듭니다. 교육 서비스 운영 직무를 채용합니다.", ways: ["intern", "hiring"], roles: ["교육 콘텐츠", "AI 서비스 운영"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 70 },
+  { id: "sample-company-8", name: "가온복지재단", orgType: "other", industry: "공공·행정", region: "대구", description: "복지 상담 기록 요약과 행정 문서 자동화를 시도합니다. 사회복지 분야 과제를 제시합니다.", ways: ["problem", "mentor"], roles: ["사회복지 행정", "문서 요약"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 80 },
 ]

@@ -1043,10 +1043,11 @@ export const bootcamp = {
   },
   nav: [
     // href는 camp 서브도메인이 켜지면 그 주소로 바뀝니다(src/lib/subsites.ts). match: 이 경로로 시작하는 페이지에서 메뉴를 선택된 상태로 보여 줍니다.
-    { href: subsiteHref("/bootcamp"), match: "/bootcamp", label: "부트캠프 홈" },
+    { href: subsiteHref("/bootcamp"), match: "/bootcamp", label: "부트캠프 홈", mobileLabel: "홈" },
     { href: subsiteHref("/bootcamp/hightech/advanced"), match: "/bootcamp/hightech", label: "첨단산업" },
     { href: subsiteHref("/bootcamp/youth/advanced"), match: "/bootcamp/youth", label: "청년도약" },
-    { href: subsiteHref("/bootcamp/partner"), match: "/bootcamp/partner", label: "기업·기관 참여" },
+    { href: subsiteHref("/bootcamp/universities"), match: "/bootcamp/universities", label: "참여대학" },
+    { href: subsiteHref("/bootcamp/companies"), match: "/bootcamp/companies", label: "참여기업" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: subsiteHref("/bootcamp/consult") },
   programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
@@ -1124,7 +1125,7 @@ export const bootcamp = {
     title: "수료생 인턴과 기업 과제를 함께할 기업·기관을 모으고 있습니다",
     body: "인턴 수용, 문제해결형 과제 제시, 캡스톤 멘토·심사로 참여하실 수 있습니다.",
     cta: "기업·기관 참여 신청",
-    href: subsiteHref("/bootcamp/partner"),
+    href: subsiteHref("/bootcamp/companies/apply"),
   },
   ctaTitle: "우리 대학에 맞는 부트캠프 구성을 제안받아 보세요",
   ctaBody: "사업 유형, 예산, 학사 일정, 학생 수준을 알려 주시면 과목 단위로 조합한 제안서와 상세 견적을 드립니다.",
@@ -1593,5 +1594,56 @@ export const bootcampConsult = {
     title: "부트캠프 상담 요청이 접수되었습니다",
     body: "담당자가 1영업일 안에 연락드리겠습니다. 그동안 유형별 제안서를 둘러보세요.",
     cta: "부트캠프 홈으로",
+  },
+}
+
+/** 부트캠프 참여기업 목록 (camp /companies) */
+export const bootcampCompanies = {
+  hero: {
+    eyebrow: "참여기업",
+    title: "수료생과 함께하는\n기업·기관",
+    description:
+      "인턴 수용, 문제해결형 과제 제시, 캡스톤 멘토·심사, 채용 연계로 대학 AI 부트캠프에 참여하는 기업·기관입니다.",
+  },
+  apply: { label: "참여 신청", href: subsiteHref("/bootcamp/companies/apply") },
+  listTitle: "참여 기업·기관",
+  sampleNote: "지금 보이는 기업은 화면 구성을 보여 드리기 위한 가상 예시입니다.",
+  empty: "참여 기업·기관을 모으고 있습니다. 첫 참여 기업이 되어 주세요.",
+  waysLabel: "참여 방식",
+  rolesLabel: "관심 직무",
+  band: {
+    title: "우리 회사도 참여할 수 있을까요?",
+    body: "한 번 신청하시면 맞는 대학과 과정에 연결해 드립니다. 인턴 수용, 과제 제시, 멘토·심사 중 하나만 하셔도 됩니다.",
+  },
+  backToList: "참여기업 목록",
+}
+
+/** 참여대학과 운영 사례 (camp /universities) */
+export const bootcampUniversities = {
+  hero: {
+    eyebrow: "참여대학",
+    title: "더에이아이랩과 함께\nAI 부트캠프를 운영한 대학",
+    description: "대학마다 기간 동안 어떤 교육을 했는지, 현장 사진과 학생 결과물로 보여 드립니다.",
+  },
+  namesTitle: "함께한 대학",
+  casesTitle: "운영 사례",
+  casesDescription: "대학·회차별 교육 일정과 현장, 결과물을 볼 수 있습니다.",
+  casesEmpty: "운영 사례를 정리하고 있습니다. 곧 대학별 교육 현장과 결과물을 보여 드리겠습니다.",
+  detail: {
+    back: "운영 사례 목록",
+    overview: "교육 개요",
+    schedule: "교육 일정",
+    photos: "교육 현장",
+    outputs: "학생 결과물",
+    consult: "우리 대학도 상담받기",
+    consultBody: "사업 유형과 학사 일정을 알려 주시면 맞는 구성을 제안해 드립니다.",
+  },
+  facts: {
+    period: "기간",
+    program: "사업·유형",
+    target: "대상",
+    participants: "인원",
+    hours: "교육 시간",
+    certificates: "자격 과정",
   },
 }

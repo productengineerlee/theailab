@@ -7,7 +7,7 @@ import { TAGS } from "@/lib/data"
 import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/env"
 import { createSessionClient } from "@/lib/supabase/server"
 import { checkUpload, fileExt, MEDIA_BUCKET } from "@/lib/upload"
-import type { CaseOutput, CaseType, ClientType, CurriculumRow, EmploymentType, ExpertArea, InquiryStatus, PartnerStatus } from "@/lib/types"
+import { BOOTCAMP_COHORT_PICKS, type CaseOutput, type CaseType, type ClientType, type CurriculumRow, type EmploymentType, type ExpertArea, type InquiryStatus, type PartnerStatus } from "@/lib/types"
 
 export interface FormState {
   status: "idle" | "success" | "error"
@@ -479,4 +479,133 @@ export async function saveStats(_prev: FormState, fd: FormData): Promise<FormSta
 
   updateTag(TAGS.stats)
   return { status: "success", message: "저장했습니다. 사이트에 바로 반영됩니다." }
+}
+
+/* ───────────── 부트캠프 참여기업 목록 ───────────── */
+
+const COMPANY_WAYS = ["intern", "problem", "mentor", "hiring"]
+const ORG_TYPES = ["large", "mid", "small", "public", "research", "other"]
+const commaList = (fd: FormData, key: string) =>
+  text(fd, key)
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+
+export async function saveBootcampCompany(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  if (!text(fd, "name") || !text(fd, "description")) {
+    return { status: "error", message: "기업명과 소개는 필수입니다." }
+  }
+  const url = textOrNull(fd, "url")
+  if (url && !/^https?:\/\//.test(url)) return { status: "error", message: "홈페이지는 http:// 또는 https://로 시작해야 합니다." }
+  const orgType = text(fd, "orgType")
+
+  let logoUrl: string | null
+  try {
+    logoUrl = (await uploadImage(supabase, fd.get("logoFile"), "logos")) ?? textOrNull(fd, "logoUrl")
+  } catch (e) {
+    return { status: "error", message: (e as Error).message }
+  }
+
+  const row = {
+    name: text(fd, "name"),
+    org_type: ORG_TYPES.includes(orgType) ? orgType : "other",
+    industry: textOrNull(fd, "industry"),
+    region: textOrNull(fd, "region"),
+    description: text(fd, "description"),
+    ways: fd.getAll("ways").map(String).filter((w) => COMPANY_WAYS.includes(w)),
+    roles: commaList(fd, "roles"),
+    logo_url: logoUrl,
+    url,
+    is_sample: fd.get("isSample") === "on",
+    is_published: fd.get("isPublished") === "on",
+    sort_order: numOrNull(fd, "sortOrder") ?? 0,
+  }
+  const { error } = id
+    ? await supabase.from("bootcamp_companies").update(row).eq("id", id)
+    : await supabase.from("bootcamp_companies").insert(row)
+  if (error) return { status: "error", message: error.message }
+
+  updateTag(TAGS.bootcampCompanies)
+  redirect("/admin/bootcamp-companies")
+}
+
+export async function deleteBootcampCompany(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("bootcamp_companies").delete().eq("id", id)
+  updateTag(TAGS.bootcampCompanies)
+  redirect("/admin/bootcamp-companies")
+}
+
+/* ───────────── 참여대학 운영 사례 ───────────── */
+
+export async function saveBootcampCohort(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+
+  const slug = text(fd, "slug").toLowerCase()
+  if (!text(fd, "university") || !text(fd, "term") || !text(fd, "summary")) {
+    return { status: "error", message: "대학명, 회차, 교육 요약은 필수입니다." }
+  }
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    return { status: "error", message: "주소(slug)는 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다." }
+  }
+  const allowed: readonly string[] = BOOTCAMP_COHORT_PICKS
+  const picks = BOOTCAMP_COHORT_PICKS.filter((p) => fd.getAll("picks").map(String).includes(p))
+  if (fd.getAll("picks").some((p) => !allowed.includes(String(p)))) {
+    return { status: "error", message: "사업·유형 값이 올바르지 않습니다." }
+  }
+
+  let outputs: CaseOutput[]
+  const photos = all(fd, "photos").filter(Boolean)
+  try {
+    const newPhotos = fd
+      .getAll("photoFiles")
+      .filter((f) => (typeof f === "string" ? f.trim() !== "" : f instanceof File && f.size > 0))
+    if (photos.length + newPhotos.length > MAX_PHOTOS) {
+      return { status: "error", message: `현장 사진은 ${MAX_PHOTOS}장까지 올릴 수 있습니다.` }
+    }
+    for (const f of newPhotos) {
+      const url = await uploadImage(supabase, f, "photos")
+      if (url) photos.push(url)
+    }
+    outputs = await readOutputs(supabase, fd)
+  } catch (e) {
+    return { status: "error", message: (e as Error).message }
+  }
+
+  const row = {
+    slug,
+    university: text(fd, "university"),
+    term: text(fd, "term"),
+    picks,
+    period_start: textOrNull(fd, "periodStart"),
+    period_end: textOrNull(fd, "periodEnd"),
+    target_group: textOrNull(fd, "targetGroup"),
+    participants: numOrNull(fd, "participants"),
+    hours: numOrNull(fd, "hours"),
+    certificates: commaList(fd, "certificates"),
+    summary: text(fd, "summary"),
+    curriculum: readCurriculum(fd),
+    photo_urls: photos,
+    output_items: outputs,
+    is_published: fd.get("isPublished") === "on",
+    sort_order: numOrNull(fd, "sortOrder") ?? 0,
+  }
+
+  const { error } = id
+    ? await supabase.from("bootcamp_cohorts").update(row).eq("id", id)
+    : await supabase.from("bootcamp_cohorts").insert(row)
+  if (error) {
+    const dup = error.code === "23505"
+    return { status: "error", message: dup ? "같은 주소(slug)를 쓰는 운영 사례가 이미 있습니다." : error.message }
+  }
+  updateTag(TAGS.bootcampCohorts)
+  redirect("/admin/bootcamp-cohorts")
+}
+
+export async function deleteBootcampCohort(id: string) {
+  const { supabase } = await requireAdmin()
+  await supabase.from("bootcamp_cohorts").delete().eq("id", id)
+  updateTag(TAGS.bootcampCohorts)
+  redirect("/admin/bootcamp-cohorts")
 }

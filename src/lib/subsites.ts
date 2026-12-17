@@ -26,8 +26,8 @@ export const SUBSITES: readonly Subsite[] = [
     key: "camp",
     basePath: "/bootcamp",
     origin: clean(process.env.NEXT_PUBLIC_CAMP_ORIGIN),
-    routes: ["hightech", "youth", "consult", "partner"],
-    aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced" },
+    routes: ["hightech", "youth", "consult", "universities", "companies", "partner"],
+    aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced", "/partner": "/companies/apply" },
   },
   // 고등학생 과정을 만들면 주석을 풀고 src/app/(high)/high 아래에 페이지를 둡니다.
   // {

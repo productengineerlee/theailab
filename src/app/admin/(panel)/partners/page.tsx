@@ -154,7 +154,7 @@ export default function AdminPartnersPage({ searchParams }: PageProps<"/admin/pa
   return (
     <>
       <AdminPageHeader
-        title="부트캠프 참여 기업"
+        title="참여기업 신청"
         description="부트캠프 인턴 수용·문제 제시 등 기업·기관 참여 신청입니다."
         actions={
           <Button asChild variant="outline">

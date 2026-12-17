@@ -33,13 +33,26 @@ function fileName(url: string) {
 
 const emptyRow: CurriculumRow = { session: "", time: "", topic: "", content: "" }
 
-export function CurriculumEditor({ initial }: { initial: CurriculumRow[] }) {
+interface CurriculumEditorProps {
+  initial: CurriculumRow[]
+  title?: string
+  description?: string
+  /** 구분·시간 칸 예시 */
+  placeholders?: { session: string; time: string }
+}
+
+export function CurriculumEditor({
+  initial,
+  title = "과정 구성표",
+  description = "상세 페이지에 표로 보입니다. 비워 둔 줄은 저장하지 않습니다.",
+  placeholders = { session: "1일차", time: "3시간" },
+}: CurriculumEditorProps) {
   const { rows, add, remove } = useRows(initial, emptyRow)
   return (
     <Card>
       <CardHeader>
-        <CardTitle>과정 구성표</CardTitle>
-        <CardDescription>상세 페이지에 표로 보입니다. 비워 둔 줄은 저장하지 않습니다.</CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="hidden grid-cols-[6rem_6rem_1fr_1.4fr_2.25rem] gap-2 px-1 text-xs font-medium text-muted-foreground md:grid">
@@ -50,8 +63,8 @@ export function CurriculumEditor({ initial }: { initial: CurriculumRow[] }) {
         </div>
         {rows.map(({ key, value }, i) => (
           <div key={key} className="grid gap-2 rounded-lg border p-3 md:grid-cols-[6rem_6rem_1fr_1.4fr_2.25rem] md:border-0 md:p-0">
-            <Input name="curSession" defaultValue={value.session} placeholder="1일차" aria-label={`${i + 1}행 구분`} />
-            <Input name="curTime" defaultValue={value.time} placeholder="3시간" aria-label={`${i + 1}행 시간`} />
+            <Input name="curSession" defaultValue={value.session} placeholder={placeholders.session} aria-label={`${i + 1}행 구분`} />
+            <Input name="curTime" defaultValue={value.time} placeholder={placeholders.time} aria-label={`${i + 1}행 시간`} />
             <Input name="curTopic" defaultValue={value.topic} placeholder="AI 에이전트 원리" aria-label={`${i + 1}행 주제`} />
             <Input name="curContent" defaultValue={value.content} placeholder="세부 내용" aria-label={`${i + 1}행 세부 내용`} />
             <Button type="button" variant="ghost" size="icon" onClick={() => remove(key)} aria-label={`${i + 1}행 삭제`}>

@@ -1,4 +1,6 @@
 import type {
+  BootcampCohort,
+  BootcampCompany,
   CaseOutput,
   CaseStudy,
   CurriculumRow,
@@ -236,5 +238,47 @@ export function toPartnerApplication(r: Row): PartnerApplication {
     discloseName: r.disclose_name === true,
     status: r.status as PartnerApplication["status"],
     adminMemo: strOrNull(r.admin_memo),
+  }
+}
+
+const WAYS = ["intern", "problem", "mentor", "hiring"] as const
+
+export function toBootcampCompany(r: Row): BootcampCompany {
+  return {
+    id: str(r.id),
+    name: str(r.name),
+    orgType: str(r.org_type) || "other",
+    industry: strOrNull(r.industry),
+    region: strOrNull(r.region),
+    description: str(r.description),
+    ways: strArr(r.ways).filter((w): w is BootcampCompany["ways"][number] => (WAYS as readonly string[]).includes(w)),
+    roles: strArr(r.roles),
+    logoUrl: strOrNull(r.logo_url),
+    url: strOrNull(r.url),
+    isSample: Boolean(r.is_sample),
+    isPublished: Boolean(r.is_published),
+    sortOrder: Number(r.sort_order ?? 0),
+  }
+}
+
+export function toBootcampCohort(r: Row): BootcampCohort {
+  return {
+    id: str(r.id),
+    slug: str(r.slug),
+    university: str(r.university),
+    term: str(r.term),
+    picks: strArr(r.picks),
+    periodStart: strOrNull(r.period_start),
+    periodEnd: strOrNull(r.period_end),
+    targetGroup: strOrNull(r.target_group),
+    participants: numOrNull(r.participants),
+    hours: numOrNull(r.hours),
+    certificates: strArr(r.certificates),
+    summary: str(r.summary),
+    curriculum: toCurriculum(r.curriculum),
+    photos: strArr(r.photo_urls),
+    outputs: toOutputs(r.output_items, []),
+    isPublished: Boolean(r.is_published),
+    sortOrder: Number(r.sort_order ?? 0),
   }
 }
