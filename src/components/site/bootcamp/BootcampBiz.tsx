@@ -57,10 +57,12 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
   return (
     <nav
       aria-label={`${biz.short} 부트캠프 ${bootcamp.typeTabsLabel}`}
-      className="sticky top-[110px] z-30 border-b bg-white/95 backdrop-blur md:top-[118px] lg:top-[73px]"
+      className="sticky top-[110px] z-30 border-y border-brand/15 bg-brand-soft/95 shadow-sm backdrop-blur md:top-[118px] lg:top-[73px]"
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-1 overflow-x-auto px-5 md:px-8">
-        <span className="mr-3 hidden shrink-0 text-sm font-semibold text-muted-foreground sm:block">
+      {/* 높이 64px. 바꾸면 아래 유형 소개(TYPE_ANCHOR)의 scroll-mt도 함께 맞춥니다. */}
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 overflow-x-auto px-5 md:px-8">
+        <span className="mr-2 hidden shrink-0 items-center gap-1.5 text-sm font-bold text-brand sm:flex">
+          <FolderKanban className="size-4" />
           {biz.short} {bootcamp.typeTabsLabel}
         </span>
         {biz.types.map((t) => {
@@ -71,9 +73,10 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
                 key={t.slug}
                 aria-disabled="true"
                 title={t.soonNote ?? bootcamp.soonLabel}
-                className="shrink-0 cursor-not-allowed px-3 py-4 text-[15px] font-semibold text-muted-foreground/40 select-none"
+                className="flex h-10 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 px-4 text-[15px] font-semibold text-muted-foreground/60 select-none"
               >
                 {t.name}
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium">{bootcamp.soonShort}</span>
               </span>
             )
           }
@@ -83,12 +86,13 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
               href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative shrink-0 px-3 py-4 text-[15px] font-semibold transition-colors",
-                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                "flex h-10 shrink-0 items-center rounded-full px-5 text-[15px] font-bold transition-all",
+                active
+                  ? "bg-brand text-white shadow-md shadow-brand/30"
+                  : "border border-brand/20 bg-white text-foreground/80 hover:border-brand/50 hover:text-brand",
               )}
             >
               {t.name}
-              {active && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand" />}
             </Link>
           )
         })}
@@ -120,7 +124,7 @@ export function BootcampTypeIntro({ bizKey, slug, title, description, facts, chi
   const found = biz.types.find((t) => t.slug === slug)
   const type = found && { ...found, ...overrides }
   return (
-    <Section id={TYPE_ANCHOR} className="scroll-mt-[165px] md:scroll-mt-[173px] lg:scroll-mt-[128px]">
+    <Section id={TYPE_ANCHOR} className="scroll-mt-[175px] md:scroll-mt-[183px] lg:scroll-mt-[138px]">
       {children}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         <div>

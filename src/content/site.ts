@@ -1067,6 +1067,7 @@ export const bootcamp = {
   },
   /** 제안서 상단 유형 탭 */
   typeTabsLabel: "유형",
+  soonShort: "준비 중",
   typeConsult: "이 유형으로 상담",
   whyTitle: "대학이 더에이아이랩을 선택하는 이유",
   why: [
