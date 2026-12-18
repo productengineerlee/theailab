@@ -195,8 +195,9 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
         <SectionHeader eyebrow="STEP 2" title={bp.tracksTitle} description={bp.tracksDescription} />
         <Tabs defaultValue={bp.tracks[0].key}>
           <TabsList className="mb-6 h-auto flex-wrap">
-            {bp.tracks.map((t) => (
+            {bp.tracks.map((t, i) => (
               <TabsTrigger key={t.key} value={t.key} className="px-4">
+                <span className="font-bold">[트랙{String.fromCharCode(65 + i)}]</span>
                 {t.name}
               </TabsTrigger>
             ))}
