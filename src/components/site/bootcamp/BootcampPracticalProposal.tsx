@@ -1,15 +1,39 @@
 import Link from "next/link"
-import { ArrowRight, Award, Briefcase, ChevronRight, ClipboardList, FileCheck2, Layers, Megaphone, Users } from "lucide-react"
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  ChevronRight,
+  ClipboardList,
+  FileCheck2,
+  Layers,
+  Leaf,
+  type LucideIcon,
+  Megaphone,
+  Rocket,
+  Scale,
+  ShieldCheck,
+  Users,
+} from "lucide-react"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { bootcamp, bootcampPractical as bp, getBootcampBusiness, type BootcampBizKey } from "@/content/site"
+import {
+  bootcamp,
+  bootcampPractical,
+  bootcampPracticalVariants,
+  getBootcampBusiness,
+  type BootcampBizKey,
+} from "@/content/site"
+import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
-
-/** 과제 예시 아이콘: 마케팅, 사회조사, 경영기획·HR, 융합 순 */
-const topicIcons = [Megaphone, ClipboardList, Briefcase, Layers]
+/** 과제 예시 아이콘. 공통안: 마케팅, 사회조사, 경영기획·HR, 융합 순 */
+const topicIconsByPlan: Record<string, LucideIcon[]> = {
+  default: [Megaphone, ClipboardList, Briefcase, Layers],
+  "bu-sociology": [Scale, Leaf, ShieldCheck, Rocket],
+}
 
 /** 평가 항목 색: 같은 브랜드색의 농도 차이로 구분 */
 const evalShades = ["bg-brand", "bg-brand/85", "bg-brand/70", "bg-brand/55", "bg-brand/40"]
@@ -20,26 +44,70 @@ function HoursCell({ hours }: { hours: number }) {
 
 interface BootcampPracticalProposalProps {
   bizKey: BootcampBizKey
+  /** 학과별 구성안 key. 없으면 공통안 */
+  variant?: string
 }
 
-/** 실전인재형 제안서 본문. 커리큘럼은 같고, 사업별 운영 조건·추가 과정만 달라집니다. */
-export function BootcampPracticalProposal({ bizKey }: BootcampPracticalProposalProps) {
+/** 학과별 구성안 고르기 (첨단산업 실전인재형만). 대학명 없이 학과 구분 이름만 보입니다. */
+function PracticalVariantSwitch({ current }: { current: string | null }) {
+  const items = [
+    { key: null, label: "공통안", href: subsiteHref("/bootcamp/hightech/practical") },
+    ...bootcampPracticalVariants.map((v) => ({
+      key: v.key,
+      label: v.label,
+      href: subsiteHref(`/bootcamp/hightech/practical/${v.key}`),
+    })),
+  ]
+  return (
+    <nav aria-label="학과별 구성안" className="mb-8 flex flex-wrap items-center gap-2 md:mb-10">
+      <span className="mr-1 text-sm font-semibold text-muted-foreground">학과별 구성안</span>
+      {items.map((it) => {
+        const active = it.key === current
+        return (
+          <Link
+            key={it.label}
+            href={`${it.href}#type`}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
+              active ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:border-brand/40 hover:text-brand",
+            )}
+          >
+            {it.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** 실전인재형 제안서 본문. 커리큘럼은 같고, 사업별 운영 조건·추가 과정만 달라집니다. 학과별 구성안은 본문 내용을 바꿉니다. */
+export function BootcampPracticalProposal({ bizKey, variant }: BootcampPracticalProposalProps) {
   const biz = getBootcampBusiness(bizKey)
   const type = biz.types.find((t) => t.slug === "practical")!
-  const facts = bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
+  const picked = variant ? bootcampPracticalVariants.find((v) => v.key === variant) : undefined
+  const bp = picked?.plan ?? bootcampPractical
+  const topicIcons = topicIconsByPlan[picked?.key ?? "default"] ?? topicIconsByPlan.default
+  // 학과별 구성안은 대상 문구를 자체 값으로 씁니다.
+  const facts = picked
+    ? bp.facts
+    : bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
+  const showSwitch = bizKey === "hightech" && bootcampPracticalVariants.length > 0
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
   return (
     <>
       <BootcampBizTop bizKey={bizKey} slug="practical" />
 
-      <BootcampTypeIntro bizKey={bizKey} slug="practical" title={bp.title} description={bp.description} facts={facts} />
+      <BootcampTypeIntro bizKey={bizKey} slug="practical" title={bp.title} description={bp.description} facts={facts}>
+        {showSwitch && <PracticalVariantSwitch current={picked?.key ?? null} />}
+      </BootcampTypeIntro>
       <BootcampBizConditions bizKey={bizKey} slug="practical" />
 
       {/* 설계 원칙 */}
       <Section>
         <SectionHeader eyebrow="DESIGN" title={bp.principlesTitle} />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className={cn("grid gap-4 sm:grid-cols-2", bp.principles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
           {bp.principles.map((p, i) => (
             <li key={p.title} className="rounded-2xl border bg-white p-6">
               <span className="text-3xl font-bold text-indigo-300 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
@@ -155,7 +223,7 @@ export function BootcampPracticalProposal({ bizKey }: BootcampPracticalProposalP
             </TabsContent>
           ))}
         </Tabs>
-        <p className="mt-4 text-sm text-muted-foreground">※ {bp.trackExpansion}</p>
+        {bp.trackExpansion && <p className="mt-4 text-sm text-muted-foreground">※ {bp.trackExpansion}</p>}
       </Section>
 
       {/* 고급 */}

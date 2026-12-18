@@ -1435,6 +1435,126 @@ export const bootcampPractical = {
   },
 }
 
+export type BootcampPracticalPlan = typeof bootcampPractical
+
+/**
+ * 실전인재형 학과별 구성안. 공통안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
+ * 대학명은 쓰지 않고 학과 구분 이름(label)만 보입니다. 비용 산정 기준은 공통이라 넣지 않습니다.
+ */
+export const bootcampPracticalVariants: { key: string; label: string; plan: BootcampPracticalPlan }[] = [
+  {
+    key: "bu-sociology",
+    label: "BU사회학",
+    plan: {
+      ...bootcampPractical,
+      draft: true, // [확정 필요] 학과 협의안(안) 기준
+      title: "사회학 전공에 AI를 더해,\n사회영향 직무 전문가로",
+      description:
+        "인사·노무·인권·ESG 등 기존 직무에서 AI 운영·점검을 거쳐 소셜 FDE, 사회적 적용 평가, 고영향 AI 관리, 신뢰·안전 운영으로 이어지는 단계형 진로·취업·창업 경로를 반영했습니다.",
+      facts: [
+        { label: "대상", value: "사회학 전공 재학생" },
+        { label: "교육 시간", value: "총 225시간" },
+        { label: "직무 트랙", value: "2개 트랙" },
+        { label: "결과물", value: "포트폴리오 + 경진대회" },
+      ],
+      principles: [
+        { title: "직무 단위 설계", body: "사회영향 직무군을 AI HR·노무·인권/ESG 실무, AI 사회영향 평가·신뢰/안전·소셜 FDE 2개 트랙으로 집중 운영합니다." },
+        { title: "비전공·기초 친화", body: "초급은 기보유 VOD와 노코드(AIDU) 분석 중심이라 코딩·수학 부담 없이 시작합니다." },
+        { title: "자격·인증 연계", body: "초급에서 AICE Basic(노코드 AIDU 분석)과 AICE Generative에 응시하고, 직무별 실전 포트폴리오를 1건 이상 만듭니다." },
+        { title: "융합팀 캡스톤 경진대회", body: "고급은 트랙이 섞인 3~5명 융합팀이 참여기업 과제를 풀고, 캡스톤 경진대회로 성과를 검증합니다." },
+        { title: "진로·일자리 확장", body: "기존 인사·노무·ESG 직무 진입, 고영향 AI 관리·소셜 FDE 등 신생 직무, 현장 배치 후 채용 전환, 작은 조직 공동 담당자, 창업으로 이어집니다." },
+      ],
+      structureDescription: "초급 45h + 중급 60h + 고급 120h = 225시간. 중·고급 이수 비율 60% 이상을 목표로 합니다.",
+      stages: [
+        {
+          level: "초급",
+          name: "AI 융합 공통 기초",
+          hours: 45,
+          target: "전체",
+          schedule: "기보유 VOD 22h + 오프라인 강의·실습 23h",
+          outputs: ["AICE Basic(AIDU)", "AICE Generative", "AI 활용 기초"],
+        },
+        {
+          level: "중급",
+          name: "사회영향 직무 적용 심화",
+          hours: 60,
+          target: "트랙별",
+          schedule: "단기 집중(몰입형) 또는 학기·계절제 실습·멘토링",
+          outputs: ["트랙별 직무 포트폴리오 1건"],
+        },
+        {
+          level: "고급",
+          name: "AI 융합 실전 프로젝트 캡스톤",
+          hours: 120,
+          target: "중급 이수자 등",
+          schedule: "기업 공동 과제 수행 + 융합팀 캡스톤 경진대회",
+          outputs: ["기업 과제 결과물", "경진대회 PT 발표", "포트폴리오"],
+        },
+      ],
+      basic: {
+        title: "초급 · AI 융합 공통 기초 (45h)",
+        description: "인문·사회 전공생이 코딩·수학 지식 없이도 데이터와 생성형 AI를 다루고, AI 시대의 법·저작권·윤리 기준을 익힙니다.",
+        rows: [
+          { area: "생성형 AI 기초", body: "생성형 AI 원리, 프롬프트 작성 기초, 문서·리서치 활용", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "분석형 AI 기초", body: "데이터와 머신러닝 기초, 조직·사회·여론 데이터 이해", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "AI와 법·저작권", body: "AI 윤리, AI와 법, 저작권·개인정보보호·권리 쟁점", hours: 2, mode: "온라인 VOD", note: "" },
+          { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 기반 정형·텍스트 기초 분석 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic" },
+          { area: "생성형 AI 활용·자격검정", body: "보고서·데이터 분석·AI 워크플로우 기초 실습, 자격 대비와 응시", hours: 5, mode: "오프라인", note: "AICE Generative" },
+        ],
+      },
+      tracksTitle: "중급 · 사회영향 직무 적용 심화 (60h, 2개 트랙 선택)",
+      tracksDescription: "기존 직무 이해 → AI 운영·점검 결합 → 신규 직무·현장 적용이 자연스럽게 이어지도록 모듈 중심으로 구성합니다.",
+      tracks: [
+        {
+          key: "hr-esg",
+          name: "AI HR·노무·인권/ESG 실무",
+          rows: [
+            { area: "HR·노무·인권/ESG 직무와 AI 기초", body: "채용·인사운영·노무·인권경영·ESG·다양성/포용·안전보건 직무 맥락 이해, AI 활용 과업 파악", hours: 12 },
+            { area: "AI 채용·평가·조직 운영과 편향 점검", body: "AI 활용 스크리닝·면접/평가 보조 실습, 채용·평가 알고리즘의 편향·공정성·차별 점검", hours: 18 },
+            { area: "노무·인권·ESG/안전 데이터 분석·점검", body: "근로·민원·ESG·기후/안전보건 텍스트·지표 분석, 현장 리스크 점검 체크리스트 설계", hours: 18 },
+            { area: "현직자 멘토링·포트폴리오 리뷰", body: "HR·노무·ESG·스타트업 운영 사례 공유, 소규모 조직 공동 담당자·취업 포트폴리오 완성", hours: 12 },
+          ],
+          output: "AI 기반 HR·노무·인권/ESG 리스크 점검·운영 개선 포트폴리오 1건 (인사·노무·ESG 직무 진입, 중소·스타트업 공동 담당자·채용 전환 연계)",
+        },
+        {
+          key: "social-impact",
+          name: "AI 사회영향 평가·신뢰/안전·소셜 FDE",
+          rows: [
+            { area: "사회적 적용 평가와 리스크 진단", body: "AI·서비스 도입이 이용자·취약계층·사회 현장에 미치는 영향 분석, 사회영향평가 프레임 실습", hours: 14 },
+            { area: "신뢰·안전 운영과 고영향 AI 점검", body: "AI 오류·환각·차별·개인정보/권리 침해 점검, 신뢰·안전 운영 기준과 가드레일 설계", hours: 16 },
+            { area: "소셜 FDE 현장 적용·워크플로우 설계", body: "기업·기관·지역 현장 과제 진단, AI·데이터 기반 대응 절차와 점검 도구 프로토타이핑", hours: 18 },
+            { area: "현직자 멘토링·포트폴리오 리뷰", body: "현업 AI 거버넌스·서비스/사회혁신 사례 공유, 신생 직무·창업/프로젝트 포트폴리오 완성", hours: 12 },
+          ],
+          output: "사회적 적용 평가·신뢰/안전 운영안과 소셜 FDE 현장 적용 포트폴리오 1건 (고영향 AI 관리·신뢰/안전 직무, 소셜 FDE, 창업·프로젝트 연계)",
+        },
+      ],
+      trackExpansion: "",
+      capstone: {
+        ...bootcampPractical.capstone,
+        description: "참여기업·기관이 제시한 실제 사회영향·조직·AI 신뢰 과제를 융합팀으로 해결하고, 캡스톤 경진대회로 성과를 검증합니다.",
+        team: "트랙 ①과 트랙 ② 수강생이 섞인 3~5명 융합팀 (예: HR·노무/ESG 1~2명 + 사회영향·신뢰/안전 1~2명 + 소셜 FDE·운영기획 1명).",
+        steps: [
+          { name: "킥오프", body: "기업·기관 과제 발표, 팀 빌딩, 과제 선택, 멘토 배정", hours: 12 },
+          { name: "문제 정의·설계", body: "현장·조직·사회영향 진단, 데이터 확보, 점검·운영안 설계, 중간 멘토링", hours: 24 },
+          { name: "구현", body: "소셜 FDE 워크플로우, 편향·안전 점검 체크리스트, 리포트·프로토타입 제작", hours: 48 },
+          { name: "검증·고도화", body: "기업 피드백, 법·윤리·신뢰성 현장 검증과 결과물 개선", hours: 20 },
+          { name: "경진대회", body: "최종 발표, 기업·교수·외부 심사위원 심사, 시상, 성과 공유회", hours: 16 },
+        ],
+        topicsTitle: "과제 예시 (참여 기업과 협의)",
+        topics: [
+          { track: "HR·노무", body: "AI 채용·평가 공정성 점검 체계" },
+          { track: "ESG·인권", body: "ESG·인권·안전보건 리스크 모니터링과 보고서 자동화" },
+          { track: "사회영향·소셜 FDE", body: "고영향 AI·서비스 사회영향평가와 소셜 FDE 현장 적용 모델" },
+          { track: "융합 과제", body: "중소·스타트업 공동 운영·창업 프로젝트" },
+        ],
+        incentive: "우수팀 시상, 참여기업 인턴·채용 전환 연계, 소규모 조직 공동 담당자·창업 멘토링 연계",
+      },
+    },
+  },
+]
+
+export const getPracticalVariant = (key: string) => bootcampPracticalVariants.find((v) => v.key === key)
+
 /** 청년도약 부트캠프 제안 (직무 과정은 첨단인재형과 같은 2트랙을 쓰고, 공통필수를 더함) */
 export const bootcampYouth = {
   draft: true, // [확정 필요] 청년도약 공고 기준 이수 요건 (공통필수는 두 유형 모두 적용 - 확정)

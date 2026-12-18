@@ -103,14 +103,17 @@ interface BootcampTypeIntroProps {
   title: string
   description: string
   facts: readonly { label: string; value: string }[]
+  /** 소개 위에 두는 보조 영역 (예: 학과별 구성안 고르기) */
+  children?: React.ReactNode
 }
 
 /** 유형 소개: 예전 제안서 히어로를 본문 첫 블록으로 (왼쪽 소개, 오른쪽 핵심 숫자) */
-export function BootcampTypeIntro({ bizKey, slug, title, description, facts }: BootcampTypeIntroProps) {
+export function BootcampTypeIntro({ bizKey, slug, title, description, facts, children }: BootcampTypeIntroProps) {
   const biz = getBootcampBusiness(bizKey)
   const type = biz.types.find((t) => t.slug === slug)
   return (
     <Section id={TYPE_ANCHOR} className="scroll-mt-[165px] md:scroll-mt-[173px] lg:scroll-mt-[128px]">
+      {children}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-brand">
