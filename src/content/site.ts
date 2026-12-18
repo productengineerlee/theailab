@@ -1441,10 +1441,20 @@ export type BootcampPracticalPlan = typeof bootcampPractical
  * 실전인재형 학과별 구성안. 공통안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
  * 대학명은 쓰지 않고 학과 구분 이름(label)만 보입니다. 비용 산정 기준은 공통이라 넣지 않습니다.
  */
-export const bootcampPracticalVariants: { key: string; label: string; plan: BootcampPracticalPlan }[] = [
+export const bootcampPracticalVariants: {
+  key: string
+  label: string
+  /** 이 구성안에서만 바꾸는 유형 문구 (교육 대상, 참여기업 직무) */
+  typeOverrides?: { target?: string; industry?: string }
+  plan: BootcampPracticalPlan
+}[] = [
   {
     key: "bu-sociology",
     label: "BU사회학",
+    typeOverrides: {
+      target: "사회학과를 중심으로 한 인문·사회·예술·서비스 계열 재학생",
+      industry: "금융·사회복지·교육 등 AI 활용 기업 및 기관과 연계한 사회영향 직무군",
+    },
     plan: {
       ...bootcampPractical,
       draft: true, // [확정 필요] 학과 협의안(안) 기준

@@ -99,10 +99,17 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
     <>
       <BootcampBizTop bizKey={bizKey} slug="practical" />
 
-      <BootcampTypeIntro bizKey={bizKey} slug="practical" title={bp.title} description={bp.description} facts={facts}>
+      <BootcampTypeIntro
+        bizKey={bizKey}
+        slug="practical"
+        title={bp.title}
+        description={bp.description}
+        facts={facts}
+        overrides={picked?.typeOverrides}
+      >
         {showSwitch && <PracticalVariantSwitch current={picked?.key ?? null} />}
       </BootcampTypeIntro>
-      <BootcampBizConditions bizKey={bizKey} slug="practical" />
+      <BootcampBizConditions bizKey={bizKey} slug="practical" overrides={picked?.typeOverrides} />
 
       {/* 설계 원칙 */}
       <Section>

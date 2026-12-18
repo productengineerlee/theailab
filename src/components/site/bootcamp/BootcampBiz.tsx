@@ -97,6 +97,12 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
   )
 }
 
+/** 학과별 구성안처럼 한 페이지에서만 유형 문구를 바꿀 때 씁니다. */
+export interface BootcampTypeOverrides {
+  target?: string
+  industry?: string
+}
+
 interface BootcampTypeIntroProps {
   bizKey: BootcampBizKey
   slug: BootcampTypeSlug
@@ -105,12 +111,14 @@ interface BootcampTypeIntroProps {
   facts: readonly { label: string; value: string }[]
   /** 소개 위에 두는 보조 영역 (예: 학과별 구성안 고르기) */
   children?: React.ReactNode
+  overrides?: BootcampTypeOverrides
 }
 
 /** 유형 소개: 예전 제안서 히어로를 본문 첫 블록으로 (왼쪽 소개, 오른쪽 핵심 숫자) */
-export function BootcampTypeIntro({ bizKey, slug, title, description, facts, children }: BootcampTypeIntroProps) {
+export function BootcampTypeIntro({ bizKey, slug, title, description, facts, children, overrides }: BootcampTypeIntroProps) {
   const biz = getBootcampBusiness(bizKey)
-  const type = biz.types.find((t) => t.slug === slug)
+  const found = biz.types.find((t) => t.slug === slug)
+  const type = found && { ...found, ...overrides }
   return (
     <Section id={TYPE_ANCHOR} className="scroll-mt-[165px] md:scroll-mt-[173px] lg:scroll-mt-[128px]">
       {children}
@@ -226,9 +234,18 @@ export function BootcampBizCompare() {
 
 
 /** 유형 제안서 상단: 이 사업에서의 운영 조건 + 같은 유형의 다른 사업 바로가기 */
-export function BootcampBizConditions({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
+export function BootcampBizConditions({
+  bizKey,
+  slug,
+  overrides,
+}: {
+  bizKey: BootcampBizKey
+  slug: BootcampTypeSlug
+  overrides?: BootcampTypeOverrides
+}) {
   const biz = getBootcampBusiness(bizKey)
-  const type = biz.types.find((t) => t.slug === slug)
+  const found = biz.types.find((t) => t.slug === slug)
+  const type = found && { ...found, ...overrides }
   const extra = [
     type?.target && { icon: Users, label: "교육 대상", value: type.target },
     type?.university && { icon: Building2, label: "참여대학", value: type.university },
