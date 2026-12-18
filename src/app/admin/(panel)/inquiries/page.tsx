@@ -5,7 +5,7 @@ import { InquiryStatusBadge } from "@/components/admin/InquiryStatusBadge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { bootcampPickLabel, CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
+import { bootcampPickLabel, challengeFormatLabel, CLIENT_TYPE_LABEL, INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL, type InquiryStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type SP = PageProps<"/admin/inquiries">["searchParams"]
@@ -13,13 +13,14 @@ type SP = PageProps<"/admin/inquiries">["searchParams"]
 async function InquiryList({ searchParams }: { searchParams: SP }) {
   const { status, kind } = await searchParams
   const filter = typeof status === "string" && status in INQUIRY_STATUS_LABEL ? (status as InquiryStatus) : null
-  const kindFilter = kind === "bootcamp" || kind === "site" ? kind : null
+  const kindFilter = kind === "bootcamp" || kind === "challenge" || kind === "site" ? kind : null
   const { supabase } = await requireAdmin()
 
   let query = supabase.from("inquiries").select("*").order("created_at", { ascending: false }).limit(200)
   if (filter) query = query.eq("status", filter)
   if (kindFilter === "bootcamp") query = query.eq("inquiry_type", "bootcamp")
-  if (kindFilter === "site") query = query.neq("inquiry_type", "bootcamp")
+  if (kindFilter === "challenge") query = query.eq("inquiry_type", "challenge")
+  if (kindFilter === "site") query = query.not("inquiry_type", "in", "(bootcamp,challenge)")
   const { data, error } = await query
   const items = (data ?? []).map(toInquiry)
 
@@ -31,9 +32,10 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
     })),
   ]
 
-  const kinds: { value: "bootcamp" | "site" | null; label: string }[] = [
+  const kinds: { value: "bootcamp" | "challenge" | "site" | null; label: string }[] = [
     { value: null, label: "모든 상담" },
     { value: "bootcamp", label: "부트캠프" },
+    { value: "challenge", label: "AI 챌린지" },
     { value: "site", label: "교육·AX" },
   ]
   const href = (k: string | null, st: string | null) => {
@@ -112,6 +114,11 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
                       {q.bootcampPicks.map(bootcampPickLabel).join(", ")}
                     </span>
                   )}
+                  {q.challengeFormats.length > 0 && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {q.challengeFormats.map(challengeFormatLabel).join(", ")}
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell>{CLIENT_TYPE_LABEL[q.clientType]}</TableCell>
                 <TableCell className="text-right text-muted-foreground">
@@ -129,7 +136,7 @@ async function InquiryList({ searchParams }: { searchParams: SP }) {
 export default function AdminInquiriesPage({ searchParams }: PageProps<"/admin/inquiries">) {
   return (
     <>
-      <AdminPageHeader title="상담 관리" description="사이트에서 접수된 교육·AX 상담과 부트캠프 상담 요청입니다." />
+      <AdminPageHeader title="상담 관리" description="사이트에서 접수된 교육·AX 상담, 부트캠프 상담, AI 챌린지 상담 요청입니다." />
       <Suspense fallback={<AdminLoading />}>
         <InquiryList searchParams={searchParams} />
       </Suspense>

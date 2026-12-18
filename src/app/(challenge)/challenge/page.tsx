@@ -98,7 +98,9 @@ export default function ChallengeHomePage() {
       <ConsultBand
         title={challengeHub.consultBand.title}
         description={challengeHub.consultBand.description}
-        inquiryType="education"
+        benefits={challengeHub.consultBand.benefits}
+        cta={challengeHub.consultBand.cta}
+        href={challengeHub.consult.href}
       />
     </>
   )

@@ -5,7 +5,7 @@
  * 확정되면 이 파일에서 바로 고치면 됩니다. (사이트 화면에는 따로 표시하지 않습니다.)
  */
 
-import { mainHref, subsiteHref } from "@/lib/subsites"
+import { subsiteHref } from "@/lib/subsites"
 
 export const company = {
   name: "더에이아이랩",
@@ -1799,7 +1799,7 @@ export const challengeHub = {
     { href: subsiteHref("/challenge"), match: "/challenge", label: "챌린지 홈", mobileLabel: "홈" },
     { href: subsiteHref("/challenge/knsu-2027"), match: "/challenge/knsu-2027", label: "한국체육대학교 2027" },
   ],
-  consult: { label: "대회 운영 상담", shortLabel: "상담", href: mainHref("/contact?type=education") },
+  consult: { label: "대회 운영 상담", shortLabel: "상담", href: subsiteHref("/challenge/consult") },
   hero: {
     eyebrow: "AI 챌린지",
     title: "경진대회·해커톤·캡스톤,\n기획부터 시상까지 한 곳에서",
@@ -1810,7 +1810,9 @@ export const challengeHub = {
   eventCta: "대회 안내 보기",
   consultBand: {
     title: "우리 기관에 맞는 AI 대회,\n함께 설계해 볼까요?",
-    description: "대상과 일정, 원하는 결과물을 알려 주시면 대회 형태와 운영안을 제안해 드립니다.",
+    description: "대상과 일정, 원하는 결과물을 알려 주시면 대회 형태와 운영안을 제안해 드립니다. 상담은 무료입니다.",
+    benefits: ["기관 상황에 맞는 대회 형태와 트랙 구성", "특강·멘토링·심사를 포함한 운영 일정안", "운영 범위별 예상 비용 안내"],
+    cta: "대회 운영 상담 요청하기",
   },
   formatsTitle: "어떤 형태의 대회가 맞을까요?",
   formatsDescription: "기간, 목표, 결과물 수준에 따라 알맞은 형태가 다릅니다. 기관의 일정과 참여자에 맞춰 골라 드립니다.",
@@ -2055,4 +2057,45 @@ export const knsuDemo = {
   ],
   reviewingNotice: "심사가 진행 중입니다. 수상작은 2월 2일(화) 이곳에 공개합니다.",
   judges: ["심사위원 1", "심사위원 2", "심사위원 3"],
+}
+
+/** AI 챌린지 상담 (/challenge/consult) */
+export const challengeConsult = {
+  hero: {
+    eyebrow: "대회 운영 상담",
+    title: "우리 기관에 맞는 AI 대회를\n함께 설계해 드립니다",
+    description: "대상과 일정, 원하는 결과물을 알려 주시면 대회 형태, 특강·멘토링, 심사·시상 운영안과 견적을 제안해 드립니다.",
+  },
+  steps: [
+    { title: "상담 요청", body: "대상과 일정, 관심 있는 대회 형태를 알려 주세요." },
+    { title: "담당자 연락", body: "1영업일 안에 전화나 메일로 연락드립니다." },
+    { title: "운영안 제안", body: "트랙, 일정, 특강·멘토링, 심사 기준, 견적을 정리해 보내 드립니다." },
+    { title: "대회 운영", body: "공고부터 접수·심사·시상, 사례 공유까지 함께 운영합니다." },
+  ],
+  formatsLegend: "관심 있는 대회 형태",
+  formatsHint: "여러 개 고를 수 있습니다. 정하지 않으셨으면 '아직 정하지 않음'을 골라 주세요.",
+  clientTypeLegend: "기관 유형",
+  fields: {
+    organization: { label: "기관명", placeholder: "예: ○○대학교, ○○주식회사" },
+    department: { label: "소속 부서", placeholder: "예: 교육혁신센터, 인재개발팀" },
+    name: { label: "담당자명" },
+    phone: { label: "연락처", placeholder: "010-0000-0000" },
+    email: { label: "이메일" },
+    headcount: { label: "예상 참가 규모", placeholder: "예: 교직원 50명 + 학생 200명" },
+    preferredTiming: { label: "운영 희망 시기", placeholder: "예: 2027년 1월, 여름방학" },
+    message: {
+      label: "문의 내용",
+      placeholder: "참가 대상, 예산·상금 규모, 원하는 결과물(보고서·프로토타입 등), 특강·멘토링 필요 여부를 자유롭게 적어 주세요.",
+    },
+  },
+  consent: "상담을 위한 개인정보 수집·이용에 동의합니다. 수집 항목: 기관명, 담당자명, 연락처, 이메일 / 보유 기간: 상담 완료 후 1년.",
+  submit: "대회 운영 상담 요청하기",
+  pending: "접수 중...",
+  direct: "직접 연락하기",
+  stepsTitle: "진행 절차",
+  success: {
+    title: "대회 운영 상담 요청이 접수되었습니다",
+    body: "담당자가 1영업일 안에 연락드리겠습니다. 그동안 진행 중인 대회와 체험 데모를 둘러보세요.",
+    cta: "챌린지 홈으로",
+  },
 }

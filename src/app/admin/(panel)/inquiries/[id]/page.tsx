@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requireAdmin } from "@/lib/admin"
 import { toInquiry } from "@/lib/mappers"
-import { bootcampPickLabel, CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
+import { bootcampPickLabel, challengeFormatLabel, CLIENT_TYPE_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/types"
 
 async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
   const { id } = await params
@@ -21,8 +21,10 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
   const q = toInquiry(data)
 
   const isBootcamp = q.inquiryType === "bootcamp"
+  const isChallenge = q.inquiryType === "challenge"
   const rows = [
     ["문의 유형", INQUIRY_TYPE_LABEL[q.inquiryType]],
+    ...(isChallenge ? ([["관심 대회 형태", q.challengeFormats.map(challengeFormatLabel).join(", ") || null]] as const) : []),
     ...(isBootcamp
       ? ([
           ["관심 사업·유형", q.bootcampPicks.map(bootcampPickLabel).join(", ") || null],
@@ -34,7 +36,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
     ["담당자", q.name],
     ["연락처", q.phone],
     ["이메일", q.email],
-    [isBootcamp ? "예상 인원" : "대상 인원", q.headcount],
+    [isBootcamp ? "예상 인원" : isChallenge ? "예상 참가 규모" : "대상 인원", q.headcount],
     [isBootcamp ? "운영 희망 시기" : "희망 시기", q.preferredTiming],
     ["유입 경로", q.sourcePage],
     ["접수 일시", new Date(q.createdAt).toLocaleString("ko-KR")],

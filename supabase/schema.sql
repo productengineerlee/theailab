@@ -257,7 +257,7 @@ create policy "site_stats: 관리자 전체 권한" on public.site_stats
 create table if not exists public.inquiries (
   id               uuid primary key default gen_random_uuid(),
   created_at       timestamptz not null default now(),
-  inquiry_type     text not null check (inquiry_type in ('education', 'ax', 'both', 'bootcamp')),
+  inquiry_type     text not null check (inquiry_type in ('education', 'ax', 'both', 'bootcamp', 'challenge')),
   client_type      text not null check (client_type in ('company', 'university', 'public', 'other')),
   organization     text not null check (char_length(organization) between 1 and 100),
   name             text not null check (char_length(name) between 1 and 50),
@@ -271,6 +271,8 @@ create table if not exists public.inquiries (
   -- 부트캠프 상담(inquiry_type = 'bootcamp')에서만 씀
   -- 관심 사업·유형 쌍. 예: 'hightech:advanced', 사업만 정하면 'youth:any', 미정이면 'undecided'
   bootcamp_picks   text[] not null default '{}' check (bootcamp_picks <@ array['hightech:advanced', 'hightech:practical', 'hightech:problem', 'hightech:any', 'youth:advanced', 'youth:practical', 'youth:any', 'undecided']::text[]),
+  -- AI 챌린지 상담(inquiry_type = 'challenge')에서만 씀. 관심 대회 형태
+  challenge_formats text[] not null default '{}' check (challenge_formats <@ array['contest', 'hackathon', 'capstone', 'undecided']::text[]),
   status           text not null default 'new' check (status in ('new', 'contacting', 'done', 'on_hold')),
   admin_memo       text,
   updated_at       timestamptz not null default now()
@@ -281,7 +283,10 @@ create index if not exists inquiries_created_at_idx on public.inquiries (created
 -- 기존 DB에 부트캠프 상담을 더할 때 (위 create table은 이미 있으면 건너뛰므로 아래로 맞춥니다)
 alter table public.inquiries drop constraint if exists inquiries_inquiry_type_check;
 alter table public.inquiries add constraint inquiries_inquiry_type_check
-  check (inquiry_type in ('education', 'ax', 'both', 'bootcamp'));
+  check (inquiry_type in ('education', 'ax', 'both', 'bootcamp', 'challenge'));
+-- AI 챌린지 상담 (aichallenge 구역의 /challenge/consult)
+alter table public.inquiries add column if not exists challenge_formats text[] not null default '{}'
+  check (challenge_formats <@ array['contest', 'hackathon', 'capstone', 'undecided']::text[]);
 alter table public.inquiries add column if not exists bootcamp_picks text[] not null default '{}'
   check (bootcamp_picks <@ array['hightech:advanced', 'hightech:practical', 'hightech:problem', 'hightech:any', 'youth:advanced', 'youth:practical', 'youth:any', 'undecided']::text[]);
 -- 사업과 유형을 따로 받던 이전 칸은 쌍으로 바꾸며 없앰

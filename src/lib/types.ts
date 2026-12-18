@@ -1,6 +1,6 @@
 export type CaseType = "education" | "education_ax" | "ax_build"
 export type ClientType = "company" | "university" | "public" | "other"
-export type InquiryType = "education" | "ax" | "both" | "bootcamp"
+export type InquiryType = "education" | "ax" | "both" | "bootcamp" | "challenge"
 export type InquiryStatus = "new" | "contacting" | "done" | "on_hold"
 
 export const CASE_TYPE_LABEL: Record<CaseType, string> = {
@@ -21,7 +21,21 @@ export const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
   ax: "AX",
   both: "교육 + AX",
   bootcamp: "부트캠프",
+  challenge: "AI 챌린지",
 }
+
+/** AI 챌린지 상담의 관심 대회 형태 (DB check 제약과 같아야 합니다) */
+export const CHALLENGE_FORMATS = ["contest", "hackathon", "capstone", "undecided"] as const
+export type ChallengeFormat = (typeof CHALLENGE_FORMATS)[number]
+
+export const CHALLENGE_FORMAT_LABEL: Record<ChallengeFormat, string> = {
+  contest: "AI 활용 경진대회",
+  hackathon: "AI 해커톤",
+  capstone: "AI 캡스톤 디자인",
+  undecided: "아직 정하지 않음",
+}
+
+export const challengeFormatLabel = (f: string) => CHALLENGE_FORMAT_LABEL[f as ChallengeFormat] ?? f
 
 /**
  * 부트캠프 상담의 관심 사업·유형. 사업과 유형을 한 쌍으로 고릅니다.
@@ -190,6 +204,8 @@ export interface Inquiry {
   /** 부트캠프 상담에서만 값이 있음 */
   /** 관심 사업·유형 쌍 (BOOTCAMP_PICKS 값) */
   bootcampPicks: string[]
+  /** AI 챌린지 상담에서만 값이 있음 (CHALLENGE_FORMATS 값) */
+  challengeFormats: string[]
   status: InquiryStatus
   adminMemo: string | null
 }

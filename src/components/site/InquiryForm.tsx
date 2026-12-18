@@ -105,7 +105,7 @@ export function InquiryForm() {
   const v = state.values ?? {}
   const e = state.fieldErrors ?? {}
   const typeParam = params.get("type")
-  const defaultType = v.inquiryType ?? (typeParam && typeParam in INQUIRY_TYPE_LABEL && typeParam !== "bootcamp" ? typeParam : undefined)
+  const defaultType = v.inquiryType ?? (typeParam && typeParam in INQUIRY_TYPE_LABEL && typeParam !== "bootcamp" && typeParam !== "challenge" ? typeParam : undefined)
   const defaultMessage = v.message
 
   return (
@@ -131,7 +131,7 @@ export function InquiryForm() {
         defaultValue={defaultType}
         error={e.inquiryType}
         // 부트캠프 상담은 /bootcamp/consult 전용 양식에서 받습니다.
-        options={(Object.keys(INQUIRY_TYPE_LABEL) as InquiryType[]).filter((k) => k !== "bootcamp").map((k) => ({
+        options={(Object.keys(INQUIRY_TYPE_LABEL) as InquiryType[]).filter((k) => k !== "bootcamp" && k !== "challenge").map((k) => ({
           value: k,
           label: INQUIRY_TYPE_LABEL[k],
         }))}

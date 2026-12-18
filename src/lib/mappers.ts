@@ -143,6 +143,7 @@ export function toInquiry(r: Row): Inquiry {
     message: strOrNull(r.message),
     sourcePage: strOrNull(r.source_page),
     bootcampPicks: Array.isArray(r.bootcamp_picks) ? r.bootcamp_picks.map(String) : [],
+    challengeFormats: Array.isArray(r.challenge_formats) ? r.challenge_formats.map(String) : [],
     status: r.status as Inquiry["status"],
     adminMemo: strOrNull(r.admin_memo),
   }
