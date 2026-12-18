@@ -1,4 +1,4 @@
-import type { BootcampCompany, CaseStudy, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
+import type { BootcampCompany, CaseStudy, ChallengeMentor, ChallengeSubmission, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
  * Supabase가 연결되지 않았을 때 보여 줄 예시 데이터입니다.
@@ -368,4 +368,94 @@ export const seedBootcampCompanies: BootcampCompany[] = [
   { id: "sample-company-6", name: "하람모빌리티", orgType: "small", industry: "미래차", region: "울산", description: "차량 센서 데이터로 이상을 탐지합니다. 센서 데이터 과제와 멘토링을 제공합니다.", ways: ["problem", "mentor"], roles: ["센서 데이터", "이상 탐지"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 60 },
   { id: "sample-company-7", name: "소담에듀테크", orgType: "small", industry: "IT·소프트웨어", region: "광주", description: "학습 데이터를 활용한 AI 튜터를 만듭니다. 교육 서비스 운영 직무를 채용합니다.", ways: ["intern", "hiring"], roles: ["교육 콘텐츠", "AI 서비스 운영"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 70 },
   { id: "sample-company-8", name: "가온복지재단", orgType: "other", industry: "공공·행정", region: "대구", description: "복지 상담 기록 요약과 행정 문서 자동화를 시도합니다. 사회복지 분야 과제를 제시합니다.", ways: ["problem", "mentor"], roles: ["사회복지 행정", "문서 요약"], logoUrl: null, url: null, isSample: true, isPublished: true, sortOrder: 80 },
+]
+
+/* ───────────── AI 챌린지 체험 데모 (가상 멘토·제출작, 실제 참가자 아님) ───────────── */
+
+export const seedChallengeMentors: ChallengeMentor[] = [
+  { id: "m1", name: "김OO 멘토", title: "업무 자동화 컨설턴트", areas: ["업무 자동화", "문서·스프레드시트"], tracks: ["staff"], bio: "행정 문서와 반복 업무를 AI 워크플로우로 바꾸는 일을 돕습니다.", slots: 6, isSample: true },
+  { id: "m2", name: "박OO 멘토", title: "데이터 분석 강사", areas: ["데이터 분석", "시각화"], tracks: ["staff", "student"], bio: "엑셀·노코드 도구로 데이터를 정리하고 대시보드를 만드는 법을 알려 드립니다.", slots: 6, isSample: true },
+  { id: "m3", name: "이OO 멘토", title: "스포츠 데이터 연구원", areas: ["훈련·건강 데이터", "데이터 분석"], tracks: ["student"], bio: "훈련 기록과 경기 데이터를 AI로 분석하는 학생 프로젝트를 돕습니다.", slots: 5, isSample: true },
+  { id: "m4", name: "정OO 멘토", title: "콘텐츠 크리에이터", areas: ["콘텐츠·미디어", "생성형 AI"], tracks: ["student"], bio: "숏폼·카드뉴스·홍보 영상을 생성형 AI로 기획하고 만드는 법을 함께 봅니다.", slots: 5, isSample: true },
+  { id: "m5", name: "최OO 멘토", title: "AI 에이전트 개발자", areas: ["AI 에이전트", "업무 자동화"], tracks: ["staff", "student"], bio: "안내·상담 챗봇과 간단한 AI 에이전트를 노코드로 만드는 과정을 돕습니다.", slots: 4, isSample: true },
+]
+
+const s = (problem: number, design: number, outcome: number, spread: number) => ({ problem, design, outcome, spread })
+
+export const seedChallengeSubmissions: ChallengeSubmission[] = [
+  {
+    id: "sub1", track: "staff", title: "교내 행사·세미나 운영 체크리스트와 안내문 초안 자동화", team: "예시팀 A (2명)", affiliation: "학사 행정 부서",
+    tools: ["ChatGPT", "Google 스프레드시트"], problem: "행사마다 체크리스트와 안내문을 처음부터 새로 만들어 준비 시간이 길었습니다.",
+    process: "지난 행사 문서를 템플릿으로 정리하고, 행사 정보만 넣으면 체크리스트·안내문 초안이 나오는 프롬프트 흐름을 만들었습니다.",
+    outcome: "행사 준비 문서 작성 시간이 크게 줄었고, 다른 부서도 템플릿을 복사해 바로 쓸 수 있습니다.", link: "https://example.com/demo-a", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(27, 26, 22, 14), comment: "반복 업무를 현실적으로 줄였고, 다른 부서로 확산하기 쉽습니다." },
+      { judge: "심사위원 2", scores: s(26, 25, 21, 13), comment: "전·후 비교 자료가 명확합니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub2", track: "staff", title: "체육시설 안전점검 일지 요약과 이상 징후 분류 보조", team: "예시 개인 B", affiliation: "시설·안전 관리 부서",
+    tools: ["Gemini", "Google 스프레드시트"], problem: "주간 점검 일지가 많아 이상 징후를 빠르게 모아 보기 어려웠습니다.",
+    process: "점검 일지를 표로 모으고, AI가 이상 징후를 분류·요약해 유지보수 우선순위를 제안하도록 했습니다.",
+    outcome: "점검 보고 누락을 줄이고 유지보수 우선순위를 빠르게 정할 수 있게 됐습니다.", link: "https://example.com/demo-b", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(25, 23, 20, 12), comment: "현장 실용성이 뚜렷합니다. 입력 양식을 표준화하면 더 좋아집니다." },
+      { judge: "심사위원 2", scores: s(24, 24, 19, 12), comment: "분류 결과 검증 방법을 더 적어 주면 좋겠습니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub3", track: "staff", title: "자주 묻는 학사 문의 응답 초안 도우미", team: "예시팀 C (3명)", affiliation: "학생 지원 부서",
+    tools: ["Claude", "Notion"], problem: "같은 학사 문의에 매번 답변을 새로 써야 했습니다.",
+    process: "규정과 공지를 정리한 자료를 바탕으로 답변 초안을 만들고, 담당자가 검토 후 보내는 흐름을 만들었습니다.",
+    outcome: "답변 초안 작성 시간이 줄고 안내 내용이 일정해졌습니다.", link: "https://example.com/demo-c", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(24, 22, 18, 13), comment: "검토 단계를 둔 점이 좋습니다." },
+      { judge: "심사위원 2", scores: s(23, 22, 19, 12), comment: "개인정보가 들어가지 않게 한 기준이 분명합니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub4", track: "staff", title: "연구 과제 정산 서류 점검표 자동 생성", team: "예시 개인 D", affiliation: "연구 지원 부서",
+    tools: ["ChatGPT"], problem: "정산 서류 누락이 잦았습니다.", process: "과제 유형별 필요 서류 점검표를 만드는 프롬프트를 정리했습니다.",
+    outcome: "작성 중입니다.", link: "", status: "draft", reviews: [], isSample: true,
+  },
+  {
+    id: "sub5", track: "student", title: "훈련 일지 기반 컨디션·부상 위험 알림 보조", team: "예시팀 E (3명)", affiliation: "체육학 전공",
+    tools: ["ChatGPT", "Google 스프레드시트", "노코드 자동화"], problem: "훈련 일지를 써도 컨디션 변화를 놓치기 쉬웠습니다.",
+    process: "훈련량·수면·통증 기록을 표로 모으고, 기준을 넘으면 AI가 요약과 주의 메시지를 보내도록 했습니다.",
+    outcome: "팀원들이 컨디션 변화를 매주 한눈에 확인하고 훈련량을 조절하게 됐습니다.", link: "https://example.com/demo-e", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(27, 25, 21, 13), comment: "체육대학의 특성을 잘 살린 주제입니다." },
+      { judge: "심사위원 3", scores: s(28, 24, 22, 14), comment: "건강 정보 비식별화 기준까지 챙겼습니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub6", track: "student", title: "경기 하이라이트 숏폼 제작 워크플로우", team: "예시 개인 F", affiliation: "스포츠미디어 전공",
+    tools: ["생성형 영상 도구", "ChatGPT"], problem: "경기 영상을 숏폼으로 만드는 데 시간이 오래 걸렸습니다.",
+    process: "장면 선정, 자막, 썸네일 문구까지 AI로 초안을 만들고 직접 편집하는 흐름을 정리했습니다.",
+    outcome: "한 편당 제작 시간이 줄어 학과 SNS에 꾸준히 올릴 수 있게 됐습니다.", link: "https://example.com/demo-f", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(24, 25, 22, 13), comment: "결과물 완성도가 높습니다." },
+      { judge: "심사위원 3", scores: s(23, 26, 21, 12), comment: "초상권 동의 절차를 보고서에 적어 주면 좋겠습니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub7", track: "student", title: "전공 논문 리서치 정리 노트", team: "예시팀 G (2명)", affiliation: "스포츠과학 전공",
+    tools: ["Claude", "Notion"], problem: "논문을 읽고 정리하는 데 시간이 많이 들었습니다.",
+    process: "논문 요약·비교표를 만들고, 원문 대조로 AI 요약을 검증하는 규칙을 세웠습니다.",
+    outcome: "선행연구 정리 시간이 줄고, 출처 확인 습관이 생겼습니다.", link: "https://example.com/demo-g", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(22, 23, 19, 13), comment: "검증 규칙을 둔 점이 좋습니다." },
+      { judge: "심사위원 3", scores: s(23, 22, 18, 14), comment: "다른 학생도 바로 따라 할 수 있습니다." },
+    ], isSample: true,
+  },
+  {
+    id: "sub8", track: "student", title: "캠퍼스 체육시설 예약 안내 챗봇", team: "예시 개인 H", affiliation: "레저스포츠 전공",
+    tools: ["노코드 챗봇 도구"], problem: "시설 예약 방법을 묻는 질문이 반복됐습니다.",
+    process: "예약 규정을 정리해 노코드 챗봇에 넣고 친구들에게 시험해 봤습니다.",
+    outcome: "자주 묻는 질문에 바로 답할 수 있게 됐습니다.", link: "https://example.com/demo-h", status: "submitted",
+    reviews: [
+      { judge: "심사위원 1", scores: s(21, 20, 17, 12), comment: "학교 공식 안내와 연결하면 더 좋겠습니다." },
+      { judge: "심사위원 3", scores: s(22, 21, 18, 11), comment: "사용자 반응을 더 측정해 보세요." },
+    ], isSample: true,
+  },
 ]

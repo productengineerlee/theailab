@@ -29,6 +29,12 @@ export const SUBSITES: readonly Subsite[] = [
     routes: ["hightech", "youth", "consult", "universities", "companies", "partner"],
     aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced", "/partner": "/companies/apply" },
   },
+  {
+    key: "challenge",
+    basePath: "/challenge",
+    origin: clean(process.env.NEXT_PUBLIC_CHALLENGE_ORIGIN),
+    routes: ["knsu-2027"],
+  },
   // 고등학생 과정을 만들면 주석을 풀고 src/app/(high)/high 아래에 페이지를 둡니다.
   // {
   //   key: "high",

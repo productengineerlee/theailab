@@ -351,3 +351,44 @@ export interface BootcampCohort {
   isPublished: boolean
   sortOrder: number
 }
+
+/* ───────────── AI 챌린지 (aichallenge 서브도메인) ───────────── */
+
+/** 대회 트랙. KNSU 2027은 교직원(staff)·학생(student) 투트랙 */
+export type ChallengeTrack = "staff" | "student"
+
+export interface ChallengeMentor {
+  id: string
+  name: string
+  title: string
+  /** 전문 분야 (필터에 쓰입니다) */
+  areas: string[]
+  tracks: ChallengeTrack[]
+  bio: string
+  /** 멘토 한 명이 받을 수 있는 최대 매칭 수 (쏠림 방지) */
+  slots: number
+  isSample: boolean
+}
+
+export interface ChallengeScore {
+  judge: string
+  /** 심사 항목 key별 점수 */
+  scores: Record<string, number>
+  comment: string
+}
+
+export interface ChallengeSubmission {
+  id: string
+  track: ChallengeTrack
+  title: string
+  team: string
+  affiliation: string
+  tools: string[]
+  problem: string
+  process: string
+  outcome: string
+  link: string
+  status: "draft" | "submitted" | "disqualified"
+  reviews: ChallengeScore[]
+  isSample: boolean
+}
