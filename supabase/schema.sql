@@ -284,7 +284,7 @@ create index if not exists inquiries_created_at_idx on public.inquiries (created
 alter table public.inquiries drop constraint if exists inquiries_inquiry_type_check;
 alter table public.inquiries add constraint inquiries_inquiry_type_check
   check (inquiry_type in ('education', 'ax', 'both', 'bootcamp', 'challenge'));
--- AI 챌린지 상담 (aichallenge 구역의 /challenge/consult)
+-- AI 챌린지 상담 (aichal 구역의 /challenge/consult)
 alter table public.inquiries add column if not exists challenge_formats text[] not null default '{}'
   check (challenge_formats <@ array['contest', 'hackathon', 'capstone', 'undecided']::text[]);
 alter table public.inquiries add column if not exists bootcamp_picks text[] not null default '{}'

@@ -1790,7 +1790,7 @@ export const bootcampUniversities = {
   },
 }
 
-/* ───────────────────────── AI 챌린지 (aichallenge.theailab.co → /challenge) ───────────────────────── */
+/* ───────────────────────── AI 챌린지 (aichal.theailab.co → /challenge) ───────────────────────── */
 
 /** 챌린지 구역 공통: 메뉴와 허브 화면 */
 export const challengeHub = {

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 /** AI 챌린지 구역 전용 머리글: 로고 + 챌린지 메뉴 + 운영 상담 */
 export function ChallengeHeader() {
   const pathname = usePathname()
-  // aichallenge 서브도메인에서는 주소에 /challenge가 없어서, 앱 안의 경로로 맞춘 뒤 비교합니다.
+  // aichal 서브도메인에서는 주소에 /challenge가 없어서, 앱 안의 경로로 맞춘 뒤 비교합니다.
   const appPath = toAppPath(pathname, "/challenge")
   const isActive = (match: string) => (match === "/challenge" ? appPath === match : appPath.startsWith(match))
 

@@ -368,7 +368,7 @@ export interface BootcampCohort {
   sortOrder: number
 }
 
-/* ───────────── AI 챌린지 (aichallenge 서브도메인) ───────────── */
+/* ───────────── AI 챌린지 (aichal 서브도메인) ───────────── */
 
 /** 대회 트랙. KNSU 2027은 교직원(staff)·학생(student) 투트랙 */
 export type ChallengeTrack = "staff" | "student"
