@@ -1955,12 +1955,15 @@ export const knsuChallenge = {
   ],
   submitTitle: "제출물",
   submissions: [
-    { name: "참가신청서·개인정보 수집 이용 동의서", required: true },
-    { name: "AI 활용사례 보고서 (활용 도구·모델, 해결한 문제, 적용 과정, 실제 성과)", required: true },
-    { name: "결과물 (파일 또는 링크: 자동화 흐름, 프로토타입, 콘텐츠 등)", required: true },
-    { name: "3분 이내 시연 영상", required: false },
-    { name: "전·후 비교 자료, 워크플로우·코드 캡처, 결과물 샘플", required: false },
+    { name: "참가신청서·동의서", detail: "참가신청서와 개인정보 수집·이용 동의서", required: true },
+    { name: "AI 활용사례 보고서", detail: "활용 도구·모델, 해결한 문제, 적용 과정, 실제 성과", required: true },
+    { name: "결과물", detail: "파일 또는 링크: 자동화 흐름, 프로토타입, 콘텐츠 등", required: true },
+    { name: "시연 영상", detail: "3분 이내로 결과물이 작동하는 모습", required: false },
+    { name: "보조 자료", detail: "전·후 비교 자료, 워크플로우·코드 캡처, 결과물 샘플", required: false },
   ],
+  submitRequiredLabel: "필수 제출",
+  submitOptionalLabel: "선택 제출",
+  submitOptionalHint: "내면 심사에 도움이 됩니다",
   submitNote: "보고서에는 AI가 만든 부분과 직접 기획·검증·구현한 부분을 나눠 적어 주세요.",
   criteriaTitle: "심사 기준 (100점)",
   criteria: [
@@ -1969,6 +1972,7 @@ export const knsuChallenge = {
     { key: "outcome", label: "결과물 완성도 및 활용 성과", max: 25, desc: "실제로 작동하는가, 시간 단축 등 성과가 확인되는가" },
     { key: "spread", label: "확산성 및 재현 가능성", max: 15, desc: "다른 부서·학생이 따라 할 수 있는가" },
   ],
+  criteriaBarLabel: "100점 배점 구성",
   criteriaNote: "심사위원은 트랙별 중점 요소를 함께 봅니다. 교직원 트랙은 규정·보안 준수, 학생 트랙은 창의성을 더 꼼꼼히 확인합니다.",
   awardsTitle: "시상 (총 100만 원)",
   awards: [

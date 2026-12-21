@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Check, FileText, GraduationCap, MonitorPlay, ShieldCheck, Trophy } from "lucide-react"
+import { ArrowRight, CalendarDays, Check, FileText, GraduationCap, Info, MonitorPlay, ShieldCheck, Trophy } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -15,6 +15,10 @@ export const metadata: Metadata = {
 }
 
 const won = (n: number) => `${n / 10000}만 원`
+const required = c.submissions.filter((s) => s.required)
+const optional = c.submissions.filter((s) => !s.required)
+/** 심사 항목 순서대로 같은 색 계열의 진하기를 달리합니다 */
+const criteriaTone = ["bg-brand", "bg-brand/80", "bg-brand/60", "bg-brand/40"]
 const perTrack = c.awards.reduce((sum, a) => sum + a.prize * a.count, 0)
 
 export default function KnsuChallengePage() {
@@ -141,45 +145,76 @@ export default function KnsuChallengePage() {
 
       {/* 제출물 · 심사 기준 */}
       <Section id="criteria">
-        <div className="space-y-14 md:space-y-16">
+        <div className="space-y-16 md:space-y-20">
+          {/* 제출물: 필수 3개는 번호 카드, 선택 2개는 점선 카드 */}
           <div>
             <SectionHeader eyebrow="SUBMISSION" title={c.submitTitle} className="mb-6 md:mb-8" />
-            <ul className="grid gap-3 md:grid-cols-2">
-              {c.submissions.map((s) => (
-                <li key={s.name} className="flex items-start gap-3 rounded-xl border p-4">
-                  <FileText className="mt-0.5 size-5 shrink-0 text-brand" />
-                  <span className="leading-relaxed">
-                    {s.name}
-                    <span className={cn("ml-2 rounded px-1.5 py-0.5 text-xs font-semibold", s.required ? "bg-brand-soft text-brand" : "bg-muted text-muted-foreground")}>
-                      {s.required ? "필수" : "선택"}
-                    </span>
+            <p className="mb-3 flex items-center gap-2 text-sm font-bold">
+              <span className="size-2 rounded-full bg-brand" /> {c.submitRequiredLabel}
+            </p>
+            <ol className="grid gap-4 md:grid-cols-3">
+              {required.map((s, i) => (
+                <li key={s.name} className="flex gap-4 rounded-2xl border bg-white p-5 shadow-sm md:flex-col md:gap-3 md:p-6">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-base font-bold text-white">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
+                  <div>
+                    <p className="text-lg font-bold">{s.name}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 mb-3 flex items-center gap-2 text-sm font-bold">
+              <span className="size-2 rounded-full border-2 border-brand" /> {c.submitOptionalLabel}
+              <span className="font-normal text-muted-foreground">· {c.submitOptionalHint}</span>
+            </p>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {optional.map((s) => (
+                <li key={s.name} className="flex items-start gap-3 rounded-2xl border border-dashed bg-muted/30 p-5">
+                  <FileText className="mt-0.5 size-5 shrink-0 text-brand" />
+                  <div>
+                    <p className="font-bold">{s.name}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.detail}</p>
+                  </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-muted-foreground">{c.submitNote}</p>
+            <p className="mt-6 flex items-start gap-2.5 rounded-xl bg-brand-soft p-4 text-sm leading-relaxed text-ink">
+              <Info className="mt-0.5 size-4 shrink-0 text-brand" /> {c.submitNote}
+            </p>
           </div>
+
+          {/* 심사 기준: 100점 배점 막대 + 항목 카드 4개 */}
           <div>
             <SectionHeader eyebrow="CRITERIA" title={c.criteriaTitle} className="mb-6 md:mb-8" />
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {c.criteria.map((cr) => (
+            <p className="mb-2 text-sm font-semibold text-muted-foreground">{c.criteriaBarLabel}</p>
+            <div className="flex h-11 overflow-hidden rounded-xl text-sm font-bold text-white" role="img" aria-label={c.criteria.map((cr) => `${cr.label} ${cr.max}점`).join(", ")}>
+              {c.criteria.map((cr, i) => (
+                // 배점만큼 폭을 나눠 갖습니다 (합계 100점)
+                <div key={cr.key} className={cn("flex items-center justify-center border-r-2 border-white last:border-r-0", criteriaTone[i])} style={{ flexGrow: cr.max, flexBasis: 0 }}>
+                  {cr.max}
+                </div>
+              ))}
+            </div>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {c.criteria.map((cr, i) => (
                 <li key={cr.key} className="flex flex-col rounded-2xl border bg-white p-5 md:p-6">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-bold">{cr.label}</span>
-                    <span className="shrink-0 text-2xl font-bold text-brand">
+                  <div className="flex items-center justify-between">
+                    <span className={cn("size-3 rounded-full", criteriaTone[i])} />
+                    <span className="text-3xl font-extrabold tracking-tight text-ink">
                       {cr.max}
-                      <span className="ml-0.5 text-sm font-semibold">점</span>
+                      <span className="ml-0.5 text-base font-semibold text-muted-foreground">점</span>
                     </span>
                   </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-                    {/* 배점 비율을 막대 길이로 보여 줍니다 (최대 30점 = 100%) */}
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${(cr.max / 30) * 100}%` }} />
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{cr.desc}</p>
+                  <p className="mt-4 font-bold leading-snug">{cr.label}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{cr.desc}</p>
                 </li>
               ))}
-            </ul>
-            <p className="mt-6 rounded-xl bg-muted/60 p-4 text-sm leading-relaxed">{c.criteriaNote}</p>
+            </ol>
+            <p className="mt-6 flex items-start gap-2.5 rounded-xl bg-muted/60 p-4 text-sm leading-relaxed">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" /> {c.criteriaNote}
+            </p>
           </div>
         </div>
       </Section>
