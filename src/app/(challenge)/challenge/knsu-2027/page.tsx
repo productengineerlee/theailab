@@ -17,8 +17,6 @@ export const metadata: Metadata = {
 const won = (n: number) => `${n / 10000}만 원`
 const required = c.submissions.filter((s) => s.required)
 const optional = c.submissions.filter((s) => !s.required)
-/** 심사 항목 순서대로 같은 색 계열의 진하기를 달리합니다 */
-const criteriaTone = ["bg-brand", "bg-brand/80", "bg-brand/60", "bg-brand/40"]
 const perTrack = c.awards.reduce((sum, a) => sum + a.prize * a.count, 0)
 
 export default function KnsuChallengePage() {
@@ -185,30 +183,20 @@ export default function KnsuChallengePage() {
             </p>
           </div>
 
-          {/* 심사 기준: 100점 배점 막대 + 항목 카드 4개 */}
+          {/* 심사 기준: 항목 카드 4개 */}
           <div>
             <SectionHeader eyebrow="CRITERIA" title={c.criteriaTitle} className="mb-6 md:mb-8" />
-            <p className="mb-2 text-sm font-semibold text-muted-foreground">{c.criteriaBarLabel}</p>
-            <div className="flex h-11 overflow-hidden rounded-xl text-sm font-bold text-white" role="img" aria-label={c.criteria.map((cr) => `${cr.label} ${cr.max}점`).join(", ")}>
-              {c.criteria.map((cr, i) => (
-                // 배점만큼 폭을 나눠 갖습니다 (합계 100점)
-                <div key={cr.key} className={cn("flex items-center justify-center border-r-2 border-white last:border-r-0", criteriaTone[i])} style={{ flexGrow: cr.max, flexBasis: 0 }}>
-                  {cr.max}
-                </div>
-              ))}
-            </div>
-            <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {c.criteria.map((cr, i) => (
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {c.criteria.map((cr) => (
                 <li key={cr.key} className="flex flex-col rounded-2xl border bg-white p-5 md:p-6">
-                  <div className="flex items-center justify-between">
-                    <span className={cn("size-3 rounded-full", criteriaTone[i])} />
-                    <span className="text-3xl font-extrabold tracking-tight text-ink">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-bold leading-snug">{cr.label}</p>
+                    <span className="shrink-0 text-3xl font-extrabold tracking-tight text-brand">
                       {cr.max}
                       <span className="ml-0.5 text-base font-semibold text-muted-foreground">점</span>
                     </span>
                   </div>
-                  <p className="mt-4 font-bold leading-snug">{cr.label}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{cr.desc}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{cr.desc}</p>
                 </li>
               ))}
             </ol>

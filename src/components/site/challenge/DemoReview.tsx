@@ -13,7 +13,7 @@ import { knsuChallenge, knsuDemo } from "@/content/site"
 import type { ChallengeSubmission, ChallengeTrack } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { Empty } from "./DemoMentors"
-import { averageScore, criteria, rankTrack, total, type DemoRole } from "./demoModel"
+import { criteria, total, type DemoRole } from "./demoModel"
 
 interface DemoReviewProps {
   role: DemoRole
@@ -21,18 +21,17 @@ interface DemoReviewProps {
   onChange: (next: ChallengeSubmission[]) => void
 }
 
-/** 심사 워크스페이스: 심사위원은 트랙별 채점, 운영자는 결격 처리와 집계 */
+/** 심사 워크스페이스: 심사위원이 트랙별로 채점합니다 */
 export function DemoReview({ role, submissions, onChange }: DemoReviewProps) {
   const [track, setTrack] = useState<ChallengeTrack>("staff")
   const [judge, setJudge] = useState(knsuDemo.judges[0])
   const [openId, setOpenId] = useState<string | null>(null)
 
-  if (role !== "judge" && role !== "admin") {
-    return <Empty>심사 워크스페이스는 심사위원·운영자만 볼 수 있습니다. 위에서 역할을 바꿔 보세요.</Empty>
+  if (role !== "judge") {
+    return <Empty>심사 워크스페이스는 심사위원만 볼 수 있습니다. 위에서 역할을 바꿔 보세요.</Empty>
   }
 
   const list = submissions.filter((s) => s.track === track && s.status !== "draft")
-  const ranked = rankTrack(submissions, track)
   const update = (s: ChallengeSubmission) => onChange(submissions.map((x) => (x.id === s.id ? s : x)))
 
   return (
@@ -51,102 +50,53 @@ export function DemoReview({ role, submissions, onChange }: DemoReviewProps) {
             </button>
           ))}
         </div>
-        {role === "judge" && (
-          <Select value={judge} onValueChange={setJudge}>
-            <SelectTrigger className="w-40" aria-label="체험할 심사위원">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {knsuDemo.judges.map((j) => (
-                <SelectItem key={j} value={j}>
-                  {j}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <Select value={judge} onValueChange={setJudge}>
+          <SelectTrigger className="w-40" aria-label="체험할 심사위원">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {knsuDemo.judges.map((j) => (
+              <SelectItem key={j} value={j}>
+                {j}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {role === "admin" ? (
-        <div className="overflow-x-auto rounded-2xl border bg-white">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b bg-muted/50 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 font-medium">순위</th>
-                <th className="px-4 py-3 font-medium">작품</th>
-                <th className="px-4 py-3 font-medium">심사</th>
-                <th className="px-4 py-3 font-medium">평균</th>
-                <th className="px-4 py-3 font-medium">시상(안)</th>
-                <th className="px-4 py-3 text-right font-medium">결격</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((s) => {
-                const r = ranked.find((x) => x.submission.id === s.id)
-                const avg = averageScore(s)
-                return (
-                  <tr key={s.id} className={cn("border-b last:border-0", s.status === "disqualified" && "bg-red-50/50 text-muted-foreground")}>
-                    <td className="px-4 py-3 font-bold">{r?.rank ?? "-"}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-foreground">
-                        {s.title} <DraftBadge when={s.isSample} label="예시" />
-                      </p>
-                      <p className="text-xs text-muted-foreground">{s.team}</p>
-                    </td>
-                    <td className="px-4 py-3">{s.reviews.length}명</td>
-                    <td className="px-4 py-3 font-semibold">{avg ?? "-"}</td>
-                    <td className="px-4 py-3">{r?.grade ?? "-"}</td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        size="sm"
-                        variant={s.status === "disqualified" ? "default" : "outline"}
-                        onClick={() => update({ ...s, status: s.status === "disqualified" ? "submitted" : "disqualified" })}
-                      >
-                        {s.status === "disqualified" ? "결격 해제" : "결격 처리"}
-                      </Button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          {list.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">이 트랙에 최종 제출된 작품이 없습니다.</p>}
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {list.filter((s) => s.status === "submitted").map((s) => {
-            const mine = s.reviews.find((r) => r.judge === judge)
-            const open = openId === s.id
-            return (
-              <li key={s.id} className="rounded-2xl border bg-white">
-                <button type="button" onClick={() => setOpenId(open ? null : s.id)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 p-5 text-left">
-                  <span>
-                    <span className="font-bold">{s.title}</span> <DraftBadge when={s.isSample} label="예시" />
-                    <span className="mt-0.5 block text-sm text-muted-foreground">
-                      {s.team} · {s.affiliation} · {s.tools.join(", ")}
-                    </span>
+      <ul className="space-y-3">
+        {list.filter((s) => s.status === "submitted").map((s) => {
+          const mine = s.reviews.find((r) => r.judge === judge)
+          const open = openId === s.id
+          return (
+            <li key={s.id} className="rounded-2xl border bg-white">
+              <button type="button" onClick={() => setOpenId(open ? null : s.id)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 p-5 text-left">
+                <span>
+                  <span className="font-bold">{s.title}</span> <DraftBadge when={s.isSample} label="예시" />
+                  <span className="mt-0.5 block text-sm text-muted-foreground">
+                    {s.team} · {s.affiliation} · {s.tools.join(", ")}
                   </span>
-                  <span className={cn("shrink-0 rounded px-2 py-1 text-xs font-semibold", mine ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>
-                    {mine ? `채점 완료 ${total(mine.scores)}점` : "미채점"}
-                  </span>
-                </button>
-                {open && (
-                  <ScoreForm
-                    key={`${s.id}-${judge}`}
-                    submission={s}
-                    judge={judge}
-                    onSave={(next) => {
-                      update(next)
-                      setOpenId(null)
-                      toast.success("채점을 저장했습니다.")
-                    }}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                </span>
+                <span className={cn("shrink-0 rounded px-2 py-1 text-xs font-semibold", mine ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>
+                  {mine ? `채점 완료 ${total(mine.scores)}점` : "미채점"}
+                </span>
+              </button>
+              {open && (
+                <ScoreForm
+                  key={`${s.id}-${judge}`}
+                  submission={s}
+                  judge={judge}
+                  onSave={(next) => {
+                    update(next)
+                    setOpenId(null)
+                    toast.success("채점을 저장했습니다.")
+                  }}
+                />
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

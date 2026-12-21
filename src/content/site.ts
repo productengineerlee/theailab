@@ -1972,7 +1972,6 @@ export const knsuChallenge = {
     { key: "outcome", label: "결과물 완성도 및 활용 성과", max: 25, desc: "실제로 작동하는가, 시간 단축 등 성과가 확인되는가" },
     { key: "spread", label: "확산성 및 재현 가능성", max: 15, desc: "다른 부서·학생이 따라 할 수 있는가" },
   ],
-  criteriaBarLabel: "100점 배점 구성",
   criteriaNote: "심사위원은 트랙별 중점 요소를 함께 봅니다. 교직원 트랙은 규정·보안 준수, 학생 트랙은 창의성을 더 꼼꼼히 확인합니다.",
   awardsTitle: "시상 (총 100만 원)",
   awards: [
@@ -2017,7 +2016,7 @@ export const knsuChallenge = {
   contact: { owner: "한국체육대학교 [주관부서]", operator: "운영: 더에이아이랩", email: "[문의 메일]" },
   demoBand: {
     title: "참가부터 수상작 공개까지, 한 사이트에서",
-    description: "참가자·멘토·심사위원·운영자 역할을 바꿔 가며 멘토 신청, 과제 제출, 채점, 수상작 공개 흐름을 직접 눌러 볼 수 있습니다.",
+    description: "참가자·멘토·심사위원 역할을 바꿔 가며 멘토 신청, 과제 제출, 채점, 수상작 공개 흐름을 직접 눌러 볼 수 있습니다.",
     cta: "체험 데모 열기",
   },
 }
@@ -2030,7 +2029,6 @@ export const knsuDemo = {
     { key: "participant", label: "참가자", hint: "주제 컨설팅·중간 멘토링을 신청하고, 과제를 임시저장·최종 제출할 수 있습니다." },
     { key: "mentor", label: "멘토", hint: "들어온 멘토링 신청을 수락하고 피드백을 남길 수 있습니다." },
     { key: "judge", label: "심사위원", hint: "트랙별로 제출작을 열어 항목별 점수와 심사평을 남길 수 있습니다." },
-    { key: "admin", label: "운영자", hint: "단계를 바꾸고, 결격 처리와 점수 집계·순위를 확인할 수 있습니다." },
   ],
   stages: [
     { key: "open", label: "컨설팅·접수 (1.4~1.24)" },

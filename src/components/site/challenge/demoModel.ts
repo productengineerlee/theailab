@@ -3,7 +3,7 @@ import type { ChallengeSubmission, ChallengeTrack } from "@/lib/types"
 
 /** 체험 데모에서 쓰는 상태 모양과 계산 함수 (서버 저장 없음) */
 
-export type DemoRole = "participant" | "mentor" | "judge" | "admin"
+export type DemoRole = "participant" | "mentor" | "judge"
 export type DemoStage = "open" | "mentoring" | "review" | "award"
 export type DemoTab = "mentors" | "submit" | "review" | "showcase"
 export type RequestKind = "consulting" | "mid"

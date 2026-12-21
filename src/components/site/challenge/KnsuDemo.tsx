@@ -95,11 +95,11 @@ export function KnsuDemo() {
               </button>
             ))}
           </nav>
-          {tab === "showcase" && stage !== "award" && (role === "admin" || role === "judge") && (
+          {tab === "showcase" && stage !== "award" && role === "judge" && (
             <div className="flex items-center gap-2 rounded-lg border bg-white px-3 py-2">
               <Checkbox id="preview" checked={preview} onCheckedChange={(v) => setPreview(v === true)} />
               <Label htmlFor="preview" className="font-medium">
-                발표 전 결과 미리보기 (심사위원·운영자)
+                발표 전 결과 미리보기 (심사위원)
               </Label>
             </div>
           )}
@@ -110,7 +110,7 @@ export function KnsuDemo() {
           {tab === "submit" && <DemoSubmit role={role} stage={stage} submissions={submissions} onChange={setSubmissions} />}
           {tab === "review" && <DemoReview role={role} submissions={submissions} onChange={setSubmissions} />}
           {tab === "showcase" && (
-            <DemoShowcase visible={stage === "award" || (preview && (role === "admin" || role === "judge"))} submissions={submissions} />
+            <DemoShowcase visible={stage === "award" || (preview && role === "judge")} submissions={submissions} />
           )}
         </div>
       </div>
