@@ -4,7 +4,6 @@ import { ArrowRight, CalendarDays, Trophy, Users } from "lucide-react"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { Button } from "@/components/ui/button"
 import { challengeHub, knsuChallenge } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 
@@ -17,13 +16,7 @@ export default function ChallengeHomePage() {
   const knsuHref = subsiteHref(`/challenge/${knsuChallenge.slug}`)
   return (
     <>
-      <PageHero eyebrow={challengeHub.hero.eyebrow} title={challengeHub.hero.title} description={challengeHub.hero.description}>
-        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-          <Link href="#events">
-            {challengeHub.eventsTitle} <ArrowRight />
-          </Link>
-        </Button>
-      </PageHero>
+      <PageHero eyebrow={challengeHub.hero.eyebrow} title={challengeHub.hero.title} description={challengeHub.hero.description} />
 
       <Section id="events">
         <SectionHeader title={challengeHub.eventsTitle} />
