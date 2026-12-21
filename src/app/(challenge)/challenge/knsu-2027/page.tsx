@@ -98,7 +98,7 @@ export default function KnsuChallengePage() {
             ))}
           </ol>
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-4">
           {c.mentoring.map((m) => (
             <div key={m.title} className="rounded-2xl border bg-white p-6 md:p-8">
               <GraduationCap className="size-6 text-brand" />
