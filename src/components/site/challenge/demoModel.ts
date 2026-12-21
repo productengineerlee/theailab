@@ -26,8 +26,8 @@ export const MY_SUBMISSION_ID = "mine"
 
 export const seedRequests: MentorRequest[] = [
   { id: "r1", mentorId: "m1", kind: "consulting", requester: "예시 참가자 1", problem: "회의록 정리에 시간이 많이 듭니다.", tried: "ChatGPT로 요약해 봤지만 형식이 매번 달랐습니다.", question: "부서 양식에 맞게 일정하게 받으려면 어떻게 해야 하나요?", status: "accepted", feedback: "" },
-  { id: "r2", mentorId: "m3", kind: "consulting", requester: "예시 참가자 2", problem: "훈련 기록을 분석해 보고 싶습니다.", tried: "엑셀로 기록만 하고 있습니다.", question: "3주 안에 어디까지 하면 좋을까요?", status: "done", feedback: "주간 컨디션 요약 하나에 집중해 보세요. 기록 항목을 먼저 5개로 정하면 좋습니다." },
-  { id: "r3", mentorId: "m5", kind: "consulting", requester: "예시 참가자 3", problem: "시설 예약 문의가 반복됩니다.", tried: "자주 묻는 질문을 정리했습니다.", question: "노코드 챗봇으로 만들 수 있을까요?", status: "pending", feedback: "" },
+  { id: "r2", mentorId: "m2", kind: "consulting", requester: "예시 참가자 2", problem: "훈련 기록을 분석해 보고 싶습니다.", tried: "엑셀로 기록만 하고 있습니다.", question: "3주 안에 어디까지 하면 좋을까요?", status: "done", feedback: "주간 컨디션 요약 하나에 집중해 보세요. 기록 항목을 먼저 5개로 정하면 좋습니다." },
+  { id: "r3", mentorId: "m1", kind: "consulting", requester: "예시 참가자 3", problem: "시설 예약 문의가 반복됩니다.", tried: "자주 묻는 질문을 정리했습니다.", question: "노코드 챗봇으로 만들 수 있을까요?", status: "pending", feedback: "" },
 ]
 
 export const criteria = knsuChallenge.criteria

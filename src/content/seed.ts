@@ -373,11 +373,9 @@ export const seedBootcampCompanies: BootcampCompany[] = [
 /* ───────────── AI 챌린지 체험 데모 (가상 멘토·제출작, 실제 참가자 아님) ───────────── */
 
 export const seedChallengeMentors: ChallengeMentor[] = [
-  { id: "m1", name: "김OO 멘토", title: "업무 자동화 컨설턴트", areas: ["업무 자동화", "문서·스프레드시트"], tracks: ["staff"], bio: "행정 문서와 반복 업무를 AI 워크플로우로 바꾸는 일을 돕습니다.", slots: 6, isSample: true },
-  { id: "m2", name: "박OO 멘토", title: "데이터 분석 강사", areas: ["데이터 분석", "시각화"], tracks: ["staff", "student"], bio: "엑셀·노코드 도구로 데이터를 정리하고 대시보드를 만드는 법을 알려 드립니다.", slots: 6, isSample: true },
-  { id: "m3", name: "이OO 멘토", title: "스포츠 데이터 연구원", areas: ["훈련·건강 데이터", "데이터 분석"], tracks: ["student"], bio: "훈련 기록과 경기 데이터를 AI로 분석하는 학생 프로젝트를 돕습니다.", slots: 5, isSample: true },
-  { id: "m4", name: "정OO 멘토", title: "콘텐츠 크리에이터", areas: ["콘텐츠·미디어", "생성형 AI"], tracks: ["student"], bio: "숏폼·카드뉴스·홍보 영상을 생성형 AI로 기획하고 만드는 법을 함께 봅니다.", slots: 5, isSample: true },
-  { id: "m5", name: "최OO 멘토", title: "AI 에이전트 개발자", areas: ["AI 에이전트", "업무 자동화"], tracks: ["staff", "student"], bio: "안내·상담 챗봇과 간단한 AI 에이전트를 노코드로 만드는 과정을 돕습니다.", slots: 4, isSample: true },
+  { id: "m1", name: "김OO 멘토", title: "업무 자동화·AI 에이전트 컨설턴트", areas: ["업무 자동화", "AI 에이전트", "문서·스프레드시트"], tracks: ["staff", "student"], bio: "행정 문서와 반복 업무를 AI 워크플로우와 노코드 챗봇으로 바꾸는 일을 돕습니다.", slots: 6, isSample: true },
+  { id: "m2", name: "박OO 멘토", title: "스포츠·데이터 분석가", areas: ["데이터 분석", "훈련·건강 데이터", "시각화"], tracks: ["staff", "student"], bio: "엑셀·노코드 도구로 업무·훈련 데이터를 정리하고 분석·시각화하는 법을 알려 드립니다.", slots: 6, isSample: true },
+  { id: "m3", name: "정OO 멘토", title: "생성형 AI 콘텐츠 크리에이터", areas: ["생성형 AI", "콘텐츠·미디어"], tracks: ["staff", "student"], bio: "숏폼·카드뉴스·홍보물을 생성형 AI로 기획하고 만드는 법을 함께 봅니다.", slots: 5, isSample: true },
 ]
 
 const s = (problem: number, design: number, outcome: number, spread: number) => ({ problem, design, outcome, spread })
