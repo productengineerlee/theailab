@@ -1837,7 +1837,7 @@ export const bootcampBusinesses: BootcampBusiness[] = [
       eyebrow: "첨단산업 인재양성 부트캠프",
       title: "재학생을 위한 AI 부트캠프,\n학사 일정에 맞춰 설계합니다",
       description:
-        "정규학기와 계절학기에 맞춰 운영하고, 학점과 연계할 수 있습니다. 전공과 진로에 따라 첨단인재형·실전인재형·문제해결형 중에서 고르세요.",
+        "정규학기와 계절학기에 맞춰 운영하고, 학점과 연계할 수 있습니다. 전공과 진로에 따라 첨단인재형과 실전인재형 중에서 고르세요.",
     },
     conditions: [
       { label: "대상", value: "대학 재학생", short: "대학 재학생" },
@@ -1864,15 +1864,6 @@ export const bootcampBusinesses: BootcampBusiness[] = [
         hours: "225시간",
         industry: "금융, 사회복지, 교육 등 다양한 직무에서 AI를 활용하는 기업",
         factTarget: "비전공 재학생",
-      },
-      {
-        slug: "problem",
-        name: "문제해결형",
-        status: "soon",
-        soonNote: "운영계획 공고 후 공개",
-        target: "재학생 융합팀",
-        summary: "기업·기관이 제시한 실제 문제를 대학생 팀이 단기 프로젝트로 해결합니다.",
-        hours: "공고 후 확정",
       },
     ],
   },
