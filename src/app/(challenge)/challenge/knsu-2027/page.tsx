@@ -82,7 +82,7 @@ export default function KnsuChallengePage() {
             <h3 className="text-xl font-bold">{c.lecture.title}</h3>
             <span className="text-sm text-muted-foreground">{c.lecture.format}</span>
           </div>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+          <ol className="mt-6 grid gap-4 md:grid-cols-2">
             {c.lecture.sessions.map((s, i) => (
               <li key={s.title} className="rounded-xl bg-muted/50 p-5">
                 <p className="text-sm font-semibold text-brand">
