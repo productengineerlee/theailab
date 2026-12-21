@@ -141,10 +141,10 @@ export default function KnsuChallengePage() {
 
       {/* 제출물 · 심사 기준 */}
       <Section id="criteria">
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="space-y-14 md:space-y-16">
           <div>
             <SectionHeader eyebrow="SUBMISSION" title={c.submitTitle} className="mb-6 md:mb-8" />
-            <ul className="space-y-3">
+            <ul className="grid gap-3 md:grid-cols-2">
               {c.submissions.map((s) => (
                 <li key={s.name} className="flex items-start gap-3 rounded-xl border p-4">
                   <FileText className="mt-0.5 size-5 shrink-0 text-brand" />
@@ -161,18 +161,21 @@ export default function KnsuChallengePage() {
           </div>
           <div>
             <SectionHeader eyebrow="CRITERIA" title={c.criteriaTitle} className="mb-6 md:mb-8" />
-            <ul className="space-y-5">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {c.criteria.map((cr) => (
-                <li key={cr.key}>
-                  <div className="flex items-baseline justify-between gap-4">
+                <li key={cr.key} className="flex flex-col rounded-2xl border bg-white p-5 md:p-6">
+                  <div className="flex items-baseline justify-between gap-3">
                     <span className="font-bold">{cr.label}</span>
-                    <span className="shrink-0 font-bold text-brand">{cr.max}점</span>
+                    <span className="shrink-0 text-2xl font-bold text-brand">
+                      {cr.max}
+                      <span className="ml-0.5 text-sm font-semibold">점</span>
+                    </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
                     {/* 배점 비율을 막대 길이로 보여 줍니다 (최대 30점 = 100%) */}
                     <div className="h-full rounded-full bg-brand" style={{ width: `${(cr.max / 30) * 100}%` }} />
                   </div>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{cr.desc}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{cr.desc}</p>
                 </li>
               ))}
             </ul>
