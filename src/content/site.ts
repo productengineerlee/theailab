@@ -1438,11 +1438,16 @@ export const bootcampPractical = {
 
 export type BootcampPracticalPlan = typeof bootcampPractical
 
+/** 학과별 구성안 고르기에서 기본 페이지(/bootcamp/hightech/practical)의 이름 */
+export const bootcampPracticalDefaultLabel = "아주대 경영사회학과"
+
 /**
- * 실전인재형 학과별 구성안. 공통안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
- * 대학명은 쓰지 않고 학과 구분 이름(label)만 보입니다. 비용 산정 기준은 공통이라 넣지 않습니다.
+ * 실전인재형 학과별 구성안. 기본안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
+ * biz마다 /bootcamp/{biz}/practical/{key} 주소에 붙고, 칩은 배열 순서대로 기본안 뒤에 놓입니다.
+ * 비용 산정 기준(견적)은 넣지 않습니다.
  */
 export const bootcampPracticalVariants: {
+  biz: "hightech" | "youth"
   key: string
   label: string
   /** 이 구성안에서만 바꾸는 유형 문구 (교육 대상, 참여기업 직무) */
@@ -1450,8 +1455,211 @@ export const bootcampPracticalVariants: {
   plan: BootcampPracticalPlan
 }[] = [
   {
+    biz: "hightech",
+    key: "hanyang-erica",
+    label: "한양대 ERICA 첨단산업",
+    typeOverrides: {
+      target: "광고홍보학과 주관, 인문·사회·예술·서비스 계열 재학생",
+      industry: "광고·마케팅·브랜드·미디어 등 AI를 활용하는 기업의 마케팅·리서치 직무",
+    },
+    plan: {
+      ...bootcampPractical,
+      draft: true, // [확정 필요] 한양대 ERICA 광고홍보학과 과정(안) 기준
+      title: "광고홍보 전공에 AI를 더해,\n데이터로 기획하고 성과로 증명하는 마케터로",
+      description:
+        "광고홍보학과 주관으로 AI 퍼포먼스 마케팅&미디어 전략, AI 데이터·리서치 기반 브랜드 기획 2개 트랙을 집중 운영하고, 기업 과제를 융합팀으로 해결합니다.",
+      facts: [
+        { label: "대상", value: "광고홍보학과 중심 비전공자" },
+        { label: "교육 시간", value: "총 225시간" },
+        { label: "직무 트랙", value: "2개 트랙" },
+        { label: "결과물", value: "포트폴리오 + 경진대회" },
+      ],
+      principles: [
+        { title: "직무 단위 설계", body: "광고홍보학과 주관으로 AI 퍼포먼스 마케팅&미디어 전략, AI 데이터·리서치 기반 브랜드 기획 2개 트랙을 집중 운영합니다." },
+        { title: "비전공자 친화", body: "초급은 기보유 VOD와 노코드(AIDU) 분석 중심이라 비전공자도 쉽게 시작합니다." },
+        { title: "자격 연계", body: "초급에서 AICE Basic(노코드 AIDU 분석)과 AICE Generative에 응시하고, 직무별 캠페인·리서치 포트폴리오를 만듭니다." },
+        { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 융합팀이 참여기업 과제를 분석·기획·실행하고 캡스톤 경진대회로 마무리합니다." },
+      ],
+      stages: [
+        { ...bootcampPractical.stages[0], outputs: ["AICE Basic", "AICE Generative", "AI 활용 기초"] },
+        { ...bootcampPractical.stages[1], name: "광고홍보 직무 적용 심화", outputs: ["직무 포트폴리오 1건"] },
+        bootcampPractical.stages[2],
+      ],
+      basic: {
+        ...bootcampPractical.basic,
+        rows: [
+          { area: "생성형 AI 기초", body: "생성형 AI 원리와 활용", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "분석형 AI 기초", body: "데이터와 머신러닝 기초", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "AI와 윤리·법·저작권", body: "AI 윤리, 관련 법, 저작권 쟁점", hours: 2, mode: "온라인 VOD", note: "" },
+          { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 분석 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic" },
+          { area: "생성형 AI 자격검정", body: "보고서·데이터 분석·AI 에이전트 입문 실습, 자격 대비와 응시", hours: 5, mode: "오프라인", note: "AICE Generative" },
+        ],
+      },
+      tracksTitle: "중급 · 광고홍보 직무 적용 심화 (60h, 2개 트랙 선택)",
+      tracks: [
+        {
+          key: "performance",
+          name: "AI 퍼포먼스 마케팅&미디어 전략",
+          rows: [
+            { area: "오디언스·매체 믹스 설계", body: "타깃 세그먼트 정의, 매체 믹스 설계와 예산 배분 시뮬레이션", hours: 18 },
+            { area: "AI 소재 베리에이션·성과 분석", body: "광고 소재 변형 기획, CTR·CVR·ROAS 등 성과 지표 분석과 개선안 도출", hours: 18 },
+            { area: "캠페인 운영·리포팅 자동화", body: "광고 운영 워크플로우·리포팅 템플릿 구성, 법·저작권 준수 점검", hours: 12 },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 미디어·퍼포먼스 사례 공유, 산출물 피드백과 점검", hours: 12 },
+          ],
+          output: "퍼포먼스 마케팅·미디어 플래닝 제안서 + 캠페인 운영 포트폴리오 1건",
+        },
+        {
+          key: "brand-research",
+          name: "AI 데이터·리서치 기반 브랜드 기획",
+          rows: [
+            { area: "소비자·시장 데이터 리서치", body: "조사·리뷰·트렌드 데이터 구조화, 노코드·AI 기반 인사이트 도출", hours: 18 },
+            { area: "브랜드 포지셔닝·전략 기획", body: "시장·경쟁 구조 분석 기반 브랜드 포지셔닝과 커뮤니케이션 전략 수립", hours: 18 },
+            { area: "AI 워크플로우·리포트 고도화", body: "리서치·기획 보조 AI 워크플로우 구성, 데이터 윤리·개인정보 점검", hours: 12 },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 전략·리서치 사례 공유, 산출물 피드백과 점검", hours: 12 },
+          ],
+          output: "데이터·리서치 기반 브랜드 전략 기획서 + 인사이트 포트폴리오 1건",
+        },
+      ],
+      trackExpansion: "",
+      capstone: {
+        ...bootcampPractical.capstone,
+        description: "참여기업이 제시한 실제 과제를 융합팀으로 해결하고, 경진대회 형식으로 성과를 검증합니다.",
+        team: "트랙이 섞인 3~5명 팀 (예: 미디어·퍼포먼스 1~2명 + 리서치·브랜드 기획 1~2명 + 실행·분석 1명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
+        topicsTitle: "과제 예시 (참여 기업과 협의)",
+        topics: [
+          { track: "퍼포먼스·미디어", body: "디지털·퍼포먼스 캠페인 전략과 매체 효율화" },
+          { track: "브랜드 기획", body: "소비자·시장 데이터 기반 신규 브랜드·제품 커뮤니케이션 기획" },
+          { track: "리서치", body: "조사·리뷰·트렌드 데이터로 브랜드 인사이트 리포트 도출" },
+          { track: "융합 과제", body: "산업 연계 AX 마케팅·리서치 프로젝트" },
+        ],
+        incentive: "우수팀 시상, 참여기업 인턴·채용 연계",
+      },
+    },
+  },
+  {
+    biz: "youth",
+    key: "hanyang-erica",
+    label: "한양대 ERICA 청년도약",
+    typeOverrides: {
+      target: "광고홍보학과 주관, 만 19~34세 일자리 밖 청년(비재학생)",
+      industry: "광고·PR·브랜드·미디어 등 AI를 활용하는 기업의 크리에이티브·커뮤니케이션 직무",
+    },
+    plan: {
+      ...bootcampPractical,
+      draft: true, // [확정 필요] 한양대 ERICA 광고홍보학과 청년도약 과정(안) 기준
+      title: "광고홍보 실무에 AI를 더해,\n바로 일할 수 있는 크리에이티브·PR 인재로",
+      description:
+        "만 19~34세 일자리 밖 청년이 AI 융합 실전 직무역량과 포트폴리오를 갖추도록 초급·중급(2개 트랙)·고급(융합팀 캡스톤 경진대회) 체계로 구성했습니다.",
+      facts: [
+        { label: "대상", value: "만 19~34세 일자리 밖 청년" },
+        { label: "교육 시간", value: "총 225시간" },
+        { label: "직무 트랙", value: "2개 트랙" },
+        { label: "결과물", value: "포트폴리오 + 공동 수료증" },
+      ],
+      principles: [
+        { title: "대상 맞춤형 직무 설계", body: "일자리 밖 청년 대상 단기 집중교육으로, 광고홍보학과 특화 AI 크리에이티브&콘텐츠 제작, AI 브랜드 커뮤니케이션&PR 실무 2개 트랙을 집중 운영합니다." },
+        { title: "비전공·기초 친화", body: "초급은 기보유 VOD와 노코드(AIDU) 분석 중심이라 코딩·이론 부담 없이 시작합니다." },
+        { title: "자격·인증 연계", body: "초급에서 AICE Basic(노코드 AIDU 분석)과 AICE Generative에 응시하고, 대학·기업 공동 수료증·디지털 배지·포트폴리오 검증을 지원합니다." },
+        { title: "융합팀 캡스톤 경진대회", body: "고급은 트랙이 섞인 3~5명 융합팀이 광고·PR·브랜드·미디어 기업의 브리프를 해결하고, 경진대회와 취업 연계로 마무리합니다." },
+      ],
+      structureDescription: "초급 45h + 중급 60h + 고급 120h = 225시간. 중·고급 이수 비율 60% 이상을 목표로 합니다.",
+      stages: [
+        {
+          level: "초급",
+          name: "AI 융합 공통 기초",
+          hours: 45,
+          target: "일자리 밖 청년 전체",
+          schedule: "기보유 VOD 22h + 오프라인·집중 실습 23h (기초 진단·보완 연계)",
+          outputs: ["AICE Basic", "AICE Generative", "AI 활용 기초"],
+        },
+        {
+          level: "중급",
+          name: "광고홍보 직무 적용 심화",
+          hours: 60,
+          target: "초급 이수자 (트랙 택1)",
+          schedule: "2개 직무 트랙별 단기 집중 실습·현직 멘토링",
+          outputs: ["트랙별 직무 포트폴리오 1건"],
+        },
+        {
+          level: "고급",
+          name: "AI 융합 실전 프로젝트 캡스톤",
+          hours: 120,
+          target: "중급 이수자",
+          schedule: "기업 공동 과제 수행 + 융합팀 캡스톤 경진대회 + 취업·진로 지원 연계",
+          outputs: ["기업 브리프 결과물", "경진대회 PT", "공동 수료증·배지"],
+        },
+      ],
+      basic: {
+        title: "초급 · AI 융합 공통 기초 (45h)",
+        description: "비전공·일자리 밖 청년도 부담 없이 참여하도록 생성형·분석형 AI 기초, AI와 법·저작권, 노코드(AIDU) 분석과 자격 연계를 함께 운영합니다.",
+        rows: [
+          { area: "생성형 AI 기초", body: "생성형 AI 원리, 프롬프트 작성 기초, 커뮤니케이션 활용 사례", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "분석형 AI 기초", body: "데이터와 머신러닝 기초, 여론·소비·반응 데이터 이해", hours: 10, mode: "온라인 VOD", note: "" },
+          { area: "AI와 법·저작권", body: "AI 윤리, AI와 법, 저작권·초상권·개인정보보호 핵심 쟁점", hours: 2, mode: "온라인 VOD", note: "" },
+          { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 기반 데이터 분석·시각화 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic" },
+          { area: "생성형 AI 활용·자격검정", body: "기획서·리포트·AI 워크플로우 기초 실습, 자격 대비와 응시", hours: 5, mode: "오프라인", note: "AICE Generative" },
+        ],
+      },
+      tracksTitle: "중급 · 광고홍보 직무 적용 심화 (60h, 2개 트랙 선택)",
+      tracksDescription: "취업·포트폴리오 목적에 맞춰 중복을 줄이고 2개 트랙으로 집중 운영합니다. 트랙별로 실전 직무 포트폴리오 1건을 완성합니다.",
+      tracks: [
+        {
+          key: "creative",
+          name: "AI 크리에이티브&콘텐츠 제작",
+          rows: [
+            { area: "AI 카피·키비주얼 제작", body: "브랜드 컨셉 도출, 광고 헤드라인·카피와 키비주얼 시안 생성", hours: 18 },
+            { area: "AI 숏폼·영상/사운드 제작", body: "스토리보드 구성, 숏폼 영상·모션·사운드 시안 제작과 편집", hours: 18 },
+            { area: "저작권·심의·톤앤매너 점검", body: "AI 생성물의 저작권·초상권·상표권·광고심의 리스크 점검", hours: 12 },
+            { area: "현직 크리에이터 멘토링·리뷰", body: "현직 CD·콘텐츠 디렉터 피드백, 포트폴리오 완성", hours: 12 },
+          ],
+          output: "AI 크리에이티브 시안집(카피·이미지·숏폼 영상) + 콘텐츠 제작 포트폴리오 1건",
+        },
+        {
+          key: "pr",
+          name: "AI 브랜드 커뮤니케이션&PR 실무",
+          rows: [
+            { area: "여론·이슈·평판 인텔리전스", body: "보도·커뮤니티·SNS·리뷰 반응 분류, 감성·이슈 흐름 분석과 조기 포착", hours: 18 },
+            { area: "PR 메시지·위기대응 기획", body: "보도자료·스피치·Q&A 초안 작성, 이해관계자 소통과 위기 대응 시나리오", hours: 18 },
+            { area: "사실검증·윤리·리스크 관리", body: "AI 요약·생성 정보의 오정보·편향 검증, PR 윤리·공정성 관리", hours: 12 },
+            { area: "현직 PR 전문가 멘토링·리뷰", body: "현업 PR·커뮤니케이션 실무자 피드백, 포트폴리오 완성", hours: 12 },
+          ],
+          output: "여론·평판 인텔리전스 리포트 + 브랜드 PR·위기대응 전략 포트폴리오 1건",
+        },
+      ],
+      trackExpansion: "",
+      capstone: {
+        ...bootcampPractical.capstone,
+        description: "참여기업이 제시한 실제 커뮤니케이션·브랜드·PR 과제를 융합팀으로 해결하고, 캡스톤 경진대회와 취업·진로 지원으로 이어갑니다.",
+        team: "크리에이티브·콘텐츠 트랙과 PR·여론 인텔리전스 트랙 수강생이 섞인 3~5명 융합팀.",
+        steps: [
+          { name: "킥오프·진단", body: "기업 브리프 발표, 팀 빌딩, 과제 선택, 멘토 배정, 구직준비도·역량 사전 점검", hours: 12 },
+          { name: "여론·시장 분석과 전략 설계", body: "이슈·타깃·브랜드 현황 분석, 콘텐츠·PR 통합 전략 수립, 중간 멘토링", hours: 24 },
+          { name: "제작·솔루션 구현", body: "AI 기반 캠페인 시안·콘텐츠 제작, 모니터링·메시지·대응 프로토타입 구현", hours: 48 },
+          { name: "피드백 반영·고도화", body: "기업 실무진 피드백 반영, 저작권·심의·윤리 최종 검증, 포트폴리오·PT 고도화", hours: 20 },
+          { name: "경진대회·사후 연계", body: "경쟁 PT 발표, 기업·교수·외부 심사위원 심사, 시상, 수료증·배지와 취업 연계", hours: 16 },
+        ],
+        topicsTitle: "과제 예시 (참여 기업과 협의)",
+        topics: [
+          { track: "브랜드 캠페인", body: "브랜드 런칭·리브랜딩 AI 콘텐츠 캠페인" },
+          { track: "PR·평판", body: "이슈·평판 리스크 대응과 PR 커뮤니케이션 전략" },
+          { track: "지역·중소기업", body: "지역·중소기업과 서비스 브랜드 인지도 제고 프로젝트" },
+          { track: "융합 과제", body: "콘텐츠 제작과 여론 분석을 묶은 통합 커뮤니케이션 프로젝트" },
+        ],
+        evaluation: [
+          { item: "문제 정의·인사이트 도출", weight: 20 },
+          { item: "AI·데이터 활용의 적절성", weight: 25 },
+          { item: "크리에이티브·결과물 완성도", weight: 25 },
+          { item: "실무 적용성", weight: 20 },
+          { item: "협업·발표", weight: 10 },
+        ],
+        incentive: "우수팀 시상, 참여기업 인턴·채용 연계, 대학·기업 공동 수료증·디지털 배지, 구직준비도(사전·사후) 점검과 진로·마음건강·생활문해력 지원 연계",
+      },
+    },
+  },
+  {
+    biz: "hightech",
     key: "bu-sociology",
-    label: "BU사회학",
+    label: "부산대 사회학과",
     typeOverrides: {
       target: "사회학과를 중심으로 한 인문·사회·예술·서비스 계열 재학생",
       industry: "금융·사회복지·교육 등 AI 활용 기업 및 기관과 연계한 사회영향 직무군",
@@ -1564,7 +1772,8 @@ export const bootcampPracticalVariants: {
   },
 ]
 
-export const getPracticalVariant = (key: string) => bootcampPracticalVariants.find((v) => v.key === key)
+export const getPracticalVariant = (biz: "hightech" | "youth", key: string) =>
+  bootcampPracticalVariants.find((v) => v.biz === biz && v.key === key)
 
 /** 청년도약 부트캠프 제안 (직무 과정은 첨단인재형과 같은 2트랙을 쓰고, 공통필수를 더함) */
 export const bootcampYouth = {

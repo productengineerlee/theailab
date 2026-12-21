@@ -8,11 +8,15 @@ import {
   FileCheck2,
   Layers,
   Leaf,
+  Lightbulb,
   type LucideIcon,
   Megaphone,
+  Newspaper,
   Rocket,
   Scale,
   ShieldCheck,
+  Sparkles,
+  Store,
   Users,
 } from "lucide-react"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
@@ -22,17 +26,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   bootcamp,
   bootcampPractical,
+  bootcampPracticalDefaultLabel,
   bootcampPracticalVariants,
   getBootcampBusiness,
+  getPracticalVariant,
   type BootcampBizKey,
 } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
-/** 과제 예시 아이콘. 공통안: 마케팅, 사회조사, 경영기획·HR, 융합 순 */
+/** 과제 예시 아이콘. 기본안: 마케팅, 사회조사, 경영기획·HR, 융합 순. key는 "biz/구성안" */
 const topicIconsByPlan: Record<string, LucideIcon[]> = {
   default: [Megaphone, ClipboardList, Briefcase, Layers],
-  "bu-sociology": [Scale, Leaf, ShieldCheck, Rocket],
+  "hightech/bu-sociology": [Scale, Leaf, ShieldCheck, Rocket],
+  "hightech/hanyang-erica": [Megaphone, Lightbulb, ClipboardList, Layers],
+  "youth/hanyang-erica": [Sparkles, Newspaper, Store, Layers],
 }
 
 /** 평가 항목 색: 같은 브랜드색의 농도 차이로 구분 */
@@ -44,18 +52,18 @@ function HoursCell({ hours }: { hours: number }) {
 
 interface BootcampPracticalProposalProps {
   bizKey: BootcampBizKey
-  /** 학과별 구성안 key. 없으면 공통안 */
+  /** 학과별 구성안 key. 없으면 기본안 */
   variant?: string
 }
 
-/** 학과별 구성안 고르기 (첨단산업 실전인재형만). 대학명 없이 학과 구분 이름만 보입니다. */
+/** 학과별 구성안 고르기. 기본안(첨단산업 실전인재형) 뒤에 구성안을 배열 순서대로 놓고, 각 칩은 자기 사업 주소로 갑니다. */
 function PracticalVariantSwitch({ current }: { current: string | null }) {
   const items = [
-    { key: null, label: "공통안", href: subsiteHref("/bootcamp/hightech/practical") },
+    { key: null, label: bootcampPracticalDefaultLabel, href: subsiteHref("/bootcamp/hightech/practical") },
     ...bootcampPracticalVariants.map((v) => ({
-      key: v.key,
+      key: `${v.biz}/${v.key}`,
       label: v.label,
-      href: subsiteHref(`/bootcamp/hightech/practical/${v.key}`),
+      href: subsiteHref(`/bootcamp/${v.biz}/practical/${v.key}`),
     })),
   ]
   return (
@@ -85,14 +93,15 @@ function PracticalVariantSwitch({ current }: { current: string | null }) {
 export function BootcampPracticalProposal({ bizKey, variant }: BootcampPracticalProposalProps) {
   const biz = getBootcampBusiness(bizKey)
   const type = biz.types.find((t) => t.slug === "practical")!
-  const picked = variant ? bootcampPracticalVariants.find((v) => v.key === variant) : undefined
+  const picked = variant ? getPracticalVariant(bizKey, variant) : undefined
   const bp = picked?.plan ?? bootcampPractical
-  const topicIcons = topicIconsByPlan[picked?.key ?? "default"] ?? topicIconsByPlan.default
+  const topicIcons = (picked && topicIconsByPlan[`${picked.biz}/${picked.key}`]) || topicIconsByPlan.default
   // 학과별 구성안은 대상 문구를 자체 값으로 씁니다.
   const facts = picked
     ? bp.facts
     : bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
-  const showSwitch = bizKey === "hightech" && bootcampPracticalVariants.length > 0
+  // 첨단산업 실전인재형 전체와, 학과별 구성안이 붙은 청년도약 페이지에 보입니다.
+  const showSwitch = (bizKey === "hightech" || !!picked) && bootcampPracticalVariants.length > 0
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
   return (
@@ -107,7 +116,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
         facts={facts}
         overrides={picked?.typeOverrides}
       >
-        {showSwitch && <PracticalVariantSwitch current={picked?.key ?? null} />}
+        {showSwitch && <PracticalVariantSwitch current={picked ? `${picked.biz}/${picked.key}` : null} />}
       </BootcampTypeIntro>
       <BootcampBizConditions bizKey={bizKey} slug="practical" overrides={picked?.typeOverrides} />
 
