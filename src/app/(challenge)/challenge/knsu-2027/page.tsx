@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 export const metadata: Metadata = {
   title: c.name,
   description: c.hero.description,
+  robots: { index: false },
 }
 
 const won = (n: number) => `${n / 10000}만 원`

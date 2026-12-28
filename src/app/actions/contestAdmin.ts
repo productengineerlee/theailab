@@ -1,0 +1,49 @@
+"use server"
+
+import { revalidatePath } from "next/cache"
+import type { FormState } from "@/app/actions/admin"
+import { knsu2026 } from "@/content/site"
+import { requireAdmin } from "@/lib/admin"
+import { MENTORING_CAPACITY, type MentoringStatus } from "@/lib/contest"
+
+const PATH = "/admin/contest"
+
+/** 주제 컨설팅 회신. 내용을 비우고 저장하면 회신을 거둡니다. */
+export async function replyContestTopic(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const reply = String(fd.get("reply") ?? "").trim().slice(0, 3000)
+  const mentor = String(fd.get("mentor") ?? "")
+  if (reply && !knsu2026.mentors.some((m) => m.name === mentor)) return { status: "error", message: "회신하는 멘토를 선택해 주세요." }
+
+  const { data, error } = await supabase
+    .from("contest_topics")
+    .update(reply ? { reply, replied_by: mentor, replied_at: new Date().toISOString() } : { reply: null, replied_by: null, replied_at: null })
+    .eq("id", id)
+    .select("id")
+  if (error || !data?.length) return { status: "error", message: error?.message ?? "글을 찾을 수 없습니다." }
+  revalidatePath(PATH)
+  return { status: "success", message: reply ? "회신했습니다. 신청자 화면에 바로 보입니다." : "회신을 거두었습니다." }
+}
+
+/** 라이브 멘토링 선발. 정원(10명)을 넘겨 선발할 수 없습니다. */
+export async function setMentoringStatus(id: string, status: Exclude<MentoringStatus, "none">): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  if (!["applied", "selected", "declined"].includes(status)) return { status: "error", message: "잘못된 상태입니다." }
+  if (status === "selected") {
+    const { count, error } = await supabase.from("contest_entries").select("id", { count: "exact", head: true }).eq("mentoring_status", "selected").neq("id", id)
+    if (error) return { status: "error", message: error.message }
+    if ((count ?? 0) >= MENTORING_CAPACITY) return { status: "error", message: `이미 ${MENTORING_CAPACITY}명을 선발했습니다.` }
+  }
+  const { error } = await supabase.from("contest_entries").update({ mentoring_status: status }).eq("id", id).neq("mentoring_status", "none")
+  if (error) return { status: "error", message: error.message }
+  revalidatePath(PATH)
+  return { status: "success" }
+}
+
+/** 참가 신청 삭제 (올린 주제도 함께 지워집니다) */
+export async function deleteContestEntry(id: string) {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.from("contest_entries").delete().eq("id", id)
+  if (error) throw new Error(error.message)
+  revalidatePath(PATH)
+}

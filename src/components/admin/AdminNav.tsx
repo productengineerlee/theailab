@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   Newspaper,
+  Trophy,
   Users,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils"
 const items = [
   { href: "/admin", label: "대시보드", icon: LayoutDashboard, exact: true },
   { href: "/admin/inquiries", label: "상담 관리", icon: MessageSquareText },
+  { href: "/admin/contest", label: "한국체대 공모전", icon: Trophy },
   { href: "/admin/partners", label: "참여기업 신청", icon: Building2 },
   { href: "/admin/bootcamp-companies", label: "참여기업 목록", icon: Factory },
   { href: "/admin/bootcamp-cohorts", label: "참여대학 운영 사례", icon: GraduationCap },

@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, Trophy, Users } from "lucide-react"
 import { ConsultBand } from "@/components/site/ConsultBand"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
-import { challengeHub, knsuChallenge } from "@/content/site"
+import { challengeHub, knsu2026 } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default function ChallengeHomePage() {
-  const knsuHref = subsiteHref(`/challenge/${knsuChallenge.slug}`)
+  const contestHref = subsiteHref(`/challenge/${knsu2026.slug}`)
   return (
     <>
       <PageHero eyebrow={challengeHub.hero.eyebrow} title={challengeHub.hero.title} description={challengeHub.hero.description} />
@@ -21,31 +21,31 @@ export default function ChallengeHomePage() {
       <Section id="events">
         <SectionHeader title={challengeHub.eventsTitle} />
         <Link
-          href={knsuHref}
+          href={contestHref}
           className="group grid gap-6 rounded-2xl border bg-white p-6 transition-shadow hover:shadow-lg md:grid-cols-[1fr_auto] md:items-center md:p-8"
         >
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
-                {knsuChallenge.status.label}
+                {knsu2026.card.label}
               </span>
-              {knsuChallenge.tracks.map((t) => (
+              {knsu2026.tracks.map((t) => (
                 <span key={t.key} className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">
                   {t.tag} · {t.name}
                 </span>
               ))}
             </div>
-            <h3 className="mt-4 text-xl font-bold md:text-2xl">{knsuChallenge.name}</h3>
-            <p className="mt-2 text-base leading-relaxed text-muted-foreground">{knsuChallenge.hero.description}</p>
+            <h3 className="mt-4 text-xl font-bold md:text-2xl">{knsu2026.name}</h3>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">{knsu2026.hero.description}</p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-1.5">
-                <CalendarDays className="size-4 text-brand" /> {knsuChallenge.card.period}
+                <CalendarDays className="size-4 text-brand" /> {knsu2026.card.period}
               </li>
               <li className="flex items-center gap-1.5">
-                <Users className="size-4 text-brand" /> {knsuChallenge.card.target}
+                <Users className="size-4 text-brand" /> {knsu2026.card.target}
               </li>
               <li className="flex items-center gap-1.5">
-                <Trophy className="size-4 text-brand" /> {knsuChallenge.card.prize}
+                <Trophy className="size-4 text-brand" /> {knsu2026.card.prize}
               </li>
             </ul>
           </div>

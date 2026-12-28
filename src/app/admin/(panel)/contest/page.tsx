@@ -1,0 +1,232 @@
+import { Suspense } from "react"
+import Link from "next/link"
+import { deleteContestEntry } from "@/app/actions/contestAdmin"
+import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
+import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
+import { ContestMentoringButtons } from "@/components/admin/ContestMentoringButtons"
+import { ContestTopicReply } from "@/components/admin/ContestTopicReply"
+import { CsvDownload } from "@/components/admin/CsvDownload"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { requireAdmin } from "@/lib/admin"
+import {
+  CONTEST_STAFF_LABEL,
+  CONTEST_TRACK_LABEL,
+  formatKst,
+  MENTORING_CAPACITY,
+  MENTORING_STATUS_LABEL,
+  type ContestStaffType,
+  type ContestTrack,
+  type MentoringStatus,
+} from "@/lib/contest"
+import { cn } from "@/lib/utils"
+
+type SP = PageProps<"/admin/contest">["searchParams"]
+
+interface EntryRow {
+  id: string
+  created_at: string
+  receipt_no: string
+  track: ContestTrack
+  name: string
+  student_no: string | null
+  department: string
+  staff_type: ContestStaffType | null
+  phone: string
+  photo_consent: boolean
+  mentoring_status: MentoringStatus
+  mentoring_question: string | null
+}
+
+interface TopicRow {
+  id: string
+  created_at: string
+  entry_id: string
+  title: string
+  body: string
+  reply: string | null
+  replied_by: string | null
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => (
+  <p className="rounded-xl border bg-white py-12 text-center text-sm text-muted-foreground">{children}</p>
+)
+
+async function ContestPanel({ searchParams }: { searchParams: SP }) {
+  const { tab } = await searchParams
+  const current = tab === "topics" || tab === "mentoring" ? tab : "entries"
+  const { supabase } = await requireAdmin()
+  const [entriesRes, topicsRes] = await Promise.all([
+    supabase.from("contest_entries").select("*").order("created_at", { ascending: false }),
+    supabase.from("contest_topics").select("*").order("created_at", { ascending: true }),
+  ])
+  const error = entriesRes.error ?? topicsRes.error
+  if (error) {
+    return (
+      <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+        공모전 자료를 불러오지 못했습니다. supabase/contest-knsu-2026.sql을 실행했는지 확인해 주세요. ({error.message})
+      </p>
+    )
+  }
+
+  const entries = (entriesRes.data ?? []) as EntryRow[]
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  // 회신을 기다리는 글을 먼저 보여 줍니다.
+  const topics = ((topicsRes.data ?? []) as TopicRow[]).sort((a, b) => Number(!!a.reply) - Number(!!b.reply))
+  const waiting = topics.filter((t) => !t.reply).length
+  const mentoring = entries.filter((e) => e.mentoring_status !== "none").reverse()
+  const selected = mentoring.filter((e) => e.mentoring_status === "selected").length
+
+  const who = (e: EntryRow) => `${CONTEST_TRACK_LABEL[e.track]}${e.staff_type ? `(${CONTEST_STAFF_LABEL[e.staff_type]})` : ""} · ${e.department} · ${e.name}`
+  const tabs = [
+    { value: "entries", label: `참가 신청 ${entries.length}` },
+    { value: "topics", label: `주제 컨설팅 (회신 대기 ${waiting})` },
+    { value: "mentoring", label: `멘토링 선발 ${selected}/${MENTORING_CAPACITY} (신청 ${mentoring.length})` },
+  ]
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <Link
+            key={t.value}
+            href={t.value === "entries" ? "/admin/contest" : `/admin/contest?tab=${t.value}`}
+            className={cn("rounded-lg border px-3 py-1.5 text-sm font-medium", current === t.value ? "border-brand bg-brand-soft text-brand" : "bg-white text-muted-foreground")}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
+
+      {current === "entries" && (
+        <>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span>
+              트랙 A {entries.filter((e) => e.track === "student").length}명 · 트랙 B {entries.filter((e) => e.track === "staff").length}명
+            </span>
+            <CsvDownload
+              filename="knsu-2026-참가신청.csv"
+              rows={[
+                ["접수번호", "트랙", "구분", "이름", "학번", "학과·소속", "연락처", "사진 동의", "멘토링", "접수 시각"],
+                ...entries.map((e) => [
+                  e.receipt_no,
+                  CONTEST_TRACK_LABEL[e.track],
+                  e.staff_type ? CONTEST_STAFF_LABEL[e.staff_type] : "재학생",
+                  e.name,
+                  e.student_no ?? "",
+                  e.department,
+                  // 엑셀이 앞자리 0을 지우지 않게 하이픈을 넣습니다.
+                  e.phone.replace(/^(02|\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3"),
+                  e.photo_consent ? "동의" : "미동의",
+                  MENTORING_STATUS_LABEL[e.mentoring_status],
+                  formatKst(e.created_at),
+                ]),
+              ]}
+            />
+          </div>
+          {entries.length === 0 ? (
+            <Empty>아직 참가 신청이 없습니다.</Empty>
+          ) : (
+            <div className="rounded-xl border bg-white">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>접수번호</TableHead>
+                    <TableHead>트랙</TableHead>
+                    <TableHead>이름</TableHead>
+                    <TableHead>학과·소속</TableHead>
+                    <TableHead>학번</TableHead>
+                    <TableHead>연락처</TableHead>
+                    <TableHead>사진 동의</TableHead>
+                    <TableHead>접수</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {entries.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="font-mono text-sm">{e.receipt_no}</TableCell>
+                      <TableCell>
+                        {CONTEST_TRACK_LABEL[e.track]}
+                        {e.staff_type && ` · ${CONTEST_STAFF_LABEL[e.staff_type]}`}
+                      </TableCell>
+                      <TableCell className="font-medium">{e.name}</TableCell>
+                      <TableCell>{e.department}</TableCell>
+                      <TableCell>{e.student_no ?? "-"}</TableCell>
+                      <TableCell>{e.phone}</TableCell>
+                      <TableCell>{e.photo_consent ? "동의" : "미동의"}</TableCell>
+                      <TableCell className="text-muted-foreground">{formatKst(e.created_at)}</TableCell>
+                      <TableCell>
+                        <ConfirmSubmit
+                          action={deleteContestEntry.bind(null, e.id)}
+                          confirmMessage={`${e.name} 님의 신청과 올린 주제를 모두 삭제할까요? 되돌릴 수 없습니다.`}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </>
+      )}
+
+      {current === "topics" &&
+        (topics.length === 0 ? (
+          <Empty>아직 올라온 주제가 없습니다.</Empty>
+        ) : (
+          <ul className="space-y-4">
+            {topics.map((t) => {
+              const e = byId.get(t.entry_id)
+              return (
+                <li key={t.id} className="rounded-xl border bg-white p-5">
+                  <p className="text-sm text-muted-foreground">
+                    {e && who(e)} · {formatKst(t.created_at)}
+                  </p>
+                  <p className="mt-1 text-lg font-bold break-words">{t.title}</p>
+                  <p className="mt-2 leading-relaxed break-words whitespace-pre-wrap">{t.body}</p>
+                  <ContestTopicReply id={t.id} reply={t.reply} repliedBy={t.replied_by} />
+                </li>
+              )
+            })}
+          </ul>
+        ))}
+
+      {current === "mentoring" &&
+        (mentoring.length === 0 ? (
+          <Empty>아직 멘토링 신청이 없습니다.</Empty>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-muted-foreground">선발 결과는 저장하는 즉시 신청자 화면에 보입니다. 1월 18일에 한꺼번에 처리해 주세요.</p>
+            <ul className="space-y-3">
+              {mentoring.map((e) => (
+                <li key={e.id} className="flex flex-col gap-3 rounded-xl border bg-white p-5 md:flex-row md:items-start md:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-bold">
+                      {who(e)}
+                      <span className={cn("ml-2 rounded px-2 py-0.5 text-xs font-semibold", e.mentoring_status === "selected" ? "bg-emerald-50 text-emerald-700" : "bg-muted text-muted-foreground")}>
+                        {MENTORING_STATUS_LABEL[e.mentoring_status]}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">{e.phone}</p>
+                    <p className="mt-2 leading-relaxed break-words whitespace-pre-wrap">{e.mentoring_question}</p>
+                  </div>
+                  <ContestMentoringButtons id={e.id} status={e.mentoring_status} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+    </>
+  )
+}
+
+export default function AdminContestPage({ searchParams }: PageProps<"/admin/contest">) {
+  return (
+    <>
+      <AdminPageHeader title="한국체대 공모전" description="2026 AI 활용 사례 공모전의 참가 신청, 주제 컨설팅 회신, 라이브 멘토링 선발을 관리합니다." />
+      <Suspense fallback={<AdminLoading />}>
+        <ContestPanel searchParams={searchParams} />
+      </Suspense>
+    </>
+  )
+}
