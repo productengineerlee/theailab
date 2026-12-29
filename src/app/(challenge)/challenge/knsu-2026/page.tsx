@@ -40,16 +40,16 @@ export default async function Knsu2026Page() {
         title={c.hero.title}
         description={c.hero.description}
       >
-        <div className="flex flex-wrap items-end gap-5">
+        <div className="flex flex-col gap-3">
+          <figure className="rounded-xl bg-white p-3 text-center">
+            <Image src={c.qr.src} alt={c.qr.alt} width={120} height={120} unoptimized className="mx-auto size-28" />
+            <figcaption className="mt-1.5 text-xs font-medium text-muted-foreground">{c.qr.caption}</figcaption>
+          </figure>
           <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
             <Link href={applyHref}>
               {c.hero.apply} <ArrowRight />
             </Link>
           </Button>
-          <figure className="rounded-xl bg-white p-3 text-center">
-            <Image src={c.qr.src} alt={c.qr.alt} width={120} height={120} unoptimized className="size-28" />
-            <figcaption className="mt-1.5 text-xs font-medium text-muted-foreground">{c.qr.caption}</figcaption>
-          </figure>
         </div>
       </PageHero>
       <ContestNav current="home" />
