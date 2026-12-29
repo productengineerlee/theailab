@@ -1,6 +1,5 @@
 import { Suspense } from "react"
 import Image from "next/image"
-import Link from "next/link"
 import { deleteContestPhoto, deleteContestSpread, setCasebookCheck, setContestPhotoPublished } from "@/app/actions/contestCloseAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
@@ -178,11 +177,6 @@ export default function AdminContestShowcasePage() {
       <AdminPageHeader
         title="공모전 사진·사례집·적용 현황"
         description="시상식 사진과 우수작 사례집을 공개하고, 수상작이 학교에서 어떻게 쓰이는지 기록합니다."
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/admin/contest">공모전 관리로</Link>
-          </Button>
-        }
       />
       <Suspense fallback={<AdminLoading />}>
         <ShowcasePanel />

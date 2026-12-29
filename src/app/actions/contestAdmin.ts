@@ -21,7 +21,7 @@ export async function replyContestTopic(id: string, _prev: FormState, fd: FormDa
     .eq("id", id)
     .select("id")
   if (error || !data?.length) return { status: "error", message: error?.message ?? "글을 찾을 수 없습니다." }
-  revalidatePath(PATH)
+  revalidatePath(PATH, "layout")
   return { status: "success", message: reply ? "회신했습니다. 신청자 화면에 바로 보입니다." : "회신을 거두었습니다." }
 }
 
@@ -44,7 +44,7 @@ export async function setMentoringStatus(id: string, status: Exclude<MentoringSt
   }
   const { error } = await supabase.from("contest_entries").update({ mentoring_status: status }).eq("id", id).neq("mentoring_status", "none")
   if (error) return { status: "error", message: error.message }
-  revalidatePath(PATH)
+  revalidatePath(PATH, "layout")
   return { status: "success" }
 }
 
@@ -55,7 +55,7 @@ export async function deleteTrialEntries() {
   if (listError) throw new Error(listError.message)
   const ids = data.filter((e) => e.name.startsWith(CONTEST_TRIAL_PREFIX)).map((e) => e.id)
   for (const id of ids) await deleteContestEntry(id)
-  revalidatePath(PATH)
+  revalidatePath(PATH, "layout")
 }
 
 /** 참가 신청 삭제 (올린 주제와 제출한 작품도 함께 지워집니다) */
@@ -69,5 +69,5 @@ export async function deleteContestEntry(id: string) {
   }
   const { error } = await supabase.from("contest_entries").delete().eq("id", id)
   if (error) throw new Error(error.message)
-  revalidatePath(PATH)
+  revalidatePath(PATH, "layout")
 }

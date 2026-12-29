@@ -1,10 +1,8 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import { deleteSurveyAnswer } from "@/app/actions/contestAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { CsvDownload } from "@/components/admin/CsvDownload"
-import { Button } from "@/components/ui/button"
 import { knsu2026, knsu2026Form } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import { JOIN_AWARD, type SurveyAnswers } from "@/lib/contest"
@@ -188,11 +186,6 @@ export default function AdminContestSurveyPage() {
       <AdminPageHeader
         title="공모전 만족도 조사·마일리지"
         description="참여율과 문항별 결과를 보고, 비교과 마일리지 지급 명단을 내려받습니다."
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/admin/contest">공모전 관리로</Link>
-          </Button>
-        }
       />
       <Suspense fallback={<AdminLoading />}>
         <SurveyPanel />

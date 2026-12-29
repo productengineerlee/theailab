@@ -1,8 +1,6 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { PurgeForm, ReportDateForm } from "@/components/admin/ContestPurgeForms"
-import { Button } from "@/components/ui/button"
 import { requireAdmin } from "@/lib/admin"
 import { PURGE_DAYS } from "@/lib/contest"
 import { cn } from "@/lib/utils"
@@ -106,11 +104,6 @@ export default function AdminContestPurgePage() {
       <AdminPageHeader
         title="공모전 개인정보 파기"
         description={`결과보고서를 최종 제출한 날부터 ${PURGE_DAYS}일 안에 신청 자료를 지웁니다.`}
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/admin/contest">공모전 관리로</Link>
-          </Button>
-        }
       />
       <Suspense fallback={<AdminLoading />}>
         <PurgePanel />

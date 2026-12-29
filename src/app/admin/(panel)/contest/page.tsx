@@ -1,5 +1,4 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import { deleteContestEntry, deleteTrialEntries } from "@/app/actions/contestAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
@@ -15,7 +14,6 @@ import {
   CONTEST_TRACK_LABEL,
   CONTEST_TRIAL_PREFIX,
   formatKst,
-  MENTORING_CAPACITY,
   MENTORING_STATUS_LABEL,
   type ContestStaffType,
   type ContestTrack,
@@ -80,45 +78,13 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
   // 회신을 기다리는 글을 먼저 보여 줍니다.
   const topics = ((topicsRes.data ?? []) as TopicRow[]).sort((a, b) => Number(!!a.reply) - Number(!!b.reply))
   const works = (worksRes.data ?? []) as ContestWorkRow[]
-  const waiting = topics.filter((t) => !t.reply).length
   const mentoring = entries.filter((e) => e.mentoring_status !== "none").reverse()
-  const selected = mentoring.filter((e) => e.mentoring_status === "selected").length
 
   const who = (e: EntryRow) => `${CONTEST_TRACK_LABEL[e.track]}${e.staff_type ? `(${CONTEST_STAFF_LABEL[e.staff_type]})` : ""} · ${e.department} · ${e.name}`
   const trial = entries.filter((e) => e.name.startsWith(CONTEST_TRIAL_PREFIX) && Date.parse(e.created_at) < Date.parse(knsu2026.applyStart)).length
-  const tabs = [
-    { value: "entries", label: `참가 신청 ${entries.length}` },
-    { value: "topics", label: `주제 컨설팅 (회신 대기 ${waiting})` },
-    { value: "mentoring", label: `멘토링 선발 ${selected}/${MENTORING_CAPACITY} (신청 ${mentoring.length})` },
-    { value: "works", label: `작품 제출 ${works.length}/${entries.length}` },
-  ]
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {tabs.map((t) => (
-          <Link
-            key={t.value}
-            href={t.value === "entries" ? "/admin/contest" : `/admin/contest?tab=${t.value}`}
-            className={cn("rounded-lg border px-3 py-1.5 text-sm font-medium", current === t.value ? "border-brand bg-brand-soft text-brand" : "bg-white text-muted-foreground")}
-          >
-            {t.label}
-          </Link>
-        ))}
-        <Link href="/admin/contest/review" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
-          심사·집계 →
-        </Link>
-        <Link href="/admin/contest/survey" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
-          만족도 조사·마일리지 →
-        </Link>
-        <Link href="/admin/contest/showcase" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
-          사진·사례집·적용 현황 →
-        </Link>
-        <Link href="/admin/contest/purge" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
-          개인정보 파기 →
-        </Link>
-      </div>
-
       {current === "entries" && (
         <>
           {trial > 0 && (

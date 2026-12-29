@@ -206,11 +206,6 @@ export default function AdminContestReviewPage() {
       <AdminPageHeader
         title="공모전 심사·집계"
         description="심사위원 등록, 채점 진행 상황, 순위와 시상 등급, 확정을 관리합니다."
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/admin/contest">공모전 관리로</Link>
-          </Button>
-        }
       />
       <Suspense fallback={<AdminLoading />}>
         <ReviewPanel />
