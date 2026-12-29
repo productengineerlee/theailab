@@ -27,7 +27,6 @@ export default async function Knsu2026Page() {
   const [winners, { photos, spread, casebookSize }] = await Promise.all([getContestWinners(), getContestShowcase()])
   const fileHref = (id: string) => subsiteHref(`/challenge/${c.slug}/file/${id}`)
   const applyHref = subsiteHref(`/challenge/${c.slug}/apply`)
-  const myHref = subsiteHref(`/challenge/${c.slug}/my`)
   return (
     <>
       <PageHero
@@ -42,16 +41,11 @@ export default async function Knsu2026Page() {
         description={c.hero.description}
       >
         <div className="flex flex-wrap items-end gap-5">
-          <div className="flex flex-wrap gap-3 lg:flex-col">
-            <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-              <Link href={applyHref}>
-                {c.hero.apply} <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
-              <Link href={myHref}>{c.hero.my}</Link>
-            </Button>
-          </div>
+          <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+            <Link href={applyHref}>
+              {c.hero.apply} <ArrowRight />
+            </Link>
+          </Button>
           <figure className="rounded-xl bg-white p-3 text-center">
             <Image src={c.qr.src} alt={c.qr.alt} width={120} height={120} unoptimized className="size-28" />
             <figcaption className="mt-1.5 text-xs font-medium text-muted-foreground">{c.qr.caption}</figcaption>
@@ -279,7 +273,7 @@ export default async function Knsu2026Page() {
         </ol>
       </Section>
 
-      {/* 시상: 계획서 원문의 '팀'은 취소선으로 남기고 '인'으로 표기 */}
+      {/* 시상: 계획서 원문의 '팀'은 취소선으로 남기고 '명'으로 표기 */}
       <Section tone="muted" id="awards">
         <SectionHeader eyebrow="AWARDS" title={c.awardsTitle} />
         <div className="space-y-8">

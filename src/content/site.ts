@@ -2280,13 +2280,12 @@ export const knsu2026 = {
     title: "2026 한국체육대학교\nAI 활용 사례 공모전",
     description: "수업·행정·대학 생활 속에서 AI를 활용한 나만의 사례를 들려주세요. 재학생과 교직원 두 트랙으로 운영합니다.",
     apply: "참가 신청하기",
-    my: "내 신청 확인",
   },
   /** 학교 휘장. 학교 로고 규정집의 원본에서 뽑았습니다. [확정 필요] 사이트 사용 허락 */
   emblem: "/images/knsu-emblem.svg",
   // 인쇄물에도 쓸 수 있게 파일로 둡니다. 주소를 바꾸면 QR도 다시 만들어야 합니다.
   qr: { src: "/images/qr-knsu-2026.svg", alt: "공모전 안내 페이지로 가는 QR코드", caption: "공모전 페이지 QR" },
-  card: { label: "신청 1. 4. 시작", period: "신청 1. 4. ~ 1. 17.", target: "재학생 · 교직원 (개인)", prize: "트랙별 본상 10인 · 참가상" },
+  card: { label: "신청 1. 4. 시작", period: "신청 1. 4. ~ 1. 17.", target: "재학생 · 교직원 (개인)", prize: "트랙별 본상 10명 · 참가상" },
   /** 관리자가 발표하면 첫 화면 바로 아래에 나옵니다. */
   winnersTitle: "수상작",
   winnersDescription: "함께해 주신 모든 분께 감사드립니다. 참가상을 포함한 본인의 결과는 '내 신청 확인'에서 볼 수 있습니다.",
@@ -2406,10 +2405,10 @@ export const knsu2026 = {
       title: "트랙 A (재학생만 참여 가능, 휴학생 및 초과 학기생 제외)",
       countHead: "학생(재학생)",
       rows: [
-        { grade: "대상", was: "1팀", count: "1인", prize: "150만 원 상당의 상품" },
-        { grade: "최우수상", was: "2팀", count: "2인", prize: "80만 원 상당의 상품" },
-        { grade: "우수상", was: "3팀", count: "3인", prize: "50만 원 상당의 상품" },
-        { grade: "장려상", was: "4팀", count: "4인", prize: "30만 원 상당의 상품" },
+        { grade: "대상", was: "1팀", count: "1명", prize: "150만 원 상당의 상품" },
+        { grade: "최우수상", was: "2팀", count: "2명", prize: "80만 원 상당의 상품" },
+        { grade: "우수상", was: "3팀", count: "3명", prize: "50만 원 상당의 상품" },
+        { grade: "장려상", was: "4팀", count: "4명", prize: "30만 원 상당의 상품" },
       ],
       mainNote: "총장 명의 상장 발급, 학생역량관리시스템(천마온) 비교과 마일리지 1,000점 지급 (만족도 조사 필수)",
       joinNote: "비교과 마일리지 500점 지급 (만족도 조사 필수)",
@@ -2419,10 +2418,10 @@ export const knsu2026 = {
       title: "트랙 B (교직원)",
       countHead: "교원 및 직원",
       rows: [
-        { grade: "대상", was: "1팀", count: "1인", prize: "50만 원 상당의 상품" },
-        { grade: "최우수상", was: "2팀", count: "2인", prize: "30만 원 상당의 상품" },
-        { grade: "우수상", was: "3팀", count: "3인", prize: "20만 원 상당의 상품" },
-        { grade: "장려상", was: "4팀", count: "4인", prize: "10만 원 상당의 상품" },
+        { grade: "대상", was: "1팀", count: "1명", prize: "50만 원 상당의 상품" },
+        { grade: "최우수상", was: "2팀", count: "2명", prize: "30만 원 상당의 상품" },
+        { grade: "우수상", was: "3팀", count: "3명", prize: "20만 원 상당의 상품" },
+        { grade: "장려상", was: "4팀", count: "4명", prize: "10만 원 상당의 상품" },
       ],
       mainNote: "생성형 AI 플랫폼 5,000크레딧 지급",
       joinNote: null,
@@ -2430,7 +2429,7 @@ export const knsu2026 = {
   ],
   joinAward: { grade: "참가상", count: "최종 결과물 제출 전원 (본상 수상자 제외)", prize: "2만 원 상당의 상품" },
   awardsNote: [
-    "금액은 1인당 기준입니다.",
+    "금액은 1명당 기준입니다.",
     "심사 점수 평균이 60점 미만인 작품은 본상에서 제외합니다.",
     "시상은 기타소득세를 공제하고 지급하며, 응모 규모(인원)에 따라 시상 규모는 조정할 수 있습니다.",
     "세금 처리에 필요한 정보는 이 사이트에서 받지 않으며, 수상자에게 학교가 직접 안내합니다.",
