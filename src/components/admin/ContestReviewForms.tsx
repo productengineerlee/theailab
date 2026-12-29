@@ -1,0 +1,126 @@
+"use client"
+
+import { startTransition, useActionState } from "react"
+import type { FormState } from "@/app/actions/admin"
+import { addContestJudge, fillContestAwards, finalizeContestReview, setContestAward } from "@/app/actions/contestReviewAdmin"
+import { FormMessage } from "@/components/admin/FormMessage"
+import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import type { ContestTrack } from "@/lib/contest"
+
+const idle: FormState = { status: "idle" }
+
+export function JudgeAddForm({ track }: { track: ContestTrack }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(addContestJudge, idle)
+  return (
+    <form action={action} className="space-y-3 rounded-lg bg-muted/50 p-4">
+      <input type="hidden" name="track" value={track} />
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <Input name="name" maxLength={50} placeholder="심사위원 이름" aria-label="심사위원 이름" className="bg-white md:w-40" />
+        <Input name="affiliation" maxLength={100} placeholder="소속 (선택)" aria-label="심사위원 소속" className="bg-white" />
+        <div className="flex shrink-0 items-center gap-2">
+          <Checkbox id={`external-${track}`} name="external" />
+          <Label htmlFor={`external-${track}`}>외부 위원</Label>
+        </div>
+        <Button type="submit" variant="outline" disabled={pending}>
+          위원 등록
+        </Button>
+      </div>
+      <FormMessage state={state} />
+    </form>
+  )
+}
+
+interface AwardSelectProps {
+  track: ContestTrack
+  id: string
+  award: string | null
+  grades: string[]
+  disabled: boolean
+}
+
+/** 고르면 바로 저장합니다. */
+export function AwardSelect({ track, id, award, grades, disabled }: AwardSelectProps) {
+  const [state, action, pending] = useActionState<FormState, FormData>(setContestAward.bind(null, track, id), idle)
+  return (
+    <div>
+      <Select
+        value={award ?? "none"}
+        disabled={disabled || pending}
+        onValueChange={(v) => {
+          const fd = new FormData()
+          fd.set("award", v)
+          startTransition(() => action(fd))
+        }}
+      >
+        <SelectTrigger className="w-32 bg-white" aria-label="시상 등급">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">본상 없음</SelectItem>
+          {grades.map((g) => (
+            <SelectItem key={g} value={g}>
+              {g}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {state.status === "error" && (
+        <p role="alert" className="mt-1 text-xs whitespace-normal text-destructive">
+          {state.message}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function AwardFillButton({ track, disabled }: { track: ContestTrack; disabled: boolean }) {
+  const [state, action, pending] = useActionState<FormState>(fillContestAwards.bind(null, track), idle)
+  return (
+    <form action={action} className="space-y-2">
+      <Button type="submit" size="sm" variant="outline" disabled={disabled || pending}>
+        순위대로 등급 채우기
+      </Button>
+      <FormMessage state={state} />
+    </form>
+  )
+}
+
+export function FinalizeForm({ note, finalized }: { note: string | null; finalized: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(finalizeContestReview, idle)
+  const submit = submitWithoutReset(action)
+  return (
+    <form
+      onSubmit={(ev) => {
+        const intent = ((ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value
+        const question = intent === "finalize" ? "심사를 확정할까요? 점수와 등급이 잠깁니다." : intent === "reopen" ? "확정을 취소하고 다시 고칠 수 있게 할까요?" : null
+        if (question && !window.confirm(question)) return ev.preventDefault()
+        return submit(ev)
+      }}
+      className="space-y-3"
+    >
+      <Label htmlFor="review-note">심의 의견</Label>
+      <Textarea id="review-note" name="note" rows={4} maxLength={3000} defaultValue={note ?? ""} placeholder="동점 처리, 등급 조정, 제외 사유 등 심의한 내용을 남겨 주세요." className="bg-white" />
+      <FormMessage state={state} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" name="intent" value="note" variant="outline" disabled={pending}>
+          의견 저장
+        </Button>
+        {finalized ? (
+          <Button type="submit" name="intent" value="reopen" variant="outline" disabled={pending}>
+            확정 취소
+          </Button>
+        ) : (
+          <Button type="submit" name="intent" value="finalize" disabled={pending}>
+            심사 확정
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+}

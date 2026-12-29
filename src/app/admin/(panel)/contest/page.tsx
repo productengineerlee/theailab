@@ -19,6 +19,7 @@ import {
   type ContestTrack,
   type MentoringStatus,
 } from "@/lib/contest"
+import type { ReviewRow } from "@/lib/contestReview"
 import { cn } from "@/lib/utils"
 
 type SP = PageProps<"/admin/contest">["searchParams"]
@@ -56,11 +57,12 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
   const { tab } = await searchParams
   const current = tab === "topics" || tab === "mentoring" || tab === "works" ? tab : "entries"
   const { supabase } = await requireAdmin()
-  const [entriesRes, topicsRes, worksRes, filesRes] = await Promise.all([
+  const [entriesRes, topicsRes, worksRes, filesRes, reviewsRes] = await Promise.all([
     supabase.from("contest_entries").select("*").order("created_at", { ascending: false }),
     supabase.from("contest_topics").select("*").order("created_at", { ascending: true }),
     supabase.from("contest_submissions").select("*").order("submitted_at", { ascending: true }),
     supabase.from("contest_files").select("*").eq("attached", "true").order("created_at", { ascending: true }),
+    supabase.from("contest_reviews").select("*"),
   ])
   const error = entriesRes.error ?? topicsRes.error
   if (error) {
@@ -100,6 +102,9 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
             {t.label}
           </Link>
         ))}
+        <Link href="/admin/contest/review" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
+          심사·집계 →
+        </Link>
       </div>
 
       {current === "entries" && (
@@ -183,7 +188,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
         ) : works.length === 0 ? (
           <Empty>아직 제출된 작품이 없습니다.</Empty>
         ) : (
-          <ContestWorks entries={entries} works={works} files={(filesRes.data ?? []) as ContestFileRow[]} />
+          <ContestWorks entries={entries} works={works} files={(filesRes.data ?? []) as ContestFileRow[]} reviews={reviewsRes.error ? null : (reviewsRes.data as ReviewRow[])} />
         ))}
 
       {current === "topics" &&

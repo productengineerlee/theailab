@@ -1,7 +1,9 @@
 import { Download, ExternalLink } from "lucide-react"
+import { ContestCheckForm } from "@/components/admin/ContestCheckForm"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { knsu2026, knsu2026Form } from "@/content/site"
 import { CONTEST_STAFF_LABEL, CONTEST_TRACK_LABEL, formatKst, formatSize, type ContestFileKind, type ContestStaffType, type ContestTrack } from "@/lib/contest"
+import type { ReviewRow } from "@/lib/contestReview"
 
 export interface ContestWorkRow {
   entry_id: string
@@ -25,13 +27,15 @@ interface ContestWorksProps {
   entries: { id: string; receipt_no: string; track: ContestTrack; staff_type: ContestStaffType | null; name: string; department: string }[]
   works: ContestWorkRow[]
   files: ContestFileRow[]
+  /** 사전 점검 상태. 심사용 SQL을 실행하기 전이면 null */
+  reviews: ReviewRow[] | null
 }
 
 const kinds: ContestFileKind[] = ["report", "result", "extra"]
 const labels = knsu2026Form.submit.files
 
 /** 제출된 작품 목록. 트랙별로 나누고, 마감 뒤에 바뀐 제출을 표시합니다. */
-export function ContestWorks({ entries, works, files }: ContestWorksProps) {
+export function ContestWorks({ entries, works, files, reviews }: ContestWorksProps) {
   const byEntry = new Map(works.map((w) => [w.entry_id, w]))
   const rows = entries.flatMap((e) => {
     const work = byEntry.get(e.id)
@@ -99,6 +103,7 @@ export function ContestWorks({ entries, works, files }: ContestWorksProps) {
                       </div>
                     )}
                   </dl>
+                  {reviews && <ContestCheckForm id={e.id} review={reviews.find((r) => r.entry_id === e.id)} />}
                 </li>
               ))}
             </ul>

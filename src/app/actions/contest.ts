@@ -84,7 +84,20 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
   if (submitPhase() === "before") return mine
   const { data: submission, error: submissionError } = await createPublicClient().rpc("contest_my_submission", { p_receipt: receipt, p_phone: phone })
   if (submissionError) throw new Error(submissionError.message)
-  return { ...mine, submission }
+  return { ...mine, submission, fixNote: await fixNote(receipt, phone) }
+}
+
+/** 보완 요청 안내. 요청이 없으면 null (심사용 SQL을 실행하기 전에도 화면은 열려야 하므로 오류는 요청 없음으로 봅니다) */
+async function fixNote(receipt: string, phone: string): Promise<string | null> {
+  const { data, error } = await createPublicClient().rpc("contest_fix_note", { p_receipt: receipt, p_phone: phone })
+  if (error) console.error("[fixNote]", error.message)
+  return error ? null : (data as string | null)
+}
+
+/** 제출 기간이거나, 마감 뒤라도 보완 요청을 받았으면 제출할 수 있습니다. */
+async function canSubmit(receipt: string, phone: string) {
+  const phase = submitPhase()
+  return phase === "open" || (phase === "after" && (await fixNote(receipt, phone)) !== null)
 }
 
 interface UploadRequest {
@@ -95,8 +108,8 @@ interface UploadRequest {
 
 /** 파일을 올릴 자리를 받습니다. 파일은 브라우저가 비공개 저장소에 바로 올립니다. (Vercel 요청 크기 제한) */
 export async function prepareContestUpload(receipt: string, phone: string, files: UploadRequest[]): Promise<{ error: string } | { slots: { id: string; path: string }[] }> {
-  if (submitPhase() !== "open") return { error: "지금은 작품 제출 기간이 아닙니다." }
   if (!isSupabaseConfigured) return { error: "제출 저장소가 아직 연결되지 않았습니다." }
+  if (!(await canSubmit(String(receipt), String(phone)))) return { error: "지금은 작품 제출 기간이 아닙니다." }
   if (!Array.isArray(files) || files.length > 7) return { error: "파일 개수를 확인해 주세요." }
   const supabase = createPublicClient()
   const slots: { id: string; path: string }[] = []
@@ -122,7 +135,7 @@ const SUBMIT_MESSAGE: Record<string, string> = {
 
 /** 작품 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
 async function submitWork(receipt: string, phone: string, fd: FormData): Promise<string | null> {
-  if (submitPhase() !== "open") return "지금은 작품 제출 기간이 아닙니다."
+  if (!(await canSubmit(receipt, phone))) return "지금은 작품 제출 기간이 아닙니다."
   const mine = await lookup(receipt, phone)
   if (!mine) return "일치하는 신청이 없습니다."
   const title = text(fd, "workTitle", 100)

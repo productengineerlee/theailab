@@ -39,6 +39,8 @@ export interface ContestMine {
   mentoringStatus: MentoringStatus
   topics: ContestTopic[]
   submission?: ContestSubmission | null
+  /** 관리자가 보완을 요청했을 때의 안내. 마감 뒤에도 다시 제출할 수 있습니다. */
+  fixNote?: string | null
 }
 
 export type ContestFileKind = "report" | "result" | "extra"

@@ -136,7 +136,16 @@ export function ContestSubmit({ mine, auth, open, pending, message, onSubmit }: 
 
   return (
     <>
-      <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.open}</p>
+      {mine.fixNote != null ? (
+        <div className="mt-4 rounded-xl bg-amber-50 p-4 text-amber-900">
+          <p className="font-bold">{t.fixTitle}</p>
+          <p className="mt-1 leading-relaxed">{t.fix}</p>
+          <p className="mt-2 leading-relaxed break-words whitespace-pre-wrap">{mine.fixNote}</p>
+        </div>
+      ) : (
+        <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.open}</p>
+      )}
+      <p className="mt-3 leading-relaxed font-medium">{t.anonymous}</p>
       {done}
       <form onSubmit={submit} className="mt-5 space-y-6 rounded-xl bg-muted/50 p-4 md:p-5" noValidate aria-busy={busy}>
         <div className="space-y-2">

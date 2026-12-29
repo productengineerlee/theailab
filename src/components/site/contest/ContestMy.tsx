@@ -163,7 +163,7 @@ export function ContestMy({ open, submit }: { open: boolean; submit: ContestPhas
             key={mine.submission?.submittedAt ?? "new"}
             mine={mine}
             auth={auth}
-            open={submit === "open"}
+            open={submit === "open" || mine.fixNote != null}
             pending={pending}
             message={state.intent === "submit" && message}
             onSubmit={(fd) => startTransition(() => action(fd))}
