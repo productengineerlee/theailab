@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Check, ClipboardList, FileText, Info, MessageSquareText, ShieldCheck, Trophy, Video } from "lucide-react"
+import { ArrowRight, CalendarDays, Check, ClipboardList, Download, FileText, Info, MessageSquareText, ShieldCheck, Trophy, Video } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
+import { ContestGallery } from "@/components/site/contest/ContestGallery"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { company, knsu2026 as c } from "@/content/site"
-import { getContestWinners } from "@/lib/data"
+import { getContestShowcase, getContestWinners } from "@/lib/data"
+import { formatSize } from "@/lib/contest"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +21,8 @@ export const metadata: Metadata = {
 const supportIcon = { topic: MessageSquareText, live: Video }
 
 export default async function Knsu2026Page() {
-  const winners = await getContestWinners()
+  const [winners, { photos, spread, casebookSize }] = await Promise.all([getContestWinners(), getContestShowcase()])
+  const fileHref = (id: string) => subsiteHref(`/challenge/${c.slug}/file/${id}`)
   const applyHref = subsiteHref(`/challenge/${c.slug}/apply`)
   const myHref = subsiteHref(`/challenge/${c.slug}/my`)
   return (
@@ -47,6 +50,13 @@ export default async function Knsu2026Page() {
       {winners.length > 0 && (
         <Section tone="muted" id="winners">
           <SectionHeader eyebrow="WINNERS" title={c.winnersTitle} description={c.winnersDescription} />
+          {casebookSize !== null && (
+            <Button asChild size="lg" className="mb-10">
+              <a href={fileHref("casebook")}>
+                <Download /> {c.casebook.label} (PDF, {formatSize(casebookSize)})
+              </a>
+            </Button>
+          )}
           <div className="space-y-12">
             {c.tracks.map((t) => {
               const list = winners.filter((w) => w.track === t.key)
@@ -70,6 +80,25 @@ export default async function Knsu2026Page() {
                         <p className="mt-3 text-lg leading-snug font-bold break-words">{w.title}</p>
                         <p className="mt-1 text-sm text-muted-foreground">{w.topic}</p>
                         <p className="mt-3 leading-relaxed break-words whitespace-pre-wrap">{w.summary}</p>
+                        {spread.some((s) => s.winner_id === w.id) && (
+                          <div className="mt-5 border-t pt-4">
+                            <p className="text-sm font-semibold text-muted-foreground">{c.spread.title}</p>
+                            <ul className="mt-2 space-y-3">
+                              {spread
+                                .filter((s) => s.winner_id === w.id)
+                                .map((s) => (
+                                  <li key={s.id}>
+                                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                                      <span className={cn("rounded px-1.5 py-0.5 text-xs", s.status === "done" ? "bg-emerald-50 text-emerald-700" : "bg-brand-soft text-brand")}>{c.spread.status[s.status]}</span>
+                                      {s.place}
+                                      <span className="text-sm font-normal text-muted-foreground">{s.period}</span>
+                                    </p>
+                                    <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">{s.body}</p>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -77,6 +106,17 @@ export default async function Knsu2026Page() {
               )
             })}
           </div>
+        </Section>
+      )}
+
+      {/* 시상식 사진 (공개한 뒤에만) */}
+      {photos.length > 0 && (
+        <Section id="photos">
+          <SectionHeader eyebrow="CEREMONY" title={c.photos.title} description={c.photos.description} />
+          <ContestGallery photos={photos.map((p) => ({ src: fileHref(p.id), width: p.width, height: p.height, caption: p.caption }))} />
+          <p className="mt-4 text-sm text-muted-foreground">
+            ※ {c.photos.takedown} ({company.tel}, {company.email})
+          </p>
         </Section>
       )}
 

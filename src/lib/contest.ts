@@ -63,6 +63,35 @@ export interface ContestWinner {
   summary: string
 }
 
+export type SpreadStatus = keyof typeof knsu2026.spread.status
+
+/** 수상작 적용 현황 (contest_spread) */
+export interface ContestSpread {
+  id: string
+  winner_id: string
+  place: string
+  period: string
+  body: string
+  status: SpreadStatus
+}
+
+/** 시상식 사진 (contest_photos) */
+export interface ContestPhoto {
+  id: string
+  width: number
+  height: number
+  caption: string | null
+  sort_order: number
+  is_published: boolean
+}
+
+/** 사진과 사례집을 두는 폴더. 신청자의 제출 파일(knsu-2026/)과 나눠, 파기할 때 남습니다. */
+export const OPEN_FOLDER = "knsu-2026-open"
+/** 결과보고서를 낸 뒤 개인정보를 파기해야 하는 기한 (일) */
+export const PURGE_DAYS = 7
+/** 파기 확인 문구 */
+export const PURGE_PHRASE = "파기합니다"
+
 export const JOIN_AWARD = knsu2026.joinAward.grade
 
 /** 만족도 조사 답변. 배열 순서는 knsu2026.survey의 문항 순서이고, 묻지 않거나 답하지 않은 문항은 null입니다. */

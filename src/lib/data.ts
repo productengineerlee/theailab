@@ -3,7 +3,7 @@ import { seedBootcampCompanies, seedCases, seedExperts, seedJobs, seedPress, see
 import { toBootcampCohort, toBootcampCompany, toCase, toExpert, toJob, toPress, toShowcase, toStat } from "@/lib/mappers"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import type { ContestWinner } from "@/lib/contest"
+import type { ContestPhoto, ContestSpread, ContestWinner } from "@/lib/contest"
 import type { BootcampCohort, BootcampCompany, CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
@@ -38,6 +38,35 @@ export async function getContestWinners(): Promise<ContestWinner[]> {
     return []
   }
   return data as ContestWinner[]
+}
+
+export interface ContestShowcase {
+  photos: ContestPhoto[]
+  spread: ContestSpread[]
+  /** 공개한 사례집의 크기. 없으면 null */
+  casebookSize: number | null
+}
+
+/** 한국체대 공모전 시상식 사진, 적용 현황, 사례집. 공개한 것만 읽습니다. */
+export async function getContestShowcase(): Promise<ContestShowcase> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.contestWinners)
+
+  if (!isSupabaseConfigured) return { photos: [], spread: [], casebookSize: null }
+
+  const supabase = createPublicClient()
+  const [photos, spread, casebook] = await Promise.all([
+    supabase.from("contest_photos").select("id, width, height, caption, sort_order, is_published").eq("is_published", true).order("sort_order", { ascending: true }).order("created_at", { ascending: true }),
+    supabase.from("contest_spread").select("id, winner_id, place, period, body, status").order("created_at", { ascending: true }),
+    supabase.rpc("contest_casebook"),
+  ])
+  for (const r of [photos, spread, casebook]) if (r.error) console.error("[getContestShowcase]", r.error.message)
+  return {
+    photos: (photos.data ?? []) as ContestPhoto[],
+    spread: (spread.data ?? []) as ContestSpread[],
+    casebookSize: (casebook.data as { size: number } | null)?.size ?? null,
+  }
 }
 
 export async function getPublishedCases(): Promise<CaseStudy[]> {

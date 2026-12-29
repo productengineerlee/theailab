@@ -81,7 +81,11 @@ export async function setContestAward(track: ContestTrack, id: string, _prev: Fo
 /** 결과 발표 또는 발표 취소. 발표하면 수상 명단이 안내 페이지에 바로 공개됩니다. */
 export async function announceContestResult(on: boolean): Promise<FormState> {
   const { supabase } = await requireAdmin()
+  const { data: close } = await supabase.from("contest_close").select("purged_at").maybeSingle()
+  if (close?.purged_at) return fail("개인정보를 파기한 뒤에는 발표를 바꿀 수 없습니다.")
   const { data, error } = await supabase.rpc("contest_announce", { p_on: on })
+  // 적용 현황이나 사례집 확인이 수상작에 연결돼 있으면 DB가 막습니다.
+  if (error?.code === "23503" || error?.code === "23001") return fail("수상작에 등록한 적용 현황이나 사례집 확인이 있어 발표를 취소할 수 없습니다. '사진·사례집·적용 현황'에서 먼저 지워 주세요.")
   if (error) return fail(error.message)
   if (data !== "ok") return fail("심사를 확정한 뒤에 발표할 수 있습니다.")
   updateTag(TAGS.contestWinners)
