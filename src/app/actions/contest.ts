@@ -1,9 +1,9 @@
 "use server"
 
-import { knsu2026Form } from "@/content/site"
+import { knsu2026, knsu2026Form } from "@/content/site"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import { applyPhase, checkContestFile, contestTopicsFor, submitPhase, type ContestFileKind, type ContestMine } from "@/lib/contest"
+import { applyPhase, checkContestFile, contestTopicsFor, submitPhase, surveyPhase, type ContestFileKind, type ContestMine, type ContestResult, type SurveyAnswers } from "@/lib/contest"
 
 export interface ContestApplyState {
   status: "idle" | "success" | "error"
@@ -84,7 +84,26 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
   if (submitPhase() === "before") return mine
   const { data: submission, error: submissionError } = await createPublicClient().rpc("contest_my_submission", { p_receipt: receipt, p_phone: phone })
   if (submissionError) throw new Error(submissionError.message)
-  return { ...mine, submission, fixNote: await fixNote(receipt, phone) }
+  // 결과용 SQL을 실행하기 전에도 화면은 열려야 하므로, 오류면 결과만 비웁니다.
+  const [note, result] = await Promise.all([fixNote(receipt, phone), createPublicClient().rpc("contest_my_result", { p_receipt: receipt, p_phone: phone })])
+  if (result.error) console.error("[contest_my_result]", result.error.message)
+  return { ...mine, submission, fixNote: note, result: result.error ? null : (result.data as ContestResult) }
+}
+
+/** 만족도 조사 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
+async function submitSurvey(receipt: string, phone: string, fd: FormData): Promise<string | null> {
+  if (surveyPhase() !== "open") return "지금은 만족도 조사 기간이 아닙니다."
+  const { basic, rating, open } = knsu2026.survey
+  const answers: SurveyAnswers = {
+    basic: basic.map((q, i) => q.options.find((o) => o === text(fd, `basic${i}`, 50)) ?? null),
+    rating: rating.map((q, i) => (!q.off && /^[1-5]$/.test(text(fd, `rating${i}`, 1)) ? Number(text(fd, `rating${i}`, 1)) : null)),
+    open: open.map((_, i) => text(fd, `open${i}`, 1000) || null),
+  }
+  if (answers.basic.includes(null) || rating.some((q, i) => !q.off && answers.rating[i] === null)) return "답하지 않은 문항이 있습니다. 의견을 적는 문항을 뺀 모든 문항에 답해 주세요."
+  const { data, error } = await createPublicClient().rpc("contest_survey_submit", { p_receipt: receipt, p_phone: phone, p_answers: answers })
+  if (error) throw new Error(error.message)
+  if (data === "already") return "이미 만족도 조사에 참여했습니다."
+  return data === "ok" ? null : "일치하는 신청이 없습니다."
 }
 
 /** 보완 요청 안내. 요청이 없으면 null (심사용 SQL을 실행하기 전에도 화면은 열려야 하므로 오류는 요청 없음으로 봅니다) */
@@ -163,7 +182,7 @@ async function submitWork(receipt: string, phone: string, fd: FormData): Promise
   return data === "ok" ? null : (SUBMIT_MESSAGE[data as string] ?? SAVE_ERROR)
 }
 
-/** 내 신청 화면의 모든 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit) */
+/** 내 신청 화면의 모든 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit), 만족도 조사(survey) */
 export async function contestMyAction(prev: ContestMyState, fd: FormData): Promise<ContestMyState> {
   const intent = text(fd, "intent", 20)
   if (intent === "logout") return { status: "idle" }
@@ -181,6 +200,10 @@ export async function contestMyAction(prev: ContestMyState, fd: FormData): Promi
       const problem = await submitWork(receipt, phone, fd)
       if (problem) return { ...prev, status: "error", message: problem, intent }
       message = knsu2026Form.submit.success
+    }
+    if (intent === "survey") {
+      const problem = await submitSurvey(receipt, phone, fd)
+      if (problem) return { ...prev, status: "error", message: problem, intent }
     }
     if (intent === "topic" || intent === "mentoring") {
       if (applyPhase() !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }

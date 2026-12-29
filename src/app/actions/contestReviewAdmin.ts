@@ -1,10 +1,11 @@
 "use server"
 
 import { randomBytes } from "node:crypto"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { requireAdmin } from "@/lib/admin"
 import type { ContestTrack } from "@/lib/contest"
+import { TAGS } from "@/lib/data"
 import { awardsOf, canAward, MIN_AWARD_SCORE, suggestAwards, trackReview, type CheckStatus } from "@/lib/contestReview"
 import { loadReview } from "@/lib/contestReviewData"
 
@@ -77,6 +78,16 @@ export async function setContestAward(track: ContestTrack, id: string, _prev: Fo
   return error ? fail(error.message) : ok()
 }
 
+/** 결과 발표 또는 발표 취소. 발표하면 수상 명단이 안내 페이지에 바로 공개됩니다. */
+export async function announceContestResult(on: boolean): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const { data, error } = await supabase.rpc("contest_announce", { p_on: on })
+  if (error) return fail(error.message)
+  if (data !== "ok") return fail("심사를 확정한 뒤에 발표할 수 있습니다.")
+  updateTag(TAGS.contestWinners)
+  return ok(on ? "발표했습니다. 안내 페이지와 '내 신청 확인'에 결과가 보입니다." : "발표를 취소했습니다. 결과가 더 이상 보이지 않습니다.")
+}
+
 /** 순위대로 등급을 채웁니다. 이미 정한 등급은 지우고 다시 채웁니다. */
 export async function fillContestAwards(track: ContestTrack): Promise<FormState> {
   const { supabase } = await requireAdmin()
@@ -100,6 +111,7 @@ export async function finalizeContestReview(_prev: FormState, fd: FormData): Pro
   const intent = text(fd, "intent", 10)
   const { data, error: loadError } = await loadReview(supabase)
   if (!data) return fail(loadError)
+  if (intent === "reopen" && data.state?.announced_at) return fail("이미 발표했습니다. 발표를 먼저 취소해 주세요.")
   if (intent === "finalize") {
     const tracks = (["student", "staff"] as const).map((t) => ({ name: t === "student" ? "트랙 A" : "트랙 B", ...trackReview(data, t) })).filter((t) => t.total > 0)
     if (tracks.length === 0) return fail("제출된 작품이 없습니다.")

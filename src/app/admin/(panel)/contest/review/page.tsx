@@ -3,7 +3,7 @@ import Link from "next/link"
 import { deleteContestJudge, unlockContestJudge } from "@/app/actions/contestReviewAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
-import { AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
+import { AnnounceForm, AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -42,6 +42,14 @@ async function ReviewPanel() {
       <section className="rounded-xl border bg-white p-5">
         <h2 className="mb-4 text-lg font-bold">심의와 확정</h2>
         <FinalizeForm note={data.state?.note ?? null} finalized={finalized} />
+      </section>
+      <section className="rounded-xl border bg-white p-5">
+        <h2 className="mb-1 text-lg font-bold">결과 발표</h2>
+        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+          발표하면 본상 수상자의 소속, 이름, 작품 제목과 소개가 안내 페이지에 공개되고, 참가상을 포함한 본인 결과가 &apos;내 신청 확인&apos;에 나옵니다. 점수와 순위는 공개하지 않습니다.
+          {data.state?.announced_at && <strong className="mt-1 block text-emerald-700">발표함 · {formatKst(data.state.announced_at)}</strong>}
+        </p>
+        <AnnounceForm finalized={finalized} announced={!!data.state?.announced_at} />
       </section>
     </div>
   )

@@ -3,6 +3,8 @@
 import { startTransition, useActionState, type FormEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { contestMyAction, type ContestMyState } from "@/app/actions/contest"
+import { ContestResultCard } from "@/components/site/contest/ContestResultCard"
+import { ContestSurvey } from "@/components/site/contest/ContestSurvey"
 import { ContestSubmit } from "@/components/site/contest/ContestSubmit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,7 +19,7 @@ const f = knsu2026Form.apply.fields
 const card = "rounded-2xl border bg-white p-6 md:p-8"
 
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
-export function ContestMy({ open, submit }: { open: boolean; submit: ContestPhase }) {
+export function ContestMy({ open, submit, survey }: { open: boolean; submit: ContestPhase; survey: ContestPhase }) {
   const [state, action, pending] = useActionState<ContestMyState, FormData>(contestMyAction, { status: "idle" })
   const { mine } = state
 
@@ -70,9 +72,24 @@ export function ContestMy({ open, submit }: { open: boolean; submit: ContestPhas
     [mine.track === "student" ? f.studentDept : f.staffDept, mine.department],
   ]
 
+  // 조사 기간에는 맨 위에, 그 밖에는 맨 아래에 둡니다.
+  const surveySection = (
+    <ContestSurvey
+      className={card}
+      phase={survey}
+      surveyed={mine.result?.surveyed ?? false}
+      student={mine.track === "student"}
+      pending={pending}
+      message={state.intent === "survey" && message}
+      onSubmit={send({ intent: "survey", ...auth })}
+    />
+  )
+
   return (
     <div className="space-y-5">
-      {state.intent !== "submit" && message}
+      {state.intent !== "submit" && state.intent !== "survey" && message}
+      {mine.result?.announced && <ContestResultCard award={mine.result.award} className={card} />}
+      {survey === "open" && surveySection}
       <section className={card}>
         <dl className="grid gap-4 sm:grid-cols-2">
           {rows.map(([k, v]) => (
@@ -170,6 +187,7 @@ export function ContestMy({ open, submit }: { open: boolean; submit: ContestPhas
           />
         )}
       </section>
+      {survey !== "open" && surveySection}
     </div>
   )
 }

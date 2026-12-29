@@ -142,8 +142,9 @@ export interface ReviewData {
   judges: JudgeRow[]
   scores: ScoreRow[]
   reviews: ReviewRow[]
-  state: { note: string | null; finalized_at: string | null } | null
-  entries: { id: string; receipt_no: string; track: ContestTrack; name: string; department: string }[]
+  /** announced_at은 결과용 SQL을 실행한 뒤에 생깁니다. */
+  state: { note: string | null; finalized_at: string | null; announced_at?: string | null } | null
+  entries: { id: string; receipt_no: string; track: ContestTrack; name: string; student_no: string | null; department: string }[]
   works: { entry_id: string; title: string }[]
 }
 

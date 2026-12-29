@@ -105,6 +105,9 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
         <Link href="/admin/contest/review" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
           심사·집계 →
         </Link>
+        <Link href="/admin/contest/survey" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
+          만족도 조사·마일리지 →
+        </Link>
       </div>
 
       {current === "entries" && (

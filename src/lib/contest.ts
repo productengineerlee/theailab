@@ -41,6 +41,36 @@ export interface ContestMine {
   submission?: ContestSubmission | null
   /** 관리자가 보완을 요청했을 때의 안내. 마감 뒤에도 다시 제출할 수 있습니다. */
   fixNote?: string | null
+  result?: ContestResult | null
+}
+
+/** 설문 참여 여부와 심사 결과 (contest_my_result 결과). award는 발표한 뒤에만 있습니다. */
+export interface ContestResult {
+  surveyed: boolean
+  announced: boolean
+  award: string | null
+}
+
+/** 발표한 수상작 (contest_winners) */
+export interface ContestWinner {
+  id: string
+  track: ContestTrack
+  award: string
+  department: string
+  name: string
+  title: string
+  topic: string
+  summary: string
+}
+
+export const JOIN_AWARD = knsu2026.joinAward.grade
+
+/** 만족도 조사 답변. 배열 순서는 knsu2026.survey의 문항 순서이고, 묻지 않거나 답하지 않은 문항은 null입니다. */
+export interface SurveyAnswers {
+  basic: (string | null)[]
+  /** 5점(매우 만족) ~ 1점(매우 불만족) */
+  rating: (number | null)[]
+  open: (string | null)[]
 }
 
 export type ContestFileKind = "report" | "result" | "extra"
@@ -108,6 +138,8 @@ function phase(start: string, end: string): ContestPhase {
 export const applyPhase = () => phase(knsu2026.applyStart, knsu2026.applyEnd)
 /** 작품 제출 기간 */
 export const submitPhase = () => phase(knsu2026.submitStart, knsu2026.submitEnd)
+/** 만족도 조사 기간 */
+export const surveyPhase = () => phase(knsu2026.surveyStart, knsu2026.surveyEnd)
 
 export const formatKst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })

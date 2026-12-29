@@ -2,7 +2,7 @@
 -- 더에이아이랩 홈페이지 DB 스키마
 -- Supabase 대시보드 > SQL Editor 에 붙여 넣고 한 번 실행하세요.
 -- 여러 번 실행해도 안전하도록 작성했습니다.
--- 한국체대 공모전 표는 이 파일을 실행한 뒤 contest-knsu-2026.sql, contest-knsu-2026-submit.sql, contest-knsu-2026-review.sql 순서로 따로 만듭니다.
+-- 한국체대 공모전 표는 이 파일을 실행한 뒤 contest-knsu-2026.sql, contest-knsu-2026-submit.sql, contest-knsu-2026-review.sql, contest-knsu-2026-result.sql 순서로 따로 만듭니다.
 -- ============================================================
 
 create extension if not exists pgcrypto;

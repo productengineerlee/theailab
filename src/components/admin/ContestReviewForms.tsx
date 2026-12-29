@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState } from "react"
 import type { FormState } from "@/app/actions/admin"
-import { addContestJudge, fillContestAwards, finalizeContestReview, setContestAward } from "@/app/actions/contestReviewAdmin"
+import { addContestJudge, announceContestResult, fillContestAwards, finalizeContestReview, setContestAward } from "@/app/actions/contestReviewAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -87,6 +87,26 @@ export function AwardFillButton({ track, disabled }: { track: ContestTrack; disa
         순위대로 등급 채우기
       </Button>
       <FormMessage state={state} />
+    </form>
+  )
+}
+
+export function AnnounceForm({ finalized, announced }: { finalized: boolean; announced: boolean }) {
+  const [state, action, pending] = useActionState<FormState>(announceContestResult.bind(null, !announced), idle)
+  return (
+    <form
+      action={action}
+      onSubmit={(ev) => {
+        const question = announced ? "발표를 취소할까요? 공개된 수상 명단이 바로 내려갑니다." : "결과를 발표할까요? 수상 명단이 바로 공개됩니다."
+        if (!window.confirm(question)) ev.preventDefault()
+      }}
+      className="space-y-3"
+    >
+      <FormMessage state={state} />
+      <Button type="submit" variant={announced ? "outline" : "default"} disabled={pending || !finalized}>
+        {announced ? "발표 취소" : "결과 발표하기"}
+      </Button>
+      {!finalized && <p className="text-sm text-muted-foreground">심사를 확정한 뒤에 발표할 수 있습니다.</p>}
     </form>
   )
 }

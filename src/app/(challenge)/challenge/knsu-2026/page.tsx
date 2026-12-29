@@ -7,6 +7,7 @@ import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { company, knsu2026 as c } from "@/content/site"
+import { getContestWinners } from "@/lib/data"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 
 const supportIcon = { topic: MessageSquareText, live: Video }
 
-export default function Knsu2026Page() {
+export default async function Knsu2026Page() {
+  const winners = await getContestWinners()
   const applyHref = subsiteHref(`/challenge/${c.slug}/apply`)
   const myHref = subsiteHref(`/challenge/${c.slug}/my`)
   return (
@@ -40,6 +42,43 @@ export default function Knsu2026Page() {
           </figure>
         </div>
       </PageHero>
+
+      {/* 수상작 (발표한 뒤에만) */}
+      {winners.length > 0 && (
+        <Section tone="muted" id="winners">
+          <SectionHeader eyebrow="WINNERS" title={c.winnersTitle} description={c.winnersDescription} />
+          <div className="space-y-12">
+            {c.tracks.map((t) => {
+              const list = winners.filter((w) => w.track === t.key)
+              if (list.length === 0) return null
+              return (
+                <div key={t.key}>
+                  <h3 className="mb-4 text-xl font-bold">
+                    {t.tag} · {t.name}
+                  </h3>
+                  <ul className="grid gap-4 md:grid-cols-2">
+                    {list.map((w) => (
+                      <li key={w.id} className="rounded-2xl border bg-white p-6">
+                        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="flex items-center gap-1.5 font-bold text-brand">
+                            <Trophy className={cn("size-4", w.award === c.awards[0].rows[0].grade ? "text-amber-500" : "text-muted-foreground")} /> {w.award}
+                          </span>
+                          <span className="font-semibold">
+                            {w.department} {w.name}
+                          </span>
+                        </p>
+                        <p className="mt-3 text-lg leading-snug font-bold break-words">{w.title}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{w.topic}</p>
+                        <p className="mt-3 leading-relaxed break-words whitespace-pre-wrap">{w.summary}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </div>
+        </Section>
+      )}
 
       {/* 개요 */}
       <Section id="overview">
@@ -263,8 +302,10 @@ export default function Knsu2026Page() {
             <AccordionContent className="space-y-6 text-base leading-relaxed">
               <p className="text-sm text-muted-foreground">※ {c.surveyNote}</p>
               <ol className="list-decimal space-y-1.5 pl-6">
-                {c.survey.basic.map((q) => (
-                  <li key={q}>{q}</li>
+                {c.survey.basic.map((b) => (
+                  <li key={b.q}>
+                    {b.q} ({b.options.join(" / ")})
+                  </li>
                 ))}
               </ol>
               <div>

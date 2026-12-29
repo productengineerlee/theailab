@@ -3,6 +3,7 @@ import { seedBootcampCompanies, seedCases, seedExperts, seedJobs, seedPress, see
 import { toBootcampCohort, toBootcampCompany, toCase, toExpert, toJob, toPress, toShowcase, toStat } from "@/lib/mappers"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
+import type { ContestWinner } from "@/lib/contest"
 import type { BootcampCohort, BootcampCompany, CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
@@ -20,7 +21,24 @@ export const TAGS = {
   jobs: "jobs",
   bootcampCompanies: "bootcamp-companies",
   bootcampCohorts: "bootcamp-cohorts",
+  contestWinners: "contest-winners",
 } as const
+
+/** 한국체대 공모전 수상작. 발표하기 전에는 빈 목록입니다. */
+export async function getContestWinners(): Promise<ContestWinner[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.contestWinners)
+
+  if (!isSupabaseConfigured) return []
+
+  const { data, error } = await createPublicClient().from("contest_winners").select("*").order("sort_order", { ascending: true }).order("title", { ascending: true })
+  if (error) {
+    console.error("[getContestWinners]", error.message)
+    return []
+  }
+  return data as ContestWinner[]
+}
 
 export async function getPublishedCases(): Promise<CaseStudy[]> {
   "use cache"

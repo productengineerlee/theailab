@@ -25,6 +25,14 @@ export async function replyContestTopic(id: string, _prev: FormState, fd: FormDa
   return { status: "success", message: reply ? "회신했습니다. 신청자 화면에 바로 보입니다." : "회신을 거두었습니다." }
 }
 
+/** 만족도 조사 답변 하나 삭제 (시험 답변 정리용). 누구의 답변인지는 알 수 없습니다. */
+export async function deleteSurveyAnswer(id: string) {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.from("contest_survey_answers").delete().eq("id", id)
+  if (error) throw new Error(error.message)
+  revalidatePath(PATH, "layout")
+}
+
 /** 라이브 멘토링 선발. 정원(10명)을 넘겨 선발할 수 없습니다. */
 export async function setMentoringStatus(id: string, status: Exclude<MentoringStatus, "none">): Promise<FormState> {
   const { supabase } = await requireAdmin()
