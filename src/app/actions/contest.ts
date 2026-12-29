@@ -3,7 +3,8 @@
 import { knsu2026, knsu2026Form } from "@/content/site"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import { applyPhase, checkContestFile, contestTopicsFor, submitPhase, surveyPhase, type ContestFileKind, type ContestMine, type ContestResult, type SurveyAnswers } from "@/lib/contest"
+import { checkContestFile, contestTopicsFor, type ContestFileKind, type ContestMine, type ContestResult, type SurveyAnswers } from "@/lib/contest"
+import { contestPhases, PREVIEW_NAME_PREFIX } from "@/lib/contestPreview"
 
 export interface ContestApplyState {
   status: "idle" | "success" | "error"
@@ -32,7 +33,8 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
   const values = Object.fromEntries([...fd.entries()].filter(([k, v]) => !k.startsWith("$") && typeof v === "string")) as Record<string, string>
   // 스팸 방지: 사람에게 보이지 않는 칸이 채워져 있으면 저장하지 않습니다.
   if (text(fd, "website", 100)) return { status: "error", message: SAVE_ERROR, values }
-  if (applyPhase() !== "open") return { status: "error", message: "지금은 참가 신청 기간이 아닙니다.", values }
+  const { apply, preview } = await contestPhases()
+  if (apply !== "open") return { status: "error", message: "지금은 참가 신청 기간이 아닙니다.", values }
 
   const track = text(fd, "track", 10)
   const isStudent = track === "student"
@@ -59,7 +61,7 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
 
   const { data, error } = await createPublicClient().rpc("contest_apply", {
     p_track: track,
-    p_name: d.name,
+    p_name: preview ? `${PREVIEW_NAME_PREFIX}${d.name}`.slice(0, 50) : d.name,
     p_student_no: d.studentNo,
     p_department: d.department,
     p_staff_type: d.staffType,
@@ -81,7 +83,7 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
   if (error) throw new Error(error.message)
   if (!data) return null
   const mine = data as ContestMine
-  if (submitPhase() === "before") return mine
+  if ((await contestPhases()).submit === "before") return mine
   const { data: submission, error: submissionError } = await createPublicClient().rpc("contest_my_submission", { p_receipt: receipt, p_phone: phone })
   if (submissionError) throw new Error(submissionError.message)
   // 결과용 SQL을 실행하기 전에도 화면은 열려야 하므로, 오류면 결과만 비웁니다.
@@ -92,7 +94,7 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
 
 /** 만족도 조사 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
 async function submitSurvey(receipt: string, phone: string, fd: FormData): Promise<string | null> {
-  if (surveyPhase() !== "open") return "지금은 만족도 조사 기간이 아닙니다."
+  if ((await contestPhases()).survey !== "open") return "지금은 만족도 조사 기간이 아닙니다."
   const { basic, rating, open } = knsu2026.survey
   const answers: SurveyAnswers = {
     basic: basic.map((q, i) => q.options.find((o) => o === text(fd, `basic${i}`, 50)) ?? null),
@@ -115,7 +117,7 @@ async function fixNote(receipt: string, phone: string): Promise<string | null> {
 
 /** 제출 기간이거나, 마감 뒤라도 보완 요청을 받았으면 제출할 수 있습니다. */
 async function canSubmit(receipt: string, phone: string) {
-  const phase = submitPhase()
+  const { submit: phase } = await contestPhases()
   return phase === "open" || (phase === "after" && (await fixNote(receipt, phone)) !== null)
 }
 
@@ -206,7 +208,7 @@ export async function contestMyAction(prev: ContestMyState, fd: FormData): Promi
       if (problem) return { ...prev, status: "error", message: problem, intent }
     }
     if (intent === "topic" || intent === "mentoring") {
-      if (applyPhase() !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }
+      if ((await contestPhases()).apply !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }
       const title = text(fd, "title", 100)
       const body = text(fd, "body", 2000)
       const question = text(fd, "question", 1000)

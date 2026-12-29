@@ -155,20 +155,20 @@ export const formatSize = (bytes: number) => (bytes < MB ? `${Math.max(1, Math.r
 
 export type ContestPhase = "before" | "open" | "after"
 
-/** 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. */
-function phase(start: string, end: string): ContestPhase {
+/** 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. preview면 시작 전인 기간도 엽니다. (src/lib/contestPreview.ts) */
+function phase(start: string, end: string, preview = false): ContestPhase {
   if (process.env.NODE_ENV === "development") return "open"
   const now = Date.now()
-  if (now < Date.parse(start)) return "before"
+  if (now < Date.parse(start)) return preview ? "open" : "before"
   return now > Date.parse(end) ? "after" : "open"
 }
 
 /** 참가 신청·주제 컨설팅·멘토링 신청 기간 */
-export const applyPhase = () => phase(knsu2026.applyStart, knsu2026.applyEnd)
+export const applyPhase = (preview = false) => phase(knsu2026.applyStart, knsu2026.applyEnd, preview)
 /** 작품 제출 기간 */
-export const submitPhase = () => phase(knsu2026.submitStart, knsu2026.submitEnd)
+export const submitPhase = (preview = false) => phase(knsu2026.submitStart, knsu2026.submitEnd, preview)
 /** 만족도 조사 기간 */
-export const surveyPhase = () => phase(knsu2026.surveyStart, knsu2026.surveyEnd)
+export const surveyPhase = (preview = false) => phase(knsu2026.surveyStart, knsu2026.surveyEnd, preview)
 
 export const formatKst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
