@@ -182,9 +182,12 @@ export default async function Knsu2026Page() {
         <h3 className="mt-10 text-lg font-bold">{c.mentorsTitle}</h3>
         <ul className="mt-4 grid gap-3 md:grid-cols-3">
           {c.mentors.map((m) => (
-            <li key={m.name} className="rounded-xl bg-muted/60 p-5">
-              <p className="font-bold">{m.name}</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{m.title}</p>
+            <li key={m.name} className="flex items-center gap-4 rounded-xl bg-muted/60 p-5">
+              <Image src={m.photo} alt={`${m.name} 사진`} width={160} height={160} unoptimized className="size-20 shrink-0 rounded-full border bg-white object-cover" />
+              <div>
+                <p className="font-bold">{m.name}</p>
+                <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{m.title.replace(" · ", "\n")}</p>
+              </div>
             </li>
           ))}
         </ul>

@@ -2353,9 +2353,9 @@ export const knsu2026 = {
   ],
   mentorsTitle: "멘토",
   mentors: [
-    { name: "이OO 부대표", title: "업무 자동화 컨설턴트 · 더에이아이랩(주)" },
-    { name: "권OO 대표", title: "AI 에이전트 개발자 · 서울대 컴퓨터공학과" },
-    { name: "이OO 멘토", title: "데이터 분석가 · 서울대 산업공학 박사 수료" },
+    { name: "이OO 부대표", title: "업무 자동화 컨설턴트 · 더에이아이랩(주)", photo: "/images/mentors/knsu-2026-automation.webp" },
+    { name: "권OO 대표", title: "AI 에이전트 개발자 · 서울대 컴퓨터공학과", photo: "/images/mentors/knsu-2026-agent.webp" },
+    { name: "이OO 멘토", title: "데이터 분석가 · 서울대 산업공학 박사 수료", photo: "/images/mentors/knsu-2026-data.webp" },
   ],
   scheduleTitle: "일정",
   schedule: [
