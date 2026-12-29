@@ -1,6 +1,8 @@
 import { SentenceLines } from "@/components/site/SentenceLines"
 
 interface PageHeroProps {
+  /** 주최 기관 로고처럼 작은 제목 위에 두는 표시 */
+  logo?: React.ReactNode
   eyebrow: string
   title: React.ReactNode
   description?: React.ReactNode
@@ -14,7 +16,7 @@ interface PageHeroProps {
  * 모바일은 최소 높이를 24rem으로 낮춰, 홈 배너보다 확실히 낮게 보이게 합니다.
  * 남는 공간은 문구 위아래로 나눠 가운데에 둡니다. (내용이 더 길어지면 그만큼만 늘어납니다.)
  */
-export function PageHero({ eyebrow, title, description, children }: PageHeroProps) {
+export function PageHero({ logo, eyebrow, title, description, children }: PageHeroProps) {
   return (
     <section className="relative flex min-h-[24rem] flex-col justify-center md:min-h-[30rem] overflow-hidden bg-ink text-white">
       <div
@@ -23,6 +25,7 @@ export function PageHero({ eyebrow, title, description, children }: PageHeroProp
       />
       <div className="relative mx-auto w-full max-w-6xl px-5 pt-28 pb-14 md:px-8 md:pt-32 md:pb-16 lg:flex lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0">
+          {logo && <div className="mb-6">{logo}</div>}
           <p className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
             {eyebrow}
           </p>

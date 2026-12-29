@@ -2282,6 +2282,8 @@ export const knsu2026 = {
     apply: "참가 신청하기",
     my: "내 신청 확인",
   },
+  /** 학교 로고(휘장+한글·영문 교명). 학교 로고 규정집의 원본에서 뽑았습니다. [확정 필요] 사이트 사용 허락 */
+  logo: { src: "/images/knsu-logo.svg", alt: "한국체육대학교", width: 285, height: 74 },
   // 인쇄물에도 쓸 수 있게 파일로 둡니다. 주소를 바꾸면 QR도 다시 만들어야 합니다.
   qr: { src: "/images/qr-knsu-2026.svg", alt: "공모전 안내 페이지로 가는 QR코드", caption: "공모전 페이지 QR" },
   card: { label: "신청 1. 4. 시작", period: "신청 1. 4. ~ 1. 17.", target: "재학생 · 교직원 (개인)", prize: "트랙별 본상 10인 · 참가상" },

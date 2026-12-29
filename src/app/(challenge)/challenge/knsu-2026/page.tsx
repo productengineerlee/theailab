@@ -30,7 +30,17 @@ export default async function Knsu2026Page() {
   const myHref = subsiteHref(`/challenge/${c.slug}/my`)
   return (
     <>
-      <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} description={c.hero.description}>
+      <PageHero
+        // 학교 로고 규정: 색과 비율을 바꾸지 않습니다. 어두운 배경에서도 원래 색이 보이게 흰 바탕에 둡니다.
+        logo={
+          <span className="inline-block rounded-xl bg-white px-5 py-3.5">
+            <Image src={c.logo.src} alt={c.logo.alt} width={c.logo.width} height={c.logo.height} unoptimized preload className="h-11 w-auto md:h-14" />
+          </span>
+        }
+        eyebrow={c.hero.eyebrow}
+        title={c.hero.title}
+        description={c.hero.description}
+      >
         <div className="flex flex-wrap items-end gap-5">
           <div className="flex flex-wrap gap-3 lg:flex-col">
             <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
