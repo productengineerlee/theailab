@@ -106,6 +106,7 @@ npm run lint    # 린트
 ## 배포
 
 Vercel 프로젝트 `theailab`이 이 저장소의 `main`에 연결되어 있어, `main`에 올리면 자동으로 배포됩니다.
+서버 지역은 `vercel.json`에서 서울(`icn1`)로 정합니다. DB(Supabase)와 가까워야 관리자 화면이 빨리 열립니다. DB 지역을 옮기면 함께 바꿉니다.
 환경변수는 Vercel **Settings > Environment Variables**에 등록합니다(`.env.example` 참고, `RESEND_API_KEY`는 Secret).
 
 - 관리자 화면의 이미지·파일은 브라우저에서 Supabase 저장소로 바로 올리고, 서버에는 주소만 보냅니다.
