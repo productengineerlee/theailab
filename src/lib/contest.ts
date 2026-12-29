@@ -127,10 +127,10 @@ const MB = 1024 * 1024
 const DOC_EXT = ["pdf", "hwp", "hwpx", "doc", "docx"]
 const MEDIA_EXT = ["ppt", "pptx", "xls", "xlsx", "csv", "txt", "json", "png", "jpg", "jpeg", "gif", "webp", "mp4", "mov", "mp3", "wav", "zip"]
 
-/** 제출 파일 규칙. 크기는 contest-knsu-2026-submit.sql의 contest_file_max와 같게 둡니다. 50MB를 넘기려면 Supabase Storage의 전체 업로드 한도도 올려야 합니다. */
+/** 제출 파일 규칙. 크기는 contest-knsu-2026-submit.sql의 contest_file_max와 같게 둡니다. 50MB를 넘기려면 Supabase Storage의 전체 업로드 한도도 올려야 합니다. (기본 50MB) */
 export const CONTEST_FILE_RULES: Record<ContestFileKind, { max: number; count: number; ext: string[] }> = {
-  report: { max: 200 * MB, count: 1, ext: DOC_EXT },
-  result: { max: 200 * MB, count: 3, ext: [...DOC_EXT, ...MEDIA_EXT] },
+  report: { max: 50 * MB, count: 1, ext: DOC_EXT },
+  result: { max: 50 * MB, count: 3, ext: [...DOC_EXT, ...MEDIA_EXT] },
   extra: { max: 50 * MB, count: 3, ext: [...DOC_EXT, ...MEDIA_EXT] },
 }
 

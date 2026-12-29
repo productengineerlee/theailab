@@ -44,10 +44,10 @@ create policy "contest_files: 관리자" on public.contest_files
 
 -- ───────────── 신청자용 함수 ─────────────
 
--- 종류별 파일 크기 제한 (src/lib/contest.ts의 CONTEST_FILE_RULES와 같게 둡니다)
+-- 파일 크기 제한: 모든 종류 50MB (src/lib/contest.ts의 CONTEST_FILE_RULES와 같게 둡니다)
 create or replace function public.contest_file_max(p_kind text)
 returns bigint language sql immutable set search_path = public
-as $$ select case when p_kind = 'extra' then 52428800 else 209715200 end::bigint; $$;
+as $$ select 52428800::bigint; $$;
 
 -- 파일 올릴 자리 받기 → {"id", "path"}. 자리는 2시간 동안 쓸 수 있습니다.
 create or replace function public.contest_upload_slot(p_receipt text, p_phone text, p_kind text, p_name text, p_size bigint)
@@ -140,10 +140,9 @@ grant execute on function public.contest_upload_allowed(text) to anon, authentic
 grant execute on function public.contest_submit(text, text, text, text, text, text, text, uuid[]) to anon, authenticated;
 grant execute on function public.contest_my_submission(text, text) to anon, authenticated;
 
--- ───────────── 비공개 저장소 (파일 하나 200MB까지) ─────────────
--- 대시보드 Storage > Settings의 전체 업로드 한도(Global file size limit)도 200MB 이상이어야 합니다.
+-- ───────────── 비공개 저장소 (파일 하나 50MB까지) ─────────────
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('contest', 'contest', false, 209715200)
+values ('contest', 'contest', false, 52428800)
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
 
 drop policy if exists "contest: 받은 자리에 올리기" on storage.objects;
