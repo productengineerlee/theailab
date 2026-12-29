@@ -107,7 +107,7 @@ export function ContestSubmit({ mine, auth, open, pending, message, onSubmit }: 
     const waiting = items.filter((x) => !x.id)
     try {
       if (waiting.length > 0) {
-        setProgress(`파일 올리는 중 (0/${waiting.length})`)
+        setProgress(`파일 올리는 중 (0/${waiting.length}) · 큰 파일은 몇 분 걸릴 수 있으니 창을 닫지 마세요`)
         const res = await prepareContestUpload(auth.receipt, auth.phone, waiting.map(({ kind, name, size }) => ({ kind, name, size })))
         if ("error" in res) throw new Error(res.error)
         const storage = createBrowserSupabase().storage.from(CONTEST_BUCKET)

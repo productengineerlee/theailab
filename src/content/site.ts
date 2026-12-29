@@ -2605,9 +2605,9 @@ export const knsu2026Form = {
     summary: "작품 소개",
     summaryHint: "무엇을 왜 만들었고 어떤 효과가 있었는지 두세 문장으로 적어 주세요. (300자 이내)",
     files: {
-      report: { label: "AI 활용 사례 보고서", required: true, hint: "PDF, 한글, Word 파일 1개 · 20MB 이하. 활용한 도구, 해결한 문제, 만든 과정, 실제 효과를 적고 AI가 만든 부분과 직접 한 부분을 나눠 주세요." },
-      result: { label: "결과물", required: true, hint: "파일 3개까지, 하나에 50MB 이하. 더 큰 영상이나 앱은 아래에 링크로 내 주세요. 파일과 링크 가운데 하나는 꼭 필요합니다." },
-      extra: { label: "보조 자료", required: false, hint: "전·후 비교 자료, 화면 캡처 등 3개까지 · 하나에 20MB 이하" },
+      report: { label: "AI 활용 사례 보고서", required: true, hint: "PDF, 한글, Word 파일 1개 · 200MB 이하. 활용한 도구, 해결한 문제, 만든 과정, 실제 효과를 적고 AI가 만든 부분과 직접 한 부분을 나눠 주세요." },
+      result: { label: "결과물", required: true, hint: "파일 3개까지, 하나에 200MB 이하. 더 큰 영상이나 앱은 아래에 링크로 내 주세요. 파일과 링크 가운데 하나는 꼭 필요합니다." },
+      extra: { label: "보조 자료", required: false, hint: "전·후 비교 자료, 화면 캡처 등 3개까지 · 하나에 50MB 이하" },
     },
     choose: "파일 선택",
     remove: "빼기",
