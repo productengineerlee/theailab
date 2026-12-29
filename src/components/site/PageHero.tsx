@@ -25,7 +25,7 @@ export function PageHero({ emblem, eyebrow, title, description, children }: Page
       />
       <div className="relative mx-auto w-full max-w-6xl px-5 pt-28 pb-14 md:px-8 md:pt-32 md:pb-16 lg:flex lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0">
-          <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-wide text-indigo-200">
+          <p className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-200">
             {emblem}
             {eyebrow}
           </p>

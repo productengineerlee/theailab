@@ -1999,7 +1999,7 @@ export const challengeHub = {
     { href: subsiteHref("/challenge"), match: "/challenge", label: "챌린지 홈", mobileLabel: "홈" },
     { href: subsiteHref("/challenge/knsu-2026"), match: "/challenge/knsu-2026", label: "한국체대 AI 활용 사례 공모전", mobileLabel: "한국체대 공모전" },
   ],
-  consult: { label: "대회 운영 상담", shortLabel: "상담", href: subsiteHref("/challenge/consult") },
+  consult: { label: "대회 운영 상담", href: subsiteHref("/challenge/consult") },
   hero: {
     eyebrow: "AI 챌린지",
     title: "경진대회·해커톤·캡스톤,\n기획부터 시상까지 한 곳에서",

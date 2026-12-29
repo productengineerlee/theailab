@@ -3,12 +3,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { challengeHub, company } from "@/content/site"
 import { mainHref, subsiteHref, toAppPath } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
-/** AI 챌린지 구역 전용 머리글: 로고 + 챌린지 메뉴 + 운영 상담 */
+/**
+ * AI 챌린지 구역 전용 머리글: 로고 + 챌린지 메뉴.
+ * 기관용 운영 상담은 공모전 참가 문의로 오해할 수 있어, 여기 두지 않고 챌린지 홈에만 둡니다.
+ */
 export function ChallengeHeader() {
   const pathname = usePathname()
   // aichal 서브도메인에서는 주소에 /challenge가 없어서, 앱 안의 경로로 맞춘 뒤 비교합니다.
@@ -49,13 +51,6 @@ export function ChallengeHeader() {
             </Link>
           ))}
         </nav>
-
-        <Button asChild size="sm" className="shrink-0 bg-white text-primary hover:bg-white/90">
-          <Link href={challengeHub.consult.href}>
-            <span className="sm:hidden">{challengeHub.consult.shortLabel}</span>
-            <span className="hidden sm:inline">{challengeHub.consult.label}</span>
-          </Link>
-        </Button>
       </div>
 
       {/* 모바일·태블릿: 메뉴를 둘째 줄에 둡니다. */}
