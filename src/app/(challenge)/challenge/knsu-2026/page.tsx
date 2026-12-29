@@ -32,9 +32,9 @@ export default async function Knsu2026Page() {
     <>
       <PageHero
         // 학교 로고 규정: 색과 비율을 바꾸지 않습니다. 어두운 배경에서도 원래 색이 보이게 흰 바탕에 둡니다.
-        logo={
-          <span className="inline-block rounded-xl bg-white px-5 py-3.5">
-            <Image src={c.logo.src} alt={c.logo.alt} width={c.logo.width} height={c.logo.height} unoptimized preload className="h-11 w-auto md:h-14" />
+        emblem={
+          <span className="shrink-0 rounded-full bg-white p-1.5">
+            <Image src={c.emblem} alt="" width={40} height={40} unoptimized preload className="size-9 md:size-10" />
           </span>
         }
         eyebrow={c.hero.eyebrow}

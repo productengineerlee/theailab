@@ -2282,8 +2282,8 @@ export const knsu2026 = {
     apply: "참가 신청하기",
     my: "내 신청 확인",
   },
-  /** 학교 로고(휘장+한글·영문 교명). 학교 로고 규정집의 원본에서 뽑았습니다. [확정 필요] 사이트 사용 허락 */
-  logo: { src: "/images/knsu-logo.svg", alt: "한국체육대학교", width: 285, height: 74 },
+  /** 학교 휘장. 학교 로고 규정집의 원본에서 뽑았습니다. [확정 필요] 사이트 사용 허락 */
+  emblem: "/images/knsu-emblem.svg",
   // 인쇄물에도 쓸 수 있게 파일로 둡니다. 주소를 바꾸면 QR도 다시 만들어야 합니다.
   qr: { src: "/images/qr-knsu-2026.svg", alt: "공모전 안내 페이지로 가는 QR코드", caption: "공모전 페이지 QR" },
   card: { label: "신청 1. 4. 시작", period: "신청 1. 4. ~ 1. 17.", target: "재학생 · 교직원 (개인)", prize: "트랙별 본상 10인 · 참가상" },
@@ -2561,8 +2561,21 @@ export const knsu2026Form = {
       { key: "topic", label: "주제 컨설팅", period: "1. 4.(월) ~ 1. 17.(일)", body: "주제를 올리고 멘토의 회신을 받습니다." },
       { key: "live", label: "라이브 멘토링", period: "신청 1. 4.(월) ~ 1. 17.(일)", body: "신청하고 선발 결과를 확인합니다." },
       { key: "submit", label: "작품 제출", period: "1. 18.(월) ~ 1. 24.(일)", body: "보고서와 결과물을 올립니다." },
-      { key: "survey", label: "만족도 조사", period: "2. 1.(월) ~ 2. 12.(금)", body: "조사에 참여하고, 발표 뒤 결과를 확인합니다." },
+      { key: "survey", label: "만족도 조사", period: "2. 1.(월) ~ 2. 12.(금)", body: "조사에 참여합니다. 작품을 낸 재학생은 참여해야 비교과 마일리지를 받습니다." },
     ],
+    /** 메뉴 옆에 보이는 짧은 상태 */
+    status: {
+      announced: "결과 발표",
+      replied: "회신 도착",
+      waiting: "회신 대기",
+      closed: "마감",
+      live: { applied: "신청 완료", selected: "선발", declined: "미선발" },
+      fix: "보완 필요",
+      submitted: "제출 완료",
+      submit: { before: "1. 18. 시작", open: "제출 전", after: "마감" },
+      surveyed: "참여 완료",
+      survey: { before: "2. 1. 시작", open: "참여 전", after: "마감" },
+    },
     info: "신청 내역",
     noReceipt: "아직 접수번호가 없으신가요?",
     receipt: "접수번호",

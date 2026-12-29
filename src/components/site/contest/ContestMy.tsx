@@ -1,6 +1,6 @@
 "use client"
 
-import { startTransition, useActionState, type FormEvent } from "react"
+import { startTransition, useActionState, useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { FileUp, ListChecks, Loader2, MessageSquareText, Video, type LucideIcon } from "lucide-react"
 import { contestMyAction, type ContestMyState } from "@/app/actions/contest"
@@ -12,14 +12,54 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { CONTEST_STAFF_LABEL, formatKst, type ContestPhase } from "@/lib/contest"
+import { CONTEST_STAFF_LABEL, formatKst, type ContestMine, type ContestPhase } from "@/lib/contest"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
 const t = knsu2026Form.my
 const f = knsu2026Form.apply.fields
-const card = "scroll-mt-44 rounded-2xl border bg-white p-6 md:p-8 lg:scroll-mt-24"
+const card = "rounded-2xl border bg-white p-6 md:p-8"
 const guideIcon: Record<string, LucideIcon> = { topic: MessageSquareText, live: Video, submit: FileUp, survey: ListChecks }
+
+type Tab = "info" | "topic" | "live" | "submit" | "survey"
+const tabs: { key: Tab; label: string }[] = [{ key: "info", label: t.info }, ...t.guide.map((g) => ({ key: g.key as Tab, label: g.label }))]
+
+/** 메뉴 옆에 보이는 상태. 색은 끝난 일(done), 지금 할 일(todo), 그 밖(none)으로 나눕니다. */
+interface TabStatus {
+  text: string
+  tone: "done" | "todo" | "none"
+}
+
+function tabStatus(mine: ContestMine, { open, submit, survey }: Omit<ContestMyProps, "trial">): Record<Tab, TabStatus | null> {
+  const s = t.status
+  const replied = mine.topics.some((x) => x.reply)
+  return {
+    info: mine.result?.announced ? { text: s.announced, tone: "done" } : null,
+    topic: replied
+      ? { text: s.replied, tone: "done" }
+      : mine.topics.length > 0
+        ? { text: s.waiting, tone: "none" }
+        : open
+          ? null
+          : { text: s.closed, tone: "none" },
+    live: mine.mentoringStatus !== "none" ? { text: s.live[mine.mentoringStatus], tone: mine.mentoringStatus === "declined" ? "none" : "done" } : open ? null : { text: s.closed, tone: "none" },
+    submit:
+      mine.fixNote != null
+        ? { text: s.fix, tone: "todo" }
+        : mine.submission
+          ? { text: s.submitted, tone: "done" }
+          : { text: s.submit[submit], tone: submit === "open" ? "todo" : "none" },
+    survey: mine.result?.surveyed ? { text: s.surveyed, tone: "done" } : { text: s.survey[survey], tone: survey === "open" ? "todo" : "none" },
+  }
+}
+
+/** 조회했을 때 처음 여는 메뉴: 보완 요청 → 결과 발표 → 조사 기간 → 제출 기간 → 신청 내역 */
+function firstTab(mine: ContestMine, { submit, survey, trial }: ContestMyProps): Tab {
+  if (mine.fixNote != null) return "submit"
+  if (trial || mine.result?.announced) return "info"
+  if (survey === "open" && !mine.result?.surveyed) return "survey"
+  return submit === "open" ? "submit" : "info"
+}
 
 interface ContestMyProps {
   open: boolean
@@ -30,15 +70,30 @@ interface ContestMyProps {
 }
 
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
-export function ContestMy({ open, submit, survey, trial }: ContestMyProps) {
+export function ContestMy(props: ContestMyProps) {
+  const { open, submit, survey } = props
   const [state, action, pending] = useActionState<ContestMyState, FormData>(contestMyAction, { status: "idle" })
   const { mine } = state
+  // 고르기 전에는 시기에 맞는 메뉴를 엽니다. 다른 메뉴를 봐도 적던 내용이 남게, 화면은 모두 그려 두고 고른 것만 보입니다.
+  const [picked, setPicked] = useState<Tab | null>(null)
+  const top = useRef<HTMLDivElement>(null)
+  const tab = picked ?? (mine ? firstTab(mine, props) : "info")
+  const pick = (key: Tab, button: HTMLElement) => {
+    setPicked(key)
+    // 긴 화면을 내려 본 상태에서 바꾸면 새 화면의 처음부터 보이게 합니다. (부드러운 이동 두 개가 겹치면 하나가 취소되어 바로 옮깁니다)
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: "start", behavior: "instant" })
+    // 휴대폰에서는 고른 메뉴가 가로 목록 가운데에 오게 합니다.
+    const list = button.closest("ul")
+    list?.scrollTo({ left: button.offsetLeft - (list.clientWidth - button.offsetWidth) / 2 })
+  }
 
   // 실패하면 적은 내용이 남아야 하므로 직접 제출합니다. (성공하면 목록이 바뀌면서 폼을 새로 그립니다)
   const send = (extra: Record<string, string>) => (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
     const fd = new FormData(ev.currentTarget)
     for (const [k, v] of Object.entries(extra)) fd.set(k, v)
+    // 저장한 뒤 상태가 바뀌어도 보던 메뉴에 머뭅니다. 새로 조회할 때만 처음 메뉴로 돌아갑니다.
+    setPicked(extra.intent === "lookup" ? null : tab)
     startTransition(() => action(fd))
   }
 
@@ -109,61 +164,58 @@ export function ContestMy({ open, submit, survey, trial }: ContestMyProps) {
     [mine.track === "student" ? f.studentDept : f.staffDept, mine.department],
   ]
 
-  // 조사 기간에는 맨 위에, 그 밖에는 맨 아래에 둡니다. (시험 운영 중에는 모두 열려 있어 원래 순서를 지킵니다)
-  const surveyFirst = survey === "open" && !trial
-  const guideLinks = t.guide.map((g) => ({ id: g.key, label: g.label }))
-  const menu = [...(surveyFirst ? [guideLinks[3]] : []), { id: "info", label: t.info }, ...(surveyFirst ? guideLinks.slice(0, 3) : guideLinks)]
-  const surveySection = (
-    <ContestSurvey
-      id="survey"
-      className={card}
-      phase={survey}
-      surveyed={mine.result?.surveyed ?? false}
-      student={mine.track === "student"}
-      pending={pending}
-      message={state.intent === "survey" && message}
-      onSubmit={send({ intent: "survey", ...auth })}
-    />
-  )
+  const status = tabStatus(mine, props)
 
   return (
-    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+    <div ref={top} className="scroll-mt-30 lg:grid lg:scroll-mt-24 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <nav aria-label={t.menuTitle} className="sticky top-26 z-10 mb-5 rounded-2xl border bg-white p-2 md:top-28 lg:top-24 lg:mb-0 lg:p-3">
         <p className="hidden px-3 pt-1 pb-2 text-sm font-semibold text-muted-foreground lg:block">{t.menuTitle}</p>
         <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col">
-          {menu.map((x) => (
-            <li key={x.id} className="shrink-0">
-              <a href={`#${x.id}`} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-brand-soft hover:text-brand lg:text-base">
-                {x.label}
-              </a>
+          {tabs.map(({ key, label }) => (
+            <li key={key} className="shrink-0">
+              <button
+                type="button"
+                aria-current={tab === key ? "true" : undefined}
+                onClick={(ev) => pick(key, ev.currentTarget)}
+                className={cn(
+                  "flex h-full w-full cursor-pointer flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors lg:flex-row lg:items-center lg:justify-between lg:gap-2 lg:py-2.5 lg:text-base",
+                  tab === key ? "bg-brand-soft text-brand" : "hover:bg-muted",
+                )}
+              >
+                {label}
+                {status[key] && (
+                  <span className={cn("text-xs font-semibold", status[key].tone === "done" ? "text-emerald-700" : status[key].tone === "todo" ? "text-amber-700" : "text-muted-foreground")}>{status[key].text}</span>
+                )}
+              </button>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="space-y-5">
-        {state.intent !== "submit" && state.intent !== "survey" && message}
-        {mine.result?.announced && <ContestResultCard award={mine.result.award} className={card} />}
-        {surveyFirst && surveySection}
-        <section id="info" className={card}>
-          <h2 className="mb-5 text-xl font-bold">{t.info}</h2>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            {rows.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-sm text-muted-foreground">{k}</dt>
-                <dd className="mt-0.5 font-semibold">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <form onSubmit={send({ intent: "logout" })} className="mt-5">
-            <Button type="submit" variant="outline" size="sm" disabled={pending}>
-              {t.logout}
-            </Button>
-          </form>
-        </section>
+      <div>
+        <div hidden={tab !== "info"} className="space-y-5">
+          {mine.result?.announced && <ContestResultCard award={mine.result.award} className={card} />}
+          <section className={card}>
+            <h2 className="mb-5 text-xl font-bold">{t.info}</h2>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {rows.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd className="mt-0.5 font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <form onSubmit={send({ intent: "logout" })} className="mt-5">
+              <Button type="submit" variant="outline" size="sm" disabled={pending}>
+                {t.logout}
+              </Button>
+            </form>
+          </section>
+        </div>
 
-        <section id="topic" className={card}>
+        <section hidden={tab !== "topic"} className={card}>
           <h2 className="text-xl font-bold">{t.topicTitle}</h2>
           <p className="mt-1.5 leading-relaxed text-muted-foreground">{open ? t.topicBody : t.topicClosed}</p>
+          {state.intent === "topic" && message && <div className="mt-4">{message}</div>}
           {open && mine.topics.length < 5 && (
             <form key={mine.topics.length} onSubmit={send({ intent: "topic", ...auth })} className="mt-5 space-y-4 rounded-xl bg-muted/50 p-4 md:p-5" noValidate>
               <div className="space-y-2">
@@ -205,9 +257,10 @@ export function ContestMy({ open, submit, survey, trial }: ContestMyProps) {
           </ul>
         </section>
 
-        <section id="live" className={card}>
+        <section hidden={tab !== "live"} className={card}>
           <h2 className="text-xl font-bold">{t.liveTitle}</h2>
           <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.liveBody}</p>
+          {state.intent === "mentoring" && message && <div className="mt-4">{message}</div>}
           {mine.mentoringStatus !== "none" ? (
             <p className="mt-5 rounded-xl bg-brand-soft p-4 font-semibold text-brand">{t.liveStatus[mine.mentoringStatus]}</p>
           ) : open ? (
@@ -226,7 +279,7 @@ export function ContestMy({ open, submit, survey, trial }: ContestMyProps) {
           )}
         </section>
 
-        <section id="submit" className={cn(card, submit === "before" && "border-dashed")}>
+        <section hidden={tab !== "submit"} className={cn(card, submit === "before" && "border-dashed")}>
           <h2 className="text-xl font-bold">{t.submitTitle}</h2>
           {submit === "before" ? (
             <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.submitBody}</p>
@@ -238,11 +291,23 @@ export function ContestMy({ open, submit, survey, trial }: ContestMyProps) {
               open={submit === "open" || mine.fixNote != null}
               pending={pending}
               message={state.intent === "submit" && message}
-              onSubmit={(fd) => startTransition(() => action(fd))}
+              onSubmit={(fd) => {
+                setPicked("submit")
+                startTransition(() => action(fd))
+              }}
             />
           )}
         </section>
-        {!surveyFirst && surveySection}
+        <ContestSurvey
+          hidden={tab !== "survey"}
+          className={card}
+          phase={survey}
+          surveyed={mine.result?.surveyed ?? false}
+          student={mine.track === "student"}
+          pending={pending}
+          message={state.intent === "survey" && message}
+          onSubmit={send({ intent: "survey", ...auth })}
+        />
       </div>
     </div>
   )

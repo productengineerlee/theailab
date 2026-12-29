@@ -13,7 +13,7 @@ const t = knsu2026Form.survey
 const { basic, rating, open } = knsu2026.survey
 
 interface ContestSurveyProps {
-  id?: string
+  hidden?: boolean
   className?: string
   phase: ContestPhase
   surveyed: boolean
@@ -24,10 +24,10 @@ interface ContestSurveyProps {
 }
 
 /** 만족도 조사. 답변은 신청 정보와 연결되지 않게 저장합니다. */
-export function ContestSurvey({ id, className, phase, surveyed, student, pending, message, onSubmit }: ContestSurveyProps) {
+export function ContestSurvey({ hidden, className, phase, surveyed, student, pending, message, onSubmit }: ContestSurveyProps) {
   const body = surveyed ? t.done : phase === "before" ? t.before : phase === "after" ? t.closed : t.open
   return (
-    <section id={id} className={cn(className, phase === "before" && "border-dashed")}>
+    <section hidden={hidden} className={cn(className, phase === "before" && "border-dashed")}>
       <h2 className="text-xl font-bold">{t.title}</h2>
       <p className={cn("mt-1.5 leading-relaxed", surveyed ? "font-semibold text-emerald-700" : "text-muted-foreground")}>{body}</p>
       {!surveyed && student && phase !== "after" && <p className="mt-1.5 leading-relaxed font-medium">{t.mileage}</p>}
