@@ -43,17 +43,17 @@ function TextField({ name, label, error, hint, ...input }: TextFieldProps) {
 }
 
 interface ContestApplyFormProps {
-  /** 접수가 끝난 뒤 갈 '내 신청 확인' 주소 (관리자 미리보기는 관리자 화면 안의 주소) */
-  myHref?: string
+  /** 시험 운영 중이면 접수 화면에 시험 신청임을 알립니다. */
+  trial?: boolean
 }
 
 /** 참가 신청. 트랙을 고르면 필요한 칸만 보입니다. (A: 이름·학번·학과·연락처, B: 구분·소속·이름·연락처) */
-export function ContestApplyForm({ myHref = subsiteHref(`/challenge/${knsu2026.slug}/my`) }: ContestApplyFormProps) {
+export function ContestApplyForm({ trial = false }: ContestApplyFormProps) {
   const [state, action, pending] = useActionState<ContestApplyState, FormData>(submitContestEntry, { status: "idle" })
   const [track, setTrack] = useState<ContestTrack>("student")
   const e = state.fieldErrors ?? {}
 
-  if (state.status === "success" && state.receiptNo) return <ApplySuccess receiptNo={state.receiptNo} myHref={myHref} />
+  if (state.status === "success" && state.receiptNo) return <ApplySuccess receiptNo={state.receiptNo} trial={trial} />
 
   return (
     <form
@@ -156,7 +156,7 @@ export function ContestApplyForm({ myHref = subsiteHref(`/challenge/${knsu2026.s
   )
 }
 
-function ApplySuccess({ receiptNo, myHref }: { receiptNo: string; myHref: string }) {
+function ApplySuccess({ receiptNo, trial }: { receiptNo: string; trial: boolean }) {
   const s = t.success
   return (
     <div className="flex flex-col items-center rounded-2xl border bg-white px-6 py-14 text-center" role="status">
@@ -172,8 +172,9 @@ function ApplySuccess({ receiptNo, myHref }: { receiptNo: string; myHref: string
         <Copy /> {s.copy}
       </Button>
       <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{s.body}</p>
+      {trial && <p className="mt-4 max-w-md rounded-lg bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">{knsu2026Form.trial.applied}</p>}
       <Button asChild className="mt-8">
-        <Link href={myHref}>{s.next}</Link>
+        <Link href={subsiteHref(`/challenge/${knsu2026.slug}/my`)}>{s.next}</Link>
       </Button>
     </div>
   )

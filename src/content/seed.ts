@@ -1,3 +1,5 @@
+import type { ContestTrack } from "@/lib/contest"
+import type { JudgeWork } from "@/lib/contestReview"
 import type { BootcampCompany, CaseStudy, ChallengeMentor, ChallengeSubmission, CurriculumRow, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
@@ -455,5 +457,65 @@ export const seedChallengeSubmissions: ChallengeSubmission[] = [
       { judge: "심사위원 1", scores: s(21, 20, 17, 12), comment: "학교 공식 안내와 연결하면 더 좋겠습니다." },
       { judge: "심사위원 3", scores: s(22, 21, 18, 11), comment: "사용자 반응을 더 측정해 보세요." },
     ], isSample: true,
+  },
+]
+
+/** 한국체대 공모전 시험 운영 때 심사 화면에 나오는 예시 작품. 실제 제출작이 아닙니다. */
+export const contestTrialWorks: { track: ContestTrack; isSample: true; work: Omit<JudgeWork, "score"> }[] = [
+  {
+    track: "student",
+    isSample: true,
+    work: {
+      id: "sample-1",
+      receiptNo: "A-TEST-0001",
+      title: "[예시] 신입생을 위한 학과 소개 영상",
+      topic: "AI를 활용한 학과 소개·홍보",
+      summary: "학과 수업과 진로를 AI로 정리해 1분 영상으로 만든 예시입니다. 실제 제출작이 아닙니다.",
+      resultUrl: "https://example.com",
+      videoUrl: null,
+      files: [{ id: "sample-file-1", kind: "report", ext: "pdf", size: 1_250_000 }],
+    },
+  },
+  {
+    track: "student",
+    isSample: true,
+    work: {
+      id: "sample-2",
+      receiptNo: "A-TEST-0002",
+      title: "[예시] 훈련과 수업을 함께 챙기는 하루 계획",
+      topic: "AI를 활용한 대학 생활 소개",
+      summary: "훈련 일정과 수업 과제를 AI로 정리해 하루 계획을 짜는 예시입니다. 실제 제출작이 아닙니다.",
+      resultUrl: null,
+      videoUrl: null,
+      files: [{ id: "sample-file-2", kind: "report", ext: "pdf", size: 1_250_000 }],
+    },
+  },
+  {
+    track: "staff",
+    isSample: true,
+    work: {
+      id: "sample-3",
+      receiptNo: "B-TEST-0001",
+      title: "[예시] 자주 묻는 민원 답변 초안 만들기",
+      topic: "행정 업무 개선",
+      summary: "반복되는 민원의 답변 초안을 AI로 만들고 담당자가 확인하는 예시입니다. 실제 제출작이 아닙니다.",
+      resultUrl: "https://example.com",
+      videoUrl: null,
+      files: [{ id: "sample-file-3", kind: "report", ext: "pdf", size: 1_250_000 }],
+    },
+  },
+  {
+    track: "staff",
+    isSample: true,
+    work: {
+      id: "sample-4",
+      receiptNo: "B-TEST-0002",
+      title: "[예시] 강의 자료로 확인 문제 만들기",
+      topic: "수업 활용",
+      summary: "강의 자료를 바탕으로 AI가 만든 확인 문제를 교원이 다듬는 예시입니다. 실제 제출작이 아닙니다.",
+      resultUrl: null,
+      videoUrl: null,
+      files: [{ id: "sample-file-4", kind: "report", ext: "pdf", size: 1_250_000 }],
+    },
   },
 ]

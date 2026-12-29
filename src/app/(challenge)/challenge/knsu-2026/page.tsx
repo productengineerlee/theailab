@@ -2,7 +2,10 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, CalendarDays, Check, ClipboardList, Download, FileText, Info, MessageSquareText, ShieldCheck, Trophy, Video } from "lucide-react"
+import { Suspense } from "react"
 import { PageHero } from "@/components/site/PageHero"
+import { ContestNav } from "@/components/site/contest/ContestNav"
+import { ContestTrialNotice } from "@/components/site/contest/ContestTrialNotice"
 import { ContestGallery } from "@/components/site/contest/ContestGallery"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -45,6 +48,10 @@ export default async function Knsu2026Page() {
           </figure>
         </div>
       </PageHero>
+      <ContestNav current="home" />
+      <Suspense>
+        <ContestTrialNotice />
+      </Suspense>
 
       {/* 수상작 (발표한 뒤에만) */}
       {winners.length > 0 && (

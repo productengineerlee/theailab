@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { deleteContestEntry } from "@/app/actions/contestAdmin"
+import { deleteContestEntry, deleteTrialEntries } from "@/app/actions/contestAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { ContestMentoringButtons } from "@/components/admin/ContestMentoringButtons"
@@ -8,10 +8,12 @@ import { ContestTopicReply } from "@/components/admin/ContestTopicReply"
 import { ContestWorks, type ContestFileRow, type ContestWorkRow } from "@/components/admin/ContestWorks"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import {
   CONTEST_STAFF_LABEL,
   CONTEST_TRACK_LABEL,
+  CONTEST_TRIAL_PREFIX,
   formatKst,
   MENTORING_CAPACITY,
   MENTORING_STATUS_LABEL,
@@ -83,6 +85,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
   const selected = mentoring.filter((e) => e.mentoring_status === "selected").length
 
   const who = (e: EntryRow) => `${CONTEST_TRACK_LABEL[e.track]}${e.staff_type ? `(${CONTEST_STAFF_LABEL[e.staff_type]})` : ""} · ${e.department} · ${e.name}`
+  const trial = entries.filter((e) => e.name.startsWith(CONTEST_TRIAL_PREFIX) && Date.parse(e.created_at) < Date.parse(knsu2026.applyStart)).length
   const tabs = [
     { value: "entries", label: `참가 신청 ${entries.length}` },
     { value: "topics", label: `주제 컨설팅 (회신 대기 ${waiting})` },
@@ -114,13 +117,22 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
         <Link href="/admin/contest/purge" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
           개인정보 파기 →
         </Link>
-        <Link href="/admin/contest/preview" className="rounded-lg border bg-white px-3 py-1.5 text-sm font-medium text-muted-foreground">
-          기능 미리보기 →
-        </Link>
       </div>
 
       {current === "entries" && (
         <>
+          {trial > 0 && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+              <p>
+                <b>시험 운영 때 받은 신청이 {trial}건 있습니다.</b> 같은 연락처나 학번으로는 다시 신청할 수 없으니, 1월 4일 신청을 시작하기 전에 지워 주세요.
+              </p>
+              <ConfirmSubmit
+                action={deleteTrialEntries}
+                label="시험 신청 모두 지우기"
+                confirmMessage={`이름이 '${CONTEST_TRIAL_PREFIX}'으로 시작하는 신청 ${trial}건을 올린 글, 작품, 파일까지 모두 지웁니다. 되돌릴 수 없습니다.`}
+              />
+            </div>
+          )}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <span>
               트랙 A {entries.filter((e) => e.track === "student").length}명 · 트랙 B {entries.filter((e) => e.track === "staff").length}명

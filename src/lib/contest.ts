@@ -155,20 +155,27 @@ export const formatSize = (bytes: number) => (bytes < MB ? `${Math.max(1, Math.r
 
 export type ContestPhase = "before" | "open" | "after"
 
-/** 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. preview면 시작 전인 기간도 엽니다. (src/lib/contestPreview.ts) */
-function phase(start: string, end: string, preview = false): ContestPhase {
-  if (process.env.NODE_ENV === "development") return "open"
+/**
+ * 시험 운영: 신청을 시작하기 전까지는 누구나 모든 기능을 써 볼 수 있게 엽니다. 시작 시각이 되면 저절로 끝나고 기간대로 움직입니다.
+ * 이때 넣은 신청은 이름 앞에 CONTEST_TRIAL_PREFIX를 붙이고, 만족도 조사 답변은 저장하지 않습니다.
+ */
+export const isContestTrial = () => Date.now() < Date.parse(knsu2026.applyStart)
+export const CONTEST_TRIAL_PREFIX = "시험_"
+
+/** 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. */
+function phase(start: string, end: string): ContestPhase {
+  if (process.env.NODE_ENV === "development" || isContestTrial()) return "open"
   const now = Date.now()
-  if (now < Date.parse(start)) return preview ? "open" : "before"
+  if (now < Date.parse(start)) return "before"
   return now > Date.parse(end) ? "after" : "open"
 }
 
 /** 참가 신청·주제 컨설팅·멘토링 신청 기간 */
-export const applyPhase = (preview = false) => phase(knsu2026.applyStart, knsu2026.applyEnd, preview)
+export const applyPhase = () => phase(knsu2026.applyStart, knsu2026.applyEnd)
 /** 작품 제출 기간 */
-export const submitPhase = (preview = false) => phase(knsu2026.submitStart, knsu2026.submitEnd, preview)
+export const submitPhase = () => phase(knsu2026.submitStart, knsu2026.submitEnd)
 /** 만족도 조사 기간 */
-export const surveyPhase = (preview = false) => phase(knsu2026.surveyStart, knsu2026.surveyEnd, preview)
+export const surveyPhase = () => phase(knsu2026.surveyStart, knsu2026.surveyEnd)
 
 export const formatKst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })

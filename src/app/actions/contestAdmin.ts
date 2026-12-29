@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
-import { CONTEST_BUCKET, MENTORING_CAPACITY, type MentoringStatus } from "@/lib/contest"
+import { CONTEST_BUCKET, CONTEST_TRIAL_PREFIX, MENTORING_CAPACITY, type MentoringStatus } from "@/lib/contest"
 
 const PATH = "/admin/contest"
 
@@ -46,6 +46,16 @@ export async function setMentoringStatus(id: string, status: Exclude<MentoringSt
   if (error) return { status: "error", message: error.message }
   revalidatePath(PATH)
   return { status: "success" }
+}
+
+/** 시험 운영 때 받은 신청(이름이 '시험_'으로 시작하고 신청 시작 전에 접수)을 파일까지 한 번에 지웁니다. */
+export async function deleteTrialEntries() {
+  const { supabase } = await requireAdmin()
+  const { data, error: listError } = await supabase.from("contest_entries").select("id, name").lt("created_at", knsu2026.applyStart)
+  if (listError) throw new Error(listError.message)
+  const ids = data.filter((e) => e.name.startsWith(CONTEST_TRIAL_PREFIX)).map((e) => e.id)
+  for (const id of ids) await deleteContestEntry(id)
+  revalidatePath(PATH)
 }
 
 /** 참가 신청 삭제 (올린 주제와 제출한 작품도 함께 지워집니다) */

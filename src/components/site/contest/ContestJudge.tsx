@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { formatKst, formatSize } from "@/lib/contest"
+import { formatKst, formatSize, type ContestTrack } from "@/lib/contest"
 import { CRITERIA, isScored, totalOf, type JudgeWork } from "@/lib/contestReview"
 import { cn } from "@/lib/utils"
 
@@ -27,8 +27,13 @@ function Notice({ state }: { state: JudgeState }) {
   )
 }
 
+interface ContestJudgeProps {
+  /** 시험 운영 중에만: 누구나 예시 작품으로 들어가 보는 코드 */
+  trialCodes?: Record<ContestTrack, string>
+}
+
 /** 심사위원 화면. 접속 코드는 주소나 브라우저에 저장하지 않습니다. */
-export function ContestJudge() {
+export function ContestJudge({ trialCodes }: ContestJudgeProps) {
   // 고치고 저장하지 않은 작품. 최종 제출할 때 빠뜨리지 않게 막습니다.
   const [dirty, setDirty] = useState<ReadonlySet<string>>(new Set())
   const [state, action, pending] = useActionState<JudgeState, FormData>(
@@ -51,17 +56,34 @@ export function ContestJudge() {
 
   if (!home) {
     return (
-      <form onSubmit={send({ intent: "enter" })} className={cn(card, "space-y-5")} noValidate>
-        <div className="space-y-2">
-          <Label htmlFor="code">{t.code}</Label>
-          <Input id="code" name="code" placeholder={t.codeHint} autoComplete="off" className="uppercase placeholder:normal-case" />
-        </div>
-        <Notice state={state} />
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
-          {pending && <Loader2 className="animate-spin" />}
-          {t.enter}
-        </Button>
-      </form>
+      <div className="space-y-5">
+        {trialCodes && (
+          <section className={cn(card, "border-amber-300")}>
+            <h2 className="text-lg font-bold">{t.trial.title}</h2>
+            <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.trial.body}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {knsu2026.tracks.map((k) => (
+                <form key={k.key} onSubmit={send({ intent: "enter", code: trialCodes[k.key] })}>
+                  <Button type="submit" variant="outline" disabled={pending}>
+                    {k.tag} {t.trial.enter}
+                  </Button>
+                </form>
+              ))}
+            </div>
+          </section>
+        )}
+        <form onSubmit={send({ intent: "enter" })} className={cn(card, "space-y-5")} noValidate>
+          <div className="space-y-2">
+            <Label htmlFor="code">{t.code}</Label>
+            <Input id="code" name="code" placeholder={t.codeHint} autoComplete="off" className="uppercase placeholder:normal-case" />
+          </div>
+          <Notice state={state} />
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending && <Loader2 className="animate-spin" />}
+            {t.enter}
+          </Button>
+        </form>
+      </div>
     )
   }
 

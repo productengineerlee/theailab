@@ -3,8 +3,7 @@
 import { knsu2026, knsu2026Form } from "@/content/site"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import { checkContestFile, contestTopicsFor, type ContestFileKind, type ContestMine, type ContestResult, type SurveyAnswers } from "@/lib/contest"
-import { contestPhases, PREVIEW_NAME_PREFIX } from "@/lib/contestPreview"
+import { applyPhase, checkContestFile, CONTEST_TRIAL_PREFIX, contestTopicsFor, isContestTrial, submitPhase, surveyPhase, type ContestFileKind, type ContestMine, type ContestResult, type SurveyAnswers } from "@/lib/contest"
 
 export interface ContestApplyState {
   status: "idle" | "success" | "error"
@@ -33,8 +32,7 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
   const values = Object.fromEntries([...fd.entries()].filter(([k, v]) => !k.startsWith("$") && typeof v === "string")) as Record<string, string>
   // 스팸 방지: 사람에게 보이지 않는 칸이 채워져 있으면 저장하지 않습니다.
   if (text(fd, "website", 100)) return { status: "error", message: SAVE_ERROR, values }
-  const { apply, preview } = await contestPhases()
-  if (apply !== "open") return { status: "error", message: "지금은 참가 신청 기간이 아닙니다.", values }
+  if (applyPhase() !== "open") return { status: "error", message: "지금은 참가 신청 기간이 아닙니다.", values }
 
   const track = text(fd, "track", 10)
   const isStudent = track === "student"
@@ -61,7 +59,7 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
 
   const { data, error } = await createPublicClient().rpc("contest_apply", {
     p_track: track,
-    p_name: preview ? `${PREVIEW_NAME_PREFIX}${d.name}`.slice(0, 50) : d.name,
+    p_name: isContestTrial() ? `${CONTEST_TRIAL_PREFIX}${d.name}`.slice(0, 50) : d.name,
     p_student_no: d.studentNo,
     p_department: d.department,
     p_staff_type: d.staffType,
@@ -83,7 +81,7 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
   if (error) throw new Error(error.message)
   if (!data) return null
   const mine = data as ContestMine
-  if ((await contestPhases()).submit === "before") return mine
+  if (submitPhase() === "before") return mine
   const { data: submission, error: submissionError } = await createPublicClient().rpc("contest_my_submission", { p_receipt: receipt, p_phone: phone })
   if (submissionError) throw new Error(submissionError.message)
   // 결과용 SQL을 실행하기 전에도 화면은 열려야 하므로, 오류면 결과만 비웁니다.
@@ -94,7 +92,7 @@ async function lookup(receipt: string, phone: string): Promise<ContestMine | nul
 
 /** 만족도 조사 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
 async function submitSurvey(receipt: string, phone: string, fd: FormData): Promise<string | null> {
-  if ((await contestPhases()).survey !== "open") return "지금은 만족도 조사 기간이 아닙니다."
+  if (surveyPhase() !== "open") return "지금은 만족도 조사 기간이 아닙니다."
   const { basic, rating, open } = knsu2026.survey
   const answers: SurveyAnswers = {
     basic: basic.map((q, i) => q.options.find((o) => o === text(fd, `basic${i}`, 50)) ?? null),
@@ -102,6 +100,8 @@ async function submitSurvey(receipt: string, phone: string, fd: FormData): Promi
     open: open.map((_, i) => text(fd, `open${i}`, 1000) || null),
   }
   if (answers.basic.includes(null) || rating.some((q, i) => !q.off && answers.rating[i] === null)) return "답하지 않은 문항이 있습니다. 의견을 적는 문항을 뺀 모든 문항에 답해 주세요."
+  // 답변은 누구의 것인지 알 수 없어 나중에 골라 지우기 어려우므로, 시험 운영 중에는 저장하지 않습니다.
+  if (isContestTrial()) return null
   const { data, error } = await createPublicClient().rpc("contest_survey_submit", { p_receipt: receipt, p_phone: phone, p_answers: answers })
   if (error) throw new Error(error.message)
   if (data === "already") return "이미 만족도 조사에 참여했습니다."
@@ -117,7 +117,7 @@ async function fixNote(receipt: string, phone: string): Promise<string | null> {
 
 /** 제출 기간이거나, 마감 뒤라도 보완 요청을 받았으면 제출할 수 있습니다. */
 async function canSubmit(receipt: string, phone: string) {
-  const { submit: phase } = await contestPhases()
+  const phase = submitPhase()
   return phase === "open" || (phase === "after" && (await fixNote(receipt, phone)) !== null)
 }
 
@@ -206,9 +206,10 @@ export async function contestMyAction(prev: ContestMyState, fd: FormData): Promi
     if (intent === "survey") {
       const problem = await submitSurvey(receipt, phone, fd)
       if (problem) return { ...prev, status: "error", message: problem, intent }
+      if (isContestTrial()) message = knsu2026Form.trial.survey
     }
     if (intent === "topic" || intent === "mentoring") {
-      if ((await contestPhases()).apply !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }
+      if (applyPhase() !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }
       const title = text(fd, "title", 100)
       const body = text(fd, "body", 2000)
       const question = text(fd, "question", 1000)
