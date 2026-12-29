@@ -3,12 +3,13 @@
 import { startTransition, useActionState, type FormEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { contestMyAction, type ContestMyState } from "@/app/actions/contest"
+import { ContestSubmit } from "@/components/site/contest/ContestSubmit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { CONTEST_STAFF_LABEL, formatKst } from "@/lib/contest"
+import { CONTEST_STAFF_LABEL, formatKst, type ContestPhase } from "@/lib/contest"
 import { cn } from "@/lib/utils"
 
 const t = knsu2026Form.my
@@ -16,7 +17,7 @@ const f = knsu2026Form.apply.fields
 const card = "rounded-2xl border bg-white p-6 md:p-8"
 
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
-export function ContestMy({ open }: { open: boolean }) {
+export function ContestMy({ open, submit }: { open: boolean; submit: ContestPhase }) {
   const [state, action, pending] = useActionState<ContestMyState, FormData>(contestMyAction, { status: "idle" })
   const { mine } = state
 
@@ -71,7 +72,7 @@ export function ContestMy({ open }: { open: boolean }) {
 
   return (
     <div className="space-y-5">
-      {message}
+      {state.intent !== "submit" && message}
       <section className={card}>
         <dl className="grid gap-4 sm:grid-cols-2">
           {rows.map(([k, v]) => (
@@ -153,9 +154,21 @@ export function ContestMy({ open }: { open: boolean }) {
         )}
       </section>
 
-      <section className={cn(card, "border-dashed")}>
+      <section className={cn(card, submit === "before" && "border-dashed")}>
         <h2 className="text-xl font-bold">{t.submitTitle}</h2>
-        <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.submitBody}</p>
+        {submit === "before" ? (
+          <p className="mt-1.5 leading-relaxed text-muted-foreground">{t.submitBody}</p>
+        ) : (
+          <ContestSubmit
+            key={mine.submission?.submittedAt ?? "new"}
+            mine={mine}
+            auth={auth}
+            open={submit === "open"}
+            pending={pending}
+            message={state.intent === "submit" && message}
+            onSubmit={(fd) => startTransition(() => action(fd))}
+          />
+        )}
       </section>
     </div>
   )

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
-import { MENTORING_CAPACITY, type MentoringStatus } from "@/lib/contest"
+import { CONTEST_BUCKET, MENTORING_CAPACITY, type MentoringStatus } from "@/lib/contest"
 
 const PATH = "/admin/contest"
 
@@ -40,9 +40,15 @@ export async function setMentoringStatus(id: string, status: Exclude<MentoringSt
   return { status: "success" }
 }
 
-/** 참가 신청 삭제 (올린 주제도 함께 지워집니다) */
+/** 참가 신청 삭제 (올린 주제와 제출한 작품도 함께 지워집니다) */
 export async function deleteContestEntry(id: string) {
   const { supabase } = await requireAdmin()
+  // 파일은 DB에서 함께 지워지지 않으므로 먼저 지웁니다. 실패하면 신청도 남겨 다시 시도할 수 있게 합니다.
+  const { data: files } = await supabase.from("contest_files").select("path").eq("entry_id", id)
+  if (files?.length) {
+    const { error: fileError } = await supabase.storage.from(CONTEST_BUCKET).remove(files.map((f) => f.path))
+    if (fileError) throw new Error(fileError.message)
+  }
   const { error } = await supabase.from("contest_entries").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath(PATH)

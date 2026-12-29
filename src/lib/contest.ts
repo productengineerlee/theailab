@@ -1,4 +1,5 @@
 import { knsu2026 } from "@/content/site"
+import { fileExt } from "@/lib/upload"
 
 /** 2026 한국체육대학교 AI 활용 사례 공모전: 신청자 화면과 관리자 화면이 함께 쓰는 형식 */
 export type ContestTrack = "student" | "staff"
@@ -37,16 +38,74 @@ export interface ContestMine {
   createdAt: string
   mentoringStatus: MentoringStatus
   topics: ContestTopic[]
+  submission?: ContestSubmission | null
 }
+
+export type ContestFileKind = "report" | "result" | "extra"
+
+export interface ContestFile {
+  id: string
+  kind: ContestFileKind
+  name: string
+  size: number
+}
+
+/** 제출한 작품 (contest_my_submission 결과) */
+export interface ContestSubmission {
+  submittedAt: string
+  title: string
+  topic: string
+  summary: string
+  resultUrl: string | null
+  videoUrl: string | null
+  files: ContestFile[]
+}
+
+export const CONTEST_BUCKET = "contest"
+const MB = 1024 * 1024
+const DOC_EXT = ["pdf", "hwp", "hwpx", "doc", "docx"]
+const MEDIA_EXT = ["ppt", "pptx", "xls", "xlsx", "csv", "txt", "json", "png", "jpg", "jpeg", "gif", "webp", "mp4", "mov", "mp3", "wav", "zip"]
+
+/** 제출 파일 규칙. 크기는 contest-knsu-2026-submit.sql의 contest_file_max와 같게 둡니다. */
+export const CONTEST_FILE_RULES: Record<ContestFileKind, { max: number; count: number; ext: string[] }> = {
+  report: { max: 20 * MB, count: 1, ext: DOC_EXT },
+  result: { max: 50 * MB, count: 3, ext: [...DOC_EXT, ...MEDIA_EXT] },
+  extra: { max: 20 * MB, count: 3, ext: [...DOC_EXT, ...MEDIA_EXT] },
+}
+
+/** 낼 수 없는 파일이면 이유를, 괜찮으면 null을 돌려줍니다. */
+export function checkContestFile(kind: ContestFileKind, file: { name: string; size: number }): string | null {
+  const rule = CONTEST_FILE_RULES[kind]
+  if (!rule) return "파일 종류를 확인해 주세요."
+  if (file.name.length > 200) return "파일 이름이 너무 깁니다. 줄여서 다시 선택해 주세요."
+  if (!file.name.includes(".") || !rule.ext.includes(fileExt(file.name))) return `낼 수 없는 파일 형식입니다: ${file.name}`
+  if (file.size === 0) return `빈 파일입니다: ${file.name}`
+  if (file.size > rule.max) return `${rule.max / MB}MB 이하만 낼 수 있습니다: ${file.name}`
+  return null
+}
+
+/** 트랙(교직원은 교원·직원)에 맞는 응모 주제 */
+export function contestTopicsFor(track: ContestTrack, staffType: ContestStaffType | null): string[] {
+  const topics = knsu2026.tracks.find((t) => t.key === track)?.topics ?? []
+  return topics.filter((t) => !staffType || t.who === CONTEST_STAFF_LABEL[staffType]).flatMap((t) => t.items)
+}
+
+export const formatSize = (bytes: number) => (bytes < MB ? `${Math.max(1, Math.round(bytes / 1024))}KB` : `${(bytes / MB).toFixed(1)}MB`)
 
 export type ContestPhase = "before" | "open" | "after"
 
-/** 참가 신청·주제 컨설팅·멘토링 신청 기간. 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. */
-export function applyPhase(now = Date.now(), forceOpen = process.env.NODE_ENV === "development"): ContestPhase {
-  if (forceOpen) return "open"
-  if (now < Date.parse(knsu2026.applyStart)) return "before"
-  return now > Date.parse(knsu2026.applyEnd) ? "after" : "open"
+/** 개발 서버에서는 확인할 수 있게 항상 열어 둡니다. */
+function phase(start: string, end: string): ContestPhase {
+  if (process.env.NODE_ENV === "development") return "open"
+  const now = Date.now()
+  if (now < Date.parse(start)) return "before"
+  return now > Date.parse(end) ? "after" : "open"
 }
+
+/** 참가 신청·주제 컨설팅·멘토링 신청 기간 */
+export const applyPhase = () => phase(knsu2026.applyStart, knsu2026.applyEnd)
+/** 작품 제출 기간 */
+export const submitPhase = () => phase(knsu2026.submitStart, knsu2026.submitEnd)
 
 export const formatKst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })

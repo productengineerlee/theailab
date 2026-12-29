@@ -1,8 +1,9 @@
 "use server"
 
+import { knsu2026Form } from "@/content/site"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
-import { applyPhase, type ContestMine } from "@/lib/contest"
+import { applyPhase, checkContestFile, contestTopicsFor, submitPhase, type ContestFileKind, type ContestMine } from "@/lib/contest"
 
 export interface ContestApplyState {
   status: "idle" | "success" | "error"
@@ -19,6 +20,8 @@ export interface ContestMyState {
   mine?: ContestMine
   receipt?: string
   phone?: string
+  /** 안내 문구를 어느 칸 옆에 보일지 정합니다. */
+  intent?: string
 }
 
 const text = (fd: FormData, key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max)
@@ -76,10 +79,78 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
 async function lookup(receipt: string, phone: string): Promise<ContestMine | null> {
   const { data, error } = await createPublicClient().rpc("contest_lookup", { p_receipt: receipt, p_phone: phone })
   if (error) throw new Error(error.message)
-  return data as ContestMine | null
+  if (!data) return null
+  const mine = data as ContestMine
+  if (submitPhase() === "before") return mine
+  const { data: submission, error: submissionError } = await createPublicClient().rpc("contest_my_submission", { p_receipt: receipt, p_phone: phone })
+  if (submissionError) throw new Error(submissionError.message)
+  return { ...mine, submission }
 }
 
-/** 내 신청 화면의 모든 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring) */
+interface UploadRequest {
+  kind: ContestFileKind
+  name: string
+  size: number
+}
+
+/** 파일을 올릴 자리를 받습니다. 파일은 브라우저가 비공개 저장소에 바로 올립니다. (Vercel 요청 크기 제한) */
+export async function prepareContestUpload(receipt: string, phone: string, files: UploadRequest[]): Promise<{ error: string } | { slots: { id: string; path: string }[] }> {
+  if (submitPhase() !== "open") return { error: "지금은 작품 제출 기간이 아닙니다." }
+  if (!isSupabaseConfigured) return { error: "제출 저장소가 아직 연결되지 않았습니다." }
+  if (!Array.isArray(files) || files.length > 7) return { error: "파일 개수를 확인해 주세요." }
+  const supabase = createPublicClient()
+  const slots: { id: string; path: string }[] = []
+  for (const { kind, name, size } of files) {
+    const problem = checkContestFile(kind, { name: String(name), size: Number(size) })
+    if (problem) return { error: problem }
+    const { data, error } = await supabase.rpc("contest_upload_slot", { p_receipt: String(receipt), p_phone: String(phone), p_kind: kind, p_name: String(name), p_size: Number(size) })
+    if (error || data?.error) {
+      console.error("[prepareContestUpload]", error?.message ?? data.error)
+      return { error: data?.error === "limit" ? "파일을 너무 여러 번 올렸습니다. 문의처로 연락해 주세요." : SAVE_ERROR }
+    }
+    slots.push(data)
+  }
+  return { slots }
+}
+
+const SUBMIT_MESSAGE: Record<string, string> = {
+  file_missing: "올리지 못한 파일이 있습니다. 파일을 빼고 다시 선택해 주세요.",
+  no_report: "AI 활용 사례 보고서를 1개 올려 주세요.",
+  no_result: "결과물은 파일이나 링크 가운데 하나를 꼭 내 주세요.",
+  too_many: "결과물과 보조 자료는 각각 3개까지 낼 수 있습니다.",
+}
+
+/** 작품 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
+async function submitWork(receipt: string, phone: string, fd: FormData): Promise<string | null> {
+  if (submitPhase() !== "open") return "지금은 작품 제출 기간이 아닙니다."
+  const mine = await lookup(receipt, phone)
+  if (!mine) return "일치하는 신청이 없습니다."
+  const title = text(fd, "workTitle", 100)
+  const topic = text(fd, "topic", 100)
+  const summary = text(fd, "summary", 300)
+  const resultUrl = text(fd, "resultUrl", 500)
+  const videoUrl = text(fd, "videoUrl", 500)
+  if (!title) return "작품 제목을 입력해 주세요."
+  if (!contestTopicsFor(mine.track, mine.staffType).includes(topic)) return "응모 주제를 선택해 주세요."
+  if (!summary) return "작품 소개를 입력해 주세요."
+  if ([resultUrl, videoUrl].some((u) => u && !(/^https?:\/\//.test(u) && URL.canParse(u)))) return "링크는 https://로 시작하는 전체 주소를 입력해 주세요."
+  if (fd.get("pledge") !== "on") return "제출 전 확인 사항에 동의해 주세요."
+
+  const { data, error } = await createPublicClient().rpc("contest_submit", {
+    p_receipt: receipt,
+    p_phone: phone,
+    p_title: title,
+    p_topic: topic,
+    p_summary: summary,
+    p_result_url: resultUrl,
+    p_video_url: videoUrl,
+    p_files: fd.getAll("fileId").map(String).slice(0, 10),
+  })
+  if (error) throw new Error(error.message)
+  return data === "ok" ? null : (SUBMIT_MESSAGE[data as string] ?? SAVE_ERROR)
+}
+
+/** 내 신청 화면의 모든 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit) */
 export async function contestMyAction(prev: ContestMyState, fd: FormData): Promise<ContestMyState> {
   const intent = text(fd, "intent", 20)
   if (intent === "logout") return { status: "idle" }
@@ -93,13 +164,18 @@ export async function contestMyAction(prev: ContestMyState, fd: FormData): Promi
   let message: string | undefined
   let failed = false
   try {
+    if (intent === "submit") {
+      const problem = await submitWork(receipt, phone, fd)
+      if (problem) return { ...prev, status: "error", message: problem, intent }
+      message = knsu2026Form.submit.success
+    }
     if (intent === "topic" || intent === "mentoring") {
-      if (applyPhase() !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다." }
+      if (applyPhase() !== "open") return { ...prev, status: "error", message: "신청 기간이 끝났습니다.", intent }
       const title = text(fd, "title", 100)
       const body = text(fd, "body", 2000)
       const question = text(fd, "question", 1000)
-      if (intent === "topic" && (!title || !body)) return { ...prev, status: "error", message: "주제와 내용을 모두 입력해 주세요." }
-      if (intent === "mentoring" && !question) return { ...prev, status: "error", message: "멘토에게 묻고 싶은 것을 적어 주세요." }
+      if (intent === "topic" && (!title || !body)) return { ...prev, status: "error", message: "주제와 내용을 모두 입력해 주세요.", intent }
+      if (intent === "mentoring" && !question) return { ...prev, status: "error", message: "멘토에게 묻고 싶은 것을 적어 주세요.", intent }
 
       const { data, error } =
         intent === "topic"
@@ -113,9 +189,9 @@ export async function contestMyAction(prev: ContestMyState, fd: FormData): Promi
     }
     const mine = await lookup(receipt, phone)
     if (!mine) return { status: "error", message: "일치하는 신청이 없습니다. 접수번호와 연락처를 확인해 주세요.", receipt }
-    return { status: failed ? "error" : "ok", message, mine, receipt, phone }
+    return { status: failed ? "error" : "ok", message, mine, receipt, phone, intent }
   } catch (err) {
     console.error("[contestMyAction]", intent, (err as Error).message)
-    return { ...prev, status: "error", message: "처리하는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요." }
+    return { ...prev, status: "error", message: "처리하는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.", intent }
   }
 }

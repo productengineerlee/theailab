@@ -5,6 +5,7 @@ import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeade
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { ContestMentoringButtons } from "@/components/admin/ContestMentoringButtons"
 import { ContestTopicReply } from "@/components/admin/ContestTopicReply"
+import { ContestWorks, type ContestFileRow, type ContestWorkRow } from "@/components/admin/ContestWorks"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/admin"
@@ -53,11 +54,13 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
 
 async function ContestPanel({ searchParams }: { searchParams: SP }) {
   const { tab } = await searchParams
-  const current = tab === "topics" || tab === "mentoring" ? tab : "entries"
+  const current = tab === "topics" || tab === "mentoring" || tab === "works" ? tab : "entries"
   const { supabase } = await requireAdmin()
-  const [entriesRes, topicsRes] = await Promise.all([
+  const [entriesRes, topicsRes, worksRes, filesRes] = await Promise.all([
     supabase.from("contest_entries").select("*").order("created_at", { ascending: false }),
     supabase.from("contest_topics").select("*").order("created_at", { ascending: true }),
+    supabase.from("contest_submissions").select("*").order("submitted_at", { ascending: true }),
+    supabase.from("contest_files").select("*").eq("attached", "true").order("created_at", { ascending: true }),
   ])
   const error = entriesRes.error ?? topicsRes.error
   if (error) {
@@ -72,6 +75,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
   const byId = new Map(entries.map((e) => [e.id, e]))
   // 회신을 기다리는 글을 먼저 보여 줍니다.
   const topics = ((topicsRes.data ?? []) as TopicRow[]).sort((a, b) => Number(!!a.reply) - Number(!!b.reply))
+  const works = (worksRes.data ?? []) as ContestWorkRow[]
   const waiting = topics.filter((t) => !t.reply).length
   const mentoring = entries.filter((e) => e.mentoring_status !== "none").reverse()
   const selected = mentoring.filter((e) => e.mentoring_status === "selected").length
@@ -81,6 +85,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
     { value: "entries", label: `참가 신청 ${entries.length}` },
     { value: "topics", label: `주제 컨설팅 (회신 대기 ${waiting})` },
     { value: "mentoring", label: `멘토링 선발 ${selected}/${MENTORING_CAPACITY} (신청 ${mentoring.length})` },
+    { value: "works", label: `작품 제출 ${works.length}/${entries.length}` },
   ]
 
   return (
@@ -158,7 +163,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
                       <TableCell>
                         <ConfirmSubmit
                           action={deleteContestEntry.bind(null, e.id)}
-                          confirmMessage={`${e.name} 님의 신청과 올린 주제를 모두 삭제할까요? 되돌릴 수 없습니다.`}
+                          confirmMessage={`${e.name} 님의 신청과 올린 주제, 제출한 작품을 모두 삭제할까요? 되돌릴 수 없습니다.`}
                         />
                       </TableCell>
                     </TableRow>
@@ -169,6 +174,17 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
           )}
         </>
       )}
+
+      {current === "works" &&
+        (worksRes.error || filesRes.error ? (
+          <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+            제출 자료를 불러오지 못했습니다. supabase/contest-knsu-2026-submit.sql을 실행했는지 확인해 주세요. ({(worksRes.error ?? filesRes.error)?.message})
+          </p>
+        ) : works.length === 0 ? (
+          <Empty>아직 제출된 작품이 없습니다.</Empty>
+        ) : (
+          <ContestWorks entries={entries} works={works} files={(filesRes.data ?? []) as ContestFileRow[]} />
+        ))}
 
       {current === "topics" &&
         (topics.length === 0 ? (
@@ -223,7 +239,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
 export default function AdminContestPage({ searchParams }: PageProps<"/admin/contest">) {
   return (
     <>
-      <AdminPageHeader title="한국체대 공모전" description="2026 AI 활용 사례 공모전의 참가 신청, 주제 컨설팅 회신, 라이브 멘토링 선발을 관리합니다." />
+      <AdminPageHeader title="한국체대 공모전" description="2026 AI 활용 사례 공모전의 참가 신청, 주제 컨설팅 회신, 라이브 멘토링 선발, 작품 제출을 관리합니다." />
       <Suspense fallback={<AdminLoading />}>
         <ContestPanel searchParams={searchParams} />
       </Suspense>

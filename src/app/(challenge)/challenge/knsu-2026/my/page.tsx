@@ -4,7 +4,7 @@ import { Suspense } from "react"
 import { ContestMy } from "@/components/site/contest/ContestMy"
 import { ContestPageShell } from "@/components/site/contest/ContestPageShell"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { applyPhase } from "@/lib/contest"
+import { applyPhase, submitPhase } from "@/lib/contest"
 
 const t = knsu2026Form.my
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 async function MyBody() {
   await connection()
-  return <ContestMy open={applyPhase() === "open"} />
+  return <ContestMy open={applyPhase() === "open"} submit={submitPhase()} />
 }
 
 export default function ContestMyPage() {
