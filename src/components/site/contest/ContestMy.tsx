@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { CONTEST_STAFF_LABEL, formatKst, type ContestMine, type ContestPhase } from "@/lib/contest"
+import { formatKst, type ContestMine, type ContestPhase } from "@/lib/contest"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -158,7 +158,7 @@ export function ContestMy(props: ContestMyProps) {
   const trackInfo = knsu2026.tracks.find((k) => k.key === mine.track)!
   const rows = [
     [t.receipt, mine.receiptNo],
-    [knsu2026Form.apply.trackLegend, `${trackInfo.tag} · ${trackInfo.name}${mine.staffType ? ` (${CONTEST_STAFF_LABEL[mine.staffType]})` : ""}`],
+    [knsu2026Form.apply.trackLegend, `${trackInfo.tag} · ${trackInfo.name}`],
     [f.name, mine.name],
     ...(mine.studentNo ? [[f.studentNo, mine.studentNo]] : []),
     [mine.track === "student" ? f.studentDept : f.staffDept, mine.department],

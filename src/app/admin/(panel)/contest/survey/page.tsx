@@ -59,7 +59,7 @@ async function SurveyPanel() {
         {[
           { label: "전체 참여", list: entries },
           { label: "트랙 A 재학생", list: inTrack("student") },
-          { label: "트랙 B 교직원", list: inTrack("staff") },
+          { label: "트랙 B 교원", list: inTrack("staff") },
         ].map(({ label, list }) => {
           const n = list.filter((e) => surveyed.has(e.id)).length
           return (

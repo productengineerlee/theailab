@@ -10,12 +10,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import {
-  CONTEST_STAFF_LABEL,
   CONTEST_TRACK_LABEL,
   CONTEST_TRIAL_PREFIX,
   formatKst,
   MENTORING_STATUS_LABEL,
-  type ContestStaffType,
   type ContestTrack,
   type MentoringStatus,
 } from "@/lib/contest"
@@ -32,7 +30,6 @@ interface EntryRow {
   name: string
   student_no: string | null
   department: string
-  staff_type: ContestStaffType | null
   phone: string
   photo_consent: boolean
   mentoring_status: MentoringStatus
@@ -80,7 +77,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
   const works = (worksRes.data ?? []) as ContestWorkRow[]
   const mentoring = entries.filter((e) => e.mentoring_status !== "none").reverse()
 
-  const who = (e: EntryRow) => `${CONTEST_TRACK_LABEL[e.track]}${e.staff_type ? `(${CONTEST_STAFF_LABEL[e.staff_type]})` : ""} · ${e.department} · ${e.name}`
+  const who = (e: EntryRow) => `${CONTEST_TRACK_LABEL[e.track]} · ${e.department} · ${e.name}`
   const trial = entries.filter((e) => e.name.startsWith(CONTEST_TRIAL_PREFIX) && Date.parse(e.created_at) < Date.parse(knsu2026.applyStart)).length
 
   return (
@@ -106,11 +103,10 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
             <CsvDownload
               filename="knsu-2026-참가신청.csv"
               rows={[
-                ["접수번호", "트랙", "구분", "이름", "학번", "학과·소속", "연락처", "사진 동의", "멘토링", "접수 시각"],
+                ["접수번호", "트랙", "이름", "학번", "학과·소속", "연락처", "사진 동의", "멘토링", "접수 시각"],
                 ...entries.map((e) => [
                   e.receipt_no,
                   CONTEST_TRACK_LABEL[e.track],
-                  e.staff_type ? CONTEST_STAFF_LABEL[e.staff_type] : "재학생",
                   e.name,
                   e.student_no ?? "",
                   e.department,
@@ -145,10 +141,7 @@ async function ContestPanel({ searchParams }: { searchParams: SP }) {
                   {entries.map((e) => (
                     <TableRow key={e.id}>
                       <TableCell className="font-mono text-sm">{e.receipt_no}</TableCell>
-                      <TableCell>
-                        {CONTEST_TRACK_LABEL[e.track]}
-                        {e.staff_type && ` · ${CONTEST_STAFF_LABEL[e.staff_type]}`}
-                      </TableCell>
+                      <TableCell>{CONTEST_TRACK_LABEL[e.track]}</TableCell>
                       <TableCell className="font-medium">{e.name}</TableCell>
                       <TableCell>{e.department}</TableCell>
                       <TableCell>{e.student_no ?? "-"}</TableCell>

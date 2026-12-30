@@ -47,7 +47,7 @@ interface ContestApplyFormProps {
   trial?: boolean
 }
 
-/** 참가 신청. 트랙을 고르면 필요한 칸만 보입니다. (A: 이름·학번·학과·연락처, B: 구분·소속·이름·연락처) */
+/** 참가 신청. 트랙을 고르면 필요한 칸만 보입니다. (A: 이름·학번·학과·연락처, B: 소속·이름·연락처) */
 export function ContestApplyForm({ trial = false }: ContestApplyFormProps) {
   const [state, action, pending] = useActionState<ContestApplyState, FormData>(submitContestEntry, { status: "idle" })
   const [track, setTrack] = useState<ContestTrack>("student")
@@ -100,20 +100,6 @@ export function ContestApplyForm({ trial = false }: ContestApplyFormProps) {
         </div>
       ) : (
         <div key="staff" className="grid gap-5 sm:grid-cols-2">
-          <fieldset className="sm:col-span-2">
-            <legend className="text-sm font-medium">
-              {f.staffType} <span className="text-destructive">*</span>
-            </legend>
-            <div className="mt-2 flex gap-2">
-              {t.staffTypes.map((s) => (
-                <label key={s.value} className="cursor-pointer rounded-lg border px-5 py-2 text-sm transition has-checked:border-brand has-checked:bg-brand-soft has-checked:font-semibold has-checked:text-brand has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
-                  <input type="radio" name="staffType" value={s.value} className="sr-only" />
-                  {s.label}
-                </label>
-              ))}
-            </div>
-            {e.staffType && <p className="mt-1.5 text-sm text-destructive">{e.staffType}</p>}
-          </fieldset>
           <TextField name="department" label={f.staffDept} error={e.department} hint={f.staffDeptHint} />
           <TextField name="name" label={f.name} error={e.name} autoComplete="name" />
           <TextField name="phone" label={f.phone} error={e.phone} hint={f.phoneHint} type="tel" autoComplete="tel" />

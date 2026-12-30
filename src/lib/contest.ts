@@ -3,11 +3,9 @@ import { fileExt } from "@/lib/upload"
 
 /** 2026 한국체육대학교 AI 활용 사례 공모전: 신청자 화면과 관리자 화면이 함께 쓰는 형식 */
 export type ContestTrack = "student" | "staff"
-export type ContestStaffType = "faculty" | "employee"
 export type MentoringStatus = "none" | "applied" | "selected" | "declined"
 
-export const CONTEST_TRACK_LABEL: Record<ContestTrack, string> = { student: "A 재학생", staff: "B 교직원" }
-export const CONTEST_STAFF_LABEL: Record<ContestStaffType, string> = { faculty: "교원", employee: "직원" }
+export const CONTEST_TRACK_LABEL: Record<ContestTrack, string> = { student: "A 재학생", staff: "B 교원" }
 export const MENTORING_STATUS_LABEL: Record<MentoringStatus, string> = {
   none: "신청 안 함",
   applied: "신청",
@@ -34,7 +32,6 @@ export interface ContestMine {
   name: string
   studentNo: string | null
   department: string
-  staffType: ContestStaffType | null
   createdAt: string
   mentoringStatus: MentoringStatus
   topics: ContestTopic[]
@@ -164,10 +161,10 @@ export function checkContestFile(kind: ContestFileKind, file: { name: string; si
   return null
 }
 
-/** 트랙(교직원은 교원·직원)에 맞는 응모 주제 */
-export function contestTopicsFor(track: ContestTrack, staffType: ContestStaffType | null): string[] {
+/** 트랙에 맞는 응모 주제 */
+export function contestTopicsFor(track: ContestTrack): string[] {
   const topics = knsu2026.tracks.find((t) => t.key === track)?.topics ?? []
-  return topics.filter((t) => !staffType || t.who === CONTEST_STAFF_LABEL[staffType]).flatMap((t) => t.items)
+  return topics.flatMap((t) => t.items)
 }
 
 export const formatSize = (bytes: number) => (bytes < MB ? `${Math.max(1, Math.round(bytes / 1024))}KB` : `${(bytes / MB).toFixed(1)}MB`)

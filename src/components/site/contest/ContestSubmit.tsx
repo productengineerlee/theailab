@@ -159,7 +159,7 @@ export function ContestSubmit({ mine, auth, open, pending, message, onSubmit }: 
               <SelectValue placeholder={t.topicHint} />
             </SelectTrigger>
             <SelectContent>
-              {contestTopicsFor(mine.track, mine.staffType).map((x) => (
+              {contestTopicsFor(mine.track).map((x) => (
                 <SelectItem key={x} value={x}>
                   {x}
                 </SelectItem>

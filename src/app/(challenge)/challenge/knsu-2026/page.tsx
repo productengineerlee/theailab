@@ -274,7 +274,7 @@ export default async function Knsu2026Page() {
         </ol>
       </Section>
 
-      {/* 시상: 계획서 원문의 '팀'은 취소선으로 남기고 '명'으로 표기 */}
+      {/* 시상 */}
       <Section tone="muted" id="awards">
         <SectionHeader eyebrow="AWARDS" title={c.awardsTitle} />
         <div className="space-y-8">
@@ -298,10 +298,7 @@ export default async function Knsu2026Page() {
                           <Trophy className={cn("mr-2 inline size-4 align-[-2px]", i === 0 ? "text-amber-500" : "text-muted-foreground")} />
                           {r.grade}
                         </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <del className="mr-2 text-muted-foreground">{r.was}</del>
-                          <ins className="font-semibold no-underline">{r.count}</ins>
-                        </td>
+                        <td className="px-5 py-3.5 font-semibold whitespace-nowrap">{r.count}</td>
                         <td className="px-5 py-3.5 font-semibold whitespace-nowrap">{r.prize}</td>
                         {i === 0 && (
                           // 비고가 같은 칸은 계획서처럼 합칩니다.

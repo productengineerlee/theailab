@@ -3,7 +3,7 @@ import { checkContestWork } from "@/app/actions/contestReviewAdmin"
 import { ContestCheckForm } from "@/components/admin/ContestCheckForm"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { knsu2026, knsu2026Form } from "@/content/site"
-import { CONTEST_STAFF_LABEL, CONTEST_TRACK_LABEL, formatKst, formatSize, type ContestFileKind, type ContestStaffType, type ContestTrack } from "@/lib/contest"
+import { CONTEST_TRACK_LABEL, formatKst, formatSize, type ContestFileKind, type ContestTrack } from "@/lib/contest"
 import type { ReviewRow } from "@/lib/contestReview"
 
 export interface ContestWorkRow {
@@ -25,7 +25,7 @@ export interface ContestFileRow {
 }
 
 interface ContestWorksProps {
-  entries: { id: string; receipt_no: string; track: ContestTrack; staff_type: ContestStaffType | null; name: string; department: string }[]
+  entries: { id: string; receipt_no: string; track: ContestTrack; name: string; department: string }[]
   works: ContestWorkRow[]
   files: ContestFileRow[]
   /** 사전 점검 상태. 심사용 SQL을 실행하기 전이면 null */
@@ -43,7 +43,7 @@ export function ContestWorks({ entries, works, files, reviews }: ContestWorksPro
     return work ? [{ e, work, files: files.filter((f) => f.entry_id === e.id) }] : []
   })
   const isLate = (w: ContestWorkRow) => Date.parse(w.submitted_at) > Date.parse(knsu2026.submitEnd)
-  const trackOf = (e: ContestWorksProps["entries"][number]) => CONTEST_TRACK_LABEL[e.track] + (e.staff_type ? ` (${CONTEST_STAFF_LABEL[e.staff_type]})` : "")
+  const trackOf = (e: ContestWorksProps["entries"][number]) => CONTEST_TRACK_LABEL[e.track]
 
   return (
     <>

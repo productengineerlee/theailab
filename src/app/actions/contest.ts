@@ -40,7 +40,6 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
     name: text(fd, "name", 50),
     studentNo: isStudent ? text(fd, "studentNo", 20) : "",
     department: text(fd, "department", 100),
-    staffType: isStudent ? "" : text(fd, "staffType", 10),
     phone: digits(text(fd, "phone", 30)),
   }
 
@@ -48,7 +47,6 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
   if (!isStudent && track !== "staff") e.track = "참가 트랙을 선택해 주세요."
   if (!d.name) e.name = "이름을 입력해 주세요."
   if (isStudent && !/^[0-9A-Za-z-]{4,20}$/.test(d.studentNo)) e.studentNo = "학번을 확인해 주세요."
-  if (!isStudent && !["faculty", "employee"].includes(d.staffType)) e.staffType = "교원과 직원 중에서 선택해 주세요."
   if (!d.department) e.department = isStudent ? "학과를 입력해 주세요." : "소속을 입력해 주세요."
   if (!/^\d{9,11}$/.test(d.phone)) e.phone = "연락 가능한 전화번호를 입력해 주세요."
   if (fd.get("privacy") !== "on") e.privacy = "개인정보 수집·이용에 동의해 주세요."
@@ -62,7 +60,8 @@ export async function submitContestEntry(_prev: ContestApplyState, fd: FormData)
     p_name: isContestTrial() ? `${CONTEST_TRIAL_PREFIX}${d.name}`.slice(0, 50) : d.name,
     p_student_no: d.studentNo,
     p_department: d.department,
-    p_staff_type: d.staffType,
+    // 트랙 B는 교원만 받습니다. (DB의 구분 값은 faculty로 고정)
+    p_staff_type: isStudent ? "" : "faculty",
     p_phone: d.phone,
     p_photo_consent: fd.get("photo") === "on",
   })
@@ -165,7 +164,7 @@ async function submitWork(receipt: string, phone: string, fd: FormData): Promise
   const resultUrl = text(fd, "resultUrl", 500)
   const videoUrl = text(fd, "videoUrl", 500)
   if (!title) return "작품 제목을 입력해 주세요."
-  if (!contestTopicsFor(mine.track, mine.staffType).includes(topic)) return "응모 주제를 선택해 주세요."
+  if (!contestTopicsFor(mine.track).includes(topic)) return "응모 주제를 선택해 주세요."
   if (!summary) return "작품 소개를 입력해 주세요."
   if ([resultUrl, videoUrl].some((u) => u && !(/^https?:\/\//.test(u) && URL.canParse(u)))) return "링크는 https://로 시작하는 전체 주소를 입력해 주세요."
   if (fd.get("pledge") !== "on") return "제출 전 확인 사항에 동의해 주세요."
