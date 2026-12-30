@@ -33,7 +33,7 @@ export const SUBSITES: readonly Subsite[] = [
     key: "challenge",
     basePath: "/challenge",
     origin: clean(process.env.NEXT_PUBLIC_CHALLENGE_ORIGIN),
-    routes: ["knsu-2026", "knsu-2027", "consult"],
+    routes: ["knsu-2026", "knsu-2027", "edu-poten", "consult"],
   },
   // 고등학생 과정을 만들면 주석을 풀고 src/app/(high)/high 아래에 페이지를 둡니다.
   // {
