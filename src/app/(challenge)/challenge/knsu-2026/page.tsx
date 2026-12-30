@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, CalendarDays, Check, ClipboardList, Download, FileText, Info, MessageSquareText, ShieldCheck, Trophy, Video } from "lucide-react"
 import { Suspense } from "react"
+import { OtherContests } from "@/components/site/challenge/OtherContests"
 import { PageHero } from "@/components/site/PageHero"
 import { ContestNav } from "@/components/site/contest/ContestNav"
 import { ContestTrialNotice } from "@/components/site/contest/ContestTrialNotice"
@@ -395,6 +396,7 @@ export default async function Knsu2026Page() {
           {c.contactOwner} · {c.contactOperator} ({company.tel}, {company.email})
         </p>
       </Section>
+      <OtherContests />
     </>
   )
 }

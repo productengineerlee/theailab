@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, BookOpen, CalendarDays, Check, Download, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
+import { OtherContests } from "@/components/site/challenge/OtherContests"
 import { PageHero } from "@/components/site/PageHero"
 import { PotenNav } from "@/components/site/poten/PotenNav"
 import { PotenNotice } from "@/components/site/poten/PotenNotice"
@@ -255,6 +256,7 @@ export default async function EduPotenPage() {
           {c.contactOwner} · {c.contactOperator} ({company.tel}, {company.email})
         </p>
       </Section>
+      <OtherContests />
     </>
   )
 }

@@ -2138,11 +2138,34 @@ export const bootcampUniversities = {
 /** 챌린지 구역 공통: 메뉴와 허브 화면 */
 export const challengeHub = {
   brand: "AI 챌린지",
+  /** 챌린지 홈과 상담 화면의 머리글 메뉴 */
   nav: [
-    { href: subsiteHref("/challenge"), match: "/challenge", label: "챌린지 홈", mobileLabel: "홈" },
-    { href: subsiteHref("/challenge/knsu-2026"), match: "/challenge/knsu-2026", label: "2026 한국체대 AI 활용 사례 공모전", mobileLabel: "2026 한국체대 공모전" },
-    { href: subsiteHref("/challenge/edu-poten"), match: "/challenge/edu-poten", label: "2026 이노 에듀-포텐", mobileLabel: "2026 에듀-포텐" },
+    { href: subsiteHref("/challenge#events"), match: null, label: "대회 목록" },
+    { href: subsiteHref("/challenge/consult"), match: "/challenge/consult", label: "대회 운영 상담" },
   ],
+  /**
+   * 대회 화면의 머리글: 'AI 챌린지 › 대회 이름'과 그 대회 메뉴만 보입니다. 다른 대회는 챌린지 홈에서 고릅니다.
+   * 대회를 추가하면 여기에 한 줄 더합니다. my는 내 신청 화면이 있는 대회만 true.
+   */
+  contests: [
+    { slug: "knsu-2026", label: "2026 한국체대 AI 활용 사례 공모전", shortLabel: "2026 한국체대 공모전", my: true },
+    { slug: "edu-poten", label: "2026 이노 에듀-포텐", shortLabel: "2026 이노 에듀-포텐", my: true },
+    { slug: "knsu-2027", label: "2027 한국체대 AI 경진대회", shortLabel: "2027 한국체대 AI 경진대회", my: false },
+  ],
+  /** 대회 안내 화면의 섹션 (id는 화면의 섹션 id와 같습니다) */
+  contestNav: [
+    { id: "tracks", label: "트랙" },
+    { id: "schedule", label: "일정" },
+    { id: "criteria", label: "심사 기준" },
+    { id: "awards", label: "시상" },
+    { id: "faq", label: "FAQ" },
+  ],
+  myLabel: "내 신청 확인",
+  others: {
+    description: "AI 챌린지에서 진행하는 다른 대회도 살펴보세요.",
+    label: "다른 대회 보기",
+    href: subsiteHref("/challenge#events"),
+  },
   consult: { label: "대회 운영 상담", href: subsiteHref("/challenge/consult") },
   hero: {
     eyebrow: "AI 챌린지",
