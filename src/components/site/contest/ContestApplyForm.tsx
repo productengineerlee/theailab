@@ -5,13 +5,13 @@ import { startTransition, useActionState, useState } from "react"
 import { CheckCircle2, Copy, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { submitContestEntry, type ContestApplyState } from "@/app/actions/contest"
+import { ConsentItem } from "@/components/site/challenge/ConsentItem"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { knsu2026, knsu2026Form } from "@/content/site"
 import type { ContestTrack } from "@/lib/contest"
 import { subsiteHref } from "@/lib/subsites"
-import { cn } from "@/lib/utils"
 
 const t = knsu2026Form.apply
 const f = t.fields
@@ -110,20 +110,18 @@ export function ContestApplyForm({ trial = false }: ContestApplyFormProps) {
         <p className="text-sm font-medium">{t.consentTitle}</p>
         <div className="mt-2 divide-y rounded-xl border">
           {t.consents.map((c) => (
-            <div key={c.key} className={cn("p-4", e[c.key] && "bg-destructive/5")}>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input type="checkbox" name={c.key} className="mt-1 size-4 shrink-0 accent-brand" />
-                <span className="leading-relaxed">
-                  <strong className="font-semibold">[{c.required ? knsu2026.requiredLabel : knsu2026.optionalLabel}]</strong> {c.label}
-                </span>
-              </label>
-              <ul className="mt-2 space-y-1 pl-7 text-sm leading-relaxed text-muted-foreground">
-                {c.details.map((x) => (
-                  <li key={x}>· {x}</li>
-                ))}
-              </ul>
-              {e[c.key] && <p className="mt-2 pl-7 text-sm text-destructive">{e[c.key]}</p>}
-            </div>
+            <ConsentItem
+              key={c.key}
+              name={c.key}
+              badge={c.required ? knsu2026.requiredLabel : knsu2026.optionalLabel}
+              label={c.label}
+              summary={c.summary}
+              details={c.details}
+              more={t.consentMore}
+              less={t.consentLess}
+              error={e[c.key]}
+              attempt={state}
+            />
           ))}
         </div>
       </div>
