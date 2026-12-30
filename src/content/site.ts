@@ -1482,16 +1482,16 @@ export const bootcampPracticalVariants: {
     key: "ajou-v3",
     label: "아주대 경영인문사회 v3",
     typeOverrides: {
-      target: "경영학과·금융공학과·경영인텔리전스학과 등 경영·사회 계열 재학생",
+      target: "경영학과·금융공학과·경영인텔리전스학과 등 경영·인문·사회 계열 재학생",
       industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사 등에서 AI를 활용하는 기업의 직무",
     },
     plan: {
       ...bootcampPractical,
       draft: true, // [확정 필요] 아주대 제안서 v3.1(2026-12-30) 기준. 학점·운영 시기는 학교 협의 중
       description:
-        "경영·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 4개 직무 트랙 가운데 하나를 골라 이수합니다.",
+        "경영·인문·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 4개 직무 트랙 가운데 하나를 골라 이수합니다.",
       facts: [
-        { label: "대상", value: "경영·사회 계열 재학생" },
+        { label: "대상", value: "경영·인문·사회 계열 재학생" },
         { label: "교육 시간", value: "총 225시간" },
         { label: "직무 트랙", value: "4개 중 1개 선택" },
         { label: "결과물", value: "포트폴리오 + 기업 과제" },
@@ -1595,16 +1595,6 @@ export const bootcampPracticalVariants: {
           { track: "융합 과제", body: "금융·유통·문화 분야 산업 연계 AX 프로젝트" },
         ],
       },
-    },
-  },
-  {
-    // 최초 3개 트랙 구성안. bootcampPractical은 청년도약 실전인재형과 다른 구성안의 바탕이기도 합니다.
-    biz: "hightech",
-    key: "ajou-v1",
-    label: "아주대 경영인문사회 v1",
-    plan: {
-      ...bootcampPractical,
-      facts: bootcampPractical.facts.map((f) => (f.label === "대상" ? { ...f, value: "비전공 재학생" } : f)),
     },
   },
   {
