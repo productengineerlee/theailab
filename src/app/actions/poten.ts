@@ -1,0 +1,124 @@
+"use server"
+
+import { isPotenTrial, potenApplyPhase, potenTrack, type PotenMine } from "@/lib/poten"
+import { isSupabaseConfigured } from "@/lib/supabase/env"
+import { createPublicClient } from "@/lib/supabase/public"
+
+export interface PotenApplyState {
+  status: "idle" | "success" | "error"
+  message?: string
+  receiptNo?: string
+  fieldErrors?: Partial<Record<string, string>>
+}
+
+export interface PotenMyState {
+  status: "idle" | "ok" | "error"
+  message?: string
+  mine?: PotenMine
+  receipt?: string
+  phone?: string
+  /** 안내 문구를 어느 메뉴에 보일지 정합니다. */
+  intent?: string
+}
+
+const text = (fd: FormData, key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max)
+const digits = (s: string) => s.replace(/\D/g, "")
+const SAVE_ERROR = "저장하는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요."
+const NO_DB = "신청 저장소가 아직 연결되지 않았습니다."
+
+/** 참가 신청. 참가자 칸은 name·studentNo·department를 사람 수만큼 차례로 받고, 첫 사람이 대표자입니다. */
+export async function submitPotenEntry(_prev: PotenApplyState, fd: FormData): Promise<PotenApplyState> {
+  // 스팸 방지: 사람에게 보이지 않는 칸이 채워져 있으면 저장하지 않습니다.
+  if (text(fd, "website", 100)) return { status: "error", message: SAVE_ERROR }
+  if (potenApplyPhase() !== "open") return { status: "error", message: "지금은 참가 신청 기간이 아닙니다." }
+
+  const track = potenTrack(text(fd, "track", 20))
+  if (!track) return { status: "error", message: "참가 트랙을 선택해 주세요." }
+  const column = (key: string, max: number) => fd.getAll(key).map((v) => String(v).trim().slice(0, max))
+  const [names, numbers, departments] = [column("name", 50), column("studentNo", 30), column("department", 100)]
+  const members = names.map((name, i) => ({ name, studentNo: (numbers[i] ?? "").replace(/[^0-9A-Za-z]/g, "").toUpperCase(), department: departments[i] ?? "" }))
+  const team = members.length > 1
+  const teamName = text(fd, "teamName", 50)
+  const phone = digits(text(fd, "phone", 30))
+
+  const [min, max] = track.size
+  if (members.length < min || members.length > max) return { status: "error", message: `${track.name} 트랙은 ${track.join}입니다. 참가 인원을 확인해 주세요.` }
+
+  const e: Record<string, string> = {}
+  if (team && !teamName) e.teamName = "팀 이름을 입력해 주세요."
+  members.forEach((m, i) => {
+    if (!m.name) e[`name${i}`] = "이름을 입력해 주세요."
+    if (!/^[0-9A-Z]{4,20}$/.test(m.studentNo)) e[`studentNo${i}`] = "학번을 확인해 주세요."
+    else if (members.findIndex((x) => x.studentNo === m.studentNo) !== i) e[`studentNo${i}`] = "같은 학번을 두 번 적었습니다."
+    if (!m.department) e[`department${i}`] = "학과를 입력해 주세요."
+  })
+  if (!/^\d{9,11}$/.test(phone)) e.phone = "연락 가능한 전화번호를 입력해 주세요."
+  if (fd.get("privacy") !== "on") e.privacy = "개인정보 수집·이용에 동의해 주세요."
+  if (fd.get("entrust") !== "on") e.entrust = "개인정보 처리 위탁에 동의해 주세요."
+  if (team && fd.get("members") !== "on") e.members = "팀원 모두의 동의를 받은 뒤 확인해 주세요."
+  if (Object.keys(e).length > 0) return { status: "error", message: "입력 내용을 확인해 주세요.", fieldErrors: e }
+
+  if (!isSupabaseConfigured) return { status: "error", message: NO_DB }
+  const { data, error } = await createPublicClient().rpc("poten_apply", {
+    p_track: track.key,
+    p_team_name: teamName,
+    p_phone: phone,
+    p_members: members,
+    p_photo_consent: fd.get("photo") === "on",
+    p_trial: isPotenTrial(),
+  })
+  if (error) {
+    if (error.code === "23505") {
+      return { status: "error", message: `${team ? "팀원 가운데 " : ""}이미 이 트랙에 신청한 학번이 있습니다. 한 사람은 트랙마다 한 번만 참가할 수 있습니다.` }
+    }
+    console.error("[submitPotenEntry]", error.code, error.message)
+    return { status: "error", message: SAVE_ERROR }
+  }
+  return { status: "success", receiptNo: String(data) }
+}
+
+const RESULT_MESSAGE: Record<string, string> = {
+  limit: "주제는 5개까지 올릴 수 있습니다.",
+  already: "이미 멘토링을 신청했습니다.",
+}
+
+/** 내 신청 화면의 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring) */
+export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<PotenMyState> {
+  const intent = text(fd, "intent", 20)
+  if (intent === "logout") return { status: "idle" }
+  if (!isSupabaseConfigured) return { status: "error", message: NO_DB }
+
+  const receipt = text(fd, "receipt", 20).toUpperCase()
+  const phone = digits(text(fd, "phone", 30))
+  if (!receipt || !phone) return { status: "error", message: "접수번호와 연락처를 모두 입력해 주세요." }
+
+  const fail = (message: string): PotenMyState => ({ ...prev, status: "error", message, intent })
+  const auth = { p_receipt: receipt, p_phone: phone }
+  const supabase = createPublicClient()
+  let message: string | undefined
+  let failed = false
+  try {
+    if (intent === "topic" || intent === "mentoring") {
+      if (potenApplyPhase() !== "open") return fail("지금은 신청 기간이 아닙니다.")
+      const title = text(fd, "title", 100)
+      const body = text(fd, "body", 2000)
+      const question = text(fd, "question", 1000)
+      if (intent === "topic" && (!title || !body)) return fail("주제와 내용을 모두 입력해 주세요.")
+      if (intent === "mentoring" && !question) return fail("멘토에게 묻고 싶은 것을 적어 주세요.")
+      const { data, error } =
+        intent === "topic"
+          ? await supabase.rpc("poten_add_topic", { ...auth, p_title: title, p_body: body })
+          : await supabase.rpc("poten_request_mentoring", { ...auth, p_question: question })
+      if (error) throw new Error(error.message)
+      failed = data !== "ok"
+      message = failed ? RESULT_MESSAGE[data as string] : intent === "topic" ? "주제를 올렸습니다. 회신은 이 화면에서 확인해 주세요." : "멘토링을 신청했습니다."
+    }
+    const { data, error } = await supabase.rpc("poten_lookup", auth)
+    if (error) throw new Error(error.message)
+    if (!data) return { status: "error", message: "일치하는 신청이 없습니다. 접수번호와 연락처를 확인해 주세요." }
+    return { status: failed ? "error" : "ok", message, mine: data as PotenMine, receipt, phone, intent }
+  } catch (err) {
+    console.error("[potenMyAction]", intent, (err as Error).message)
+    return fail("처리하는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.")
+  }
+}

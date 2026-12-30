@@ -15,10 +15,12 @@ interface ContestTopicReplyProps {
   id: string
   reply: string | null
   repliedBy: string | null
+  /** 회신을 저장하는 서버 액션. 다른 공모전에서 쓸 때 바꿉니다. */
+  save?: typeof replyContestTopic
 }
 
-export function ContestTopicReply({ id, reply, repliedBy }: ContestTopicReplyProps) {
-  const [state, action, pending] = useActionState<FormState, FormData>(replyContestTopic.bind(null, id), { status: "idle" })
+export function ContestTopicReply({ id, reply, repliedBy, save = replyContestTopic }: ContestTopicReplyProps) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save.bind(null, id), { status: "idle" })
   return (
     <form onSubmit={submitWithoutReset(action)} className="mt-4 space-y-3 rounded-lg bg-muted/50 p-4">
       <Select name="mentor" defaultValue={repliedBy ?? undefined}>

@@ -1,0 +1,61 @@
+"use server"
+
+import { revalidatePath } from "next/cache"
+import type { FormState } from "@/app/actions/admin"
+import { knsu2026 } from "@/content/site"
+import { requireAdmin } from "@/lib/admin"
+import type { MentoringStatus } from "@/lib/contest"
+import { POTEN_MENTORING_CAPACITY } from "@/lib/poten"
+
+const PATH = "/admin/edu-poten"
+
+/** 주제 컨설팅 회신. 내용을 비우고 저장하면 회신을 거둡니다. */
+export async function replyPotenTopic(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const reply = String(fd.get("reply") ?? "").trim().slice(0, 3000)
+  const mentor = String(fd.get("mentor") ?? "")
+  if (reply && !knsu2026.mentors.some((m) => m.name === mentor)) return { status: "error", message: "회신하는 멘토를 선택해 주세요." }
+
+  const { data, error } = await supabase
+    .from("poten_topics")
+    .update(reply ? { reply, replied_by: mentor, replied_at: new Date().toISOString() } : { reply: null, replied_by: null, replied_at: null })
+    .eq("id", id)
+    .select("id")
+  if (error || !data?.length) return { status: "error", message: error?.message ?? "글을 찾을 수 없습니다." }
+  revalidatePath(PATH)
+  return { status: "success", message: reply ? "회신했습니다. 신청자 화면에 바로 보입니다." : "회신을 거두었습니다." }
+}
+
+/** 전문가 멘토링 선발. 트랙별 정원을 넘겨 선발할 수 없습니다. 시험 신청은 정원을 따로 셉니다. */
+export async function setPotenMentoring(id: string, status: Exclude<MentoringStatus, "none">): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  if (!["applied", "selected", "declined"].includes(status)) return { status: "error", message: "잘못된 상태입니다." }
+  if (status === "selected") {
+    const { data: rows, error } = await supabase.from("poten_entries").select("id, track, is_trial").or(`id.eq.${id},mentoring_status.eq.selected`)
+    if (error) return { status: "error", message: error.message }
+    const me = rows.find((r) => r.id === id)
+    if (!me) return { status: "error", message: "신청을 찾을 수 없습니다." }
+    const taken = rows.filter((r) => r.id !== id && r.track === me.track && r.is_trial === me.is_trial).length
+    if (taken >= POTEN_MENTORING_CAPACITY) return { status: "error", message: `이 트랙은 이미 ${POTEN_MENTORING_CAPACITY}팀(명)을 선발했습니다.` }
+  }
+  const { error } = await supabase.from("poten_entries").update({ mentoring_status: status }).eq("id", id).neq("mentoring_status", "none")
+  if (error) return { status: "error", message: error.message }
+  revalidatePath(PATH)
+  return { status: "success" }
+}
+
+/** 참가 신청 삭제 (참가자와 올린 주제도 함께 지워집니다) */
+export async function deletePotenEntry(id: string) {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.from("poten_entries").delete().eq("id", id)
+  if (error) throw new Error(error.message)
+  revalidatePath(PATH)
+}
+
+/** 시험 운영 때 받은 신청을 한 번에 지웁니다. */
+export async function deletePotenTrials() {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.from("poten_entries").delete().eq("is_trial", true)
+  if (error) throw new Error(error.message)
+  revalidatePath(PATH)
+}

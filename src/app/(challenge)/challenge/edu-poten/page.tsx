@@ -1,10 +1,15 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import { CalendarDays, Check, FileText, Info, ShieldCheck, Trophy, Users } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, CalendarDays, Check, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
+import { PotenNav } from "@/components/site/poten/PotenNav"
+import { PotenNotice } from "@/components/site/poten/PotenNotice"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Button } from "@/components/ui/button"
 import { company, eduPoten as c } from "@/content/site"
+import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
 // 학교와 확정하기 전이라 검색에서 뺍니다. 확정되면 사이트맵에 넣고 robots와 준비 중 안내(notice)를 지웁니다.
@@ -28,12 +33,15 @@ export default function EduPotenPage() {
         eyebrow={c.hero.eyebrow}
         title={c.hero.title}
         description={c.hero.description}
-      />
-      <div className="border-b bg-amber-50">
-        <p className="mx-auto flex w-full max-w-6xl items-start gap-2.5 px-5 py-4 text-sm leading-relaxed text-amber-900 md:px-8">
-          <Info className="mt-0.5 size-4 shrink-0" /> {c.notice}
-        </p>
-      </div>
+      >
+        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Link href={subsiteHref(`/challenge/${c.slug}/apply`)}>
+            {c.hero.apply} <ArrowRight />
+          </Link>
+        </Button>
+      </PageHero>
+      <PotenNav current="home" />
+      <PotenNotice />
 
       <Section id="overview">
         <SectionHeader eyebrow="OVERVIEW" title={c.overviewTitle} description={c.purpose} />
