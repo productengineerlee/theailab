@@ -8,6 +8,7 @@ import {
   FileCheck2,
   Layers,
   Leaf,
+  Landmark,
   Lightbulb,
   type LucideIcon,
   Megaphone,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  Target,
   Users,
 } from "lucide-react"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
@@ -31,6 +33,7 @@ import {
   getBootcampBusiness,
   getPracticalVariant,
   type BootcampBizKey,
+  type BootcampPracticalPlan,
 } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
@@ -38,6 +41,7 @@ import { cn } from "@/lib/utils"
 /** 과제 예시 아이콘. 기본안: 마케팅, 사회조사, 경영기획·HR, 융합 순. key는 "biz/구성안" */
 const topicIconsByPlan: Record<string, LucideIcon[]> = {
   default: [Megaphone, ClipboardList, Briefcase, Layers],
+  "hightech/ajou-v3": [Lightbulb, Briefcase, ClipboardList, Landmark, Layers],
   "hightech/bu-sociology": [Scale, Leaf, ShieldCheck, Rocket],
   "hightech/hanyang-erica": [Megaphone, Lightbulb, ClipboardList, Layers],
   "youth/hanyang-erica": [Sparkles, Newspaper, Store, Layers],
@@ -94,7 +98,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
   const biz = getBootcampBusiness(bizKey)
   const type = biz.types.find((t) => t.slug === "practical")!
   const picked = variant ? getPracticalVariant(bizKey, variant) : undefined
-  const bp = picked?.plan ?? bootcampPractical
+  const bp: BootcampPracticalPlan = picked?.plan ?? bootcampPractical
   const topicIcons = (picked && topicIconsByPlan[`${picked.biz}/${picked.key}`]) || topicIconsByPlan.default
   // 학과별 구성안은 대상 문구를 자체 값으로 씁니다.
   const facts = picked
@@ -210,7 +214,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
       <Section tone="muted">
         <SectionHeader eyebrow="STEP 2" title={bp.tracksTitle} description={bp.tracksDescription} />
         <Tabs defaultValue={bp.tracks[0].key}>
-          <TabsList className="mb-6 h-auto flex-wrap">
+          <TabsList className="mb-6 h-auto! flex-wrap">
             {bp.tracks.map((t, i) => (
               <TabsTrigger key={t.key} value={t.key} className="px-4">
                 <span className="font-bold">[트랙{String.fromCharCode(65 + i)}]</span>
@@ -220,13 +224,26 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
           </TabsList>
           {bp.tracks.map((t) => (
             <TabsContent key={t.key} value={t.key}>
+              {t.core && (
+                <div className="mb-4 flex items-start gap-3 rounded-2xl border border-brand/20 bg-white px-6 py-5">
+                  <Target className="mt-0.5 size-5 shrink-0 text-brand" />
+                  <div>
+                    <p className="text-sm font-semibold text-brand">교육핵심</p>
+                    <p className="mt-1 text-lg leading-relaxed font-semibold">{t.core}</p>
+                    {t.audience && <p className="mt-2 text-sm text-muted-foreground">수강 대상: {t.audience}</p>}
+                  </div>
+                </div>
+              )}
               <div className="overflow-hidden rounded-2xl border bg-white">
                 <ul className="divide-y">
                   {t.rows.map((r) => (
-                    <li key={r.area} className="grid gap-1 px-6 py-4 md:grid-cols-[16rem_minmax(0,1fr)_4rem] md:items-center md:gap-6">
-                      <p className="font-semibold">{r.area}</p>
-                      <p className="text-base text-muted-foreground">{r.body}</p>
-                      <p className="md:text-right"><HoursCell hours={r.hours} /></p>
+                    <li key={r.area}>
+                      {r.group && <p className="border-b bg-muted/50 px-6 py-2.5 text-sm font-bold">{r.group}</p>}
+                      <div className="grid gap-1 px-6 py-4 md:grid-cols-[16rem_minmax(0,1fr)_4rem] md:items-center md:gap-6">
+                        <p className="font-semibold">{r.area}</p>
+                        <p className="text-base text-muted-foreground">{r.body}</p>
+                        <p className="md:text-right"><HoursCell hours={r.hours} /></p>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -270,7 +287,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
         {/* 과제 예시 */}
         <div className="mt-14">
           <h3 className="text-xl font-bold">{cap.topicsTitle}</h3>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className={cn("mt-5 grid gap-4 sm:grid-cols-2", cap.topics.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
             {cap.topics.map((t, i) => {
               const Icon = topicIcons[i] ?? Layers
               return (

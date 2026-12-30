@@ -1436,10 +1436,22 @@ export const bootcampPractical = {
   },
 }
 
-export type BootcampPracticalPlan = typeof bootcampPractical
+type BootcampPracticalBase = typeof bootcampPractical
+type BootcampPracticalBaseTrack = BootcampPracticalBase["tracks"][number]
+
+export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack, "rows"> {
+  /** 교육핵심: 어떤 학생이 무엇을 하는 신입으로 성장하는지 한 문장 */
+  core?: string
+  /** 수강 대상 (선수 과목이 있는 트랙만) */
+  audience?: string
+  /** group은 과목이 나뉘는 트랙에서 그 과목의 첫 행에만 씁니다. */
+  rows: (BootcampPracticalBaseTrack["rows"][number] & { group?: string })[]
+}
+
+export type BootcampPracticalPlan = Omit<BootcampPracticalBase, "tracks"> & { tracks: BootcampPracticalTrack[] }
 
 /** 학과별 구성안 고르기에서 기본 페이지(/bootcamp/hightech/practical)의 이름 */
-export const bootcampPracticalDefaultLabel = "아주대 경영사회학과"
+export const bootcampPracticalDefaultLabel = "아주대 경영사회학과 v1"
 
 /**
  * 실전인재형 학과별 구성안. 기본안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
@@ -1454,6 +1466,114 @@ export const bootcampPracticalVariants: {
   typeOverrides?: { target?: string; industry?: string }
   plan: BootcampPracticalPlan
 }[] = [
+  {
+    biz: "hightech",
+    key: "ajou-v3",
+    label: "아주대 경영사회학과 v3",
+    typeOverrides: {
+      target: "경영학과·금융공학과·경영인텔리전스학과 등 경영·사회 계열 재학생",
+      industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사 등에서 AI를 활용하는 기업의 직무",
+    },
+    plan: {
+      ...bootcampPractical,
+      draft: true, // [확정 필요] 아주대 제안서 v3.1(2026-12-30) 기준. 학점·운영 시기는 학교 협의 중
+      description:
+        "경영·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 4개 직무 트랙 가운데 하나를 골라 이수합니다.",
+      facts: [
+        { label: "대상", value: "경영·사회 계열 재학생" },
+        { label: "교육 시간", value: "총 225시간" },
+        { label: "직무 트랙", value: "4개 중 1개 선택" },
+        { label: "결과물", value: "포트폴리오 + 기업 과제" },
+      ],
+      principles: [
+        { title: "직무 단위 설계", body: "시장·고객·기획, 운영·조직혁신, 데이터혁신, 비즈니스 금융 4개 직무 트랙을 열고, 학생은 하나를 골라 이수합니다." },
+        { title: "수준별 설계", body: "초급과 트랙 A·B는 노코드 중심, 트랙 C는 Python 입문부터 시작합니다. 트랙 D는 통계·기계학습을 배운 학생을 위한 코드 기반 심화 과정입니다." },
+        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 트랙 C·D는 AICE Associate(국가공인)에 선택 응시합니다." },
+        { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 팀이 기업 과제를 풀고 경진대회로 마무리합니다." },
+      ],
+      stages: [
+        { ...bootcampPractical.stages[0], schedule: "봄코스 · 3학점(안) · VOD 22h + 오프라인 23h" },
+        { ...bootcampPractical.stages[1], target: "4개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)" },
+        { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
+      ],
+      basic: {
+        ...bootcampPractical.basic,
+        rows: bootcampPractical.basic.rows.map((r) => (r.note.startsWith("AICE Basic") ? { ...r, note: "AICE Basic" } : r)),
+      },
+      tracksTitle: "중급 · 직무 적용 심화 (60h, 4개 트랙 중 택 1)",
+      tracks: [
+        {
+          key: "market-customer",
+          name: "시장·고객·기획",
+          core: "아이디어만 있던 학생이 AI로 시장과 고객을 검증하고, 서비스 시제품과 사업계획서를 직접 만드는 마케팅·서비스기획 신입으로 성장합니다.",
+          rows: [
+            { area: "AI 기반 시장·고객·경쟁 분석", body: "AI 리서치로 산업·경쟁사 조사, 고객 데이터 노코드 분석, 시장 규모 추정, 출처 검증", hours: 12 },
+            { area: "전략·비즈니스 모델과 AI 서비스 기획", body: "고객 문제 정의, 비즈니스 모델 캔버스, 수익 구조와 KPI 설정, 요구사항 정의서·화면 설계", hours: 12 },
+            { area: "바이브코딩 프로토타입 제작·검증", body: "AI 기능을 넣은 최소기능제품(MVP) 제작, 사용자 테스트와 개선", hours: 12 },
+            { area: "생성형 AI 콘텐츠와 출시 캠페인", body: "브랜드 메시지, 카피·이미지 중심 홍보물 제작, 출시 캠페인 기획 (숏폼 영상·광고 소재 A/B 테스트는 기초 실습)", hours: 12 },
+            { area: "사업계획서 작성·발표", body: "AI 활용 사업계획서와 발표 자료 작성, 모의 투자 발표", hours: 6 },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+          ],
+          output: "AI 서비스 프로토타입 + 사업계획서 (출시 캠페인 기획·홍보 콘텐츠 포함)",
+        },
+        {
+          key: "operation-organization",
+          name: "운영·조직혁신",
+          core: "현장 데이터를 처음 다루는 학생이 채용·재고 데이터를 AI로 분석하고, 업무 자동화 도구와 개선안을 직접 만드는 HR·운영 신입으로 성장합니다.",
+          rows: [
+            { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 이직 요인 분석, 채용 AI의 편향·공정성 쟁점", hours: 12 },
+            { area: "AI 기반 생산·운영 데이터 분석", body: "노코드 수요예측, 재고·발주 계획, 품질·공정 데이터의 이상 징후 분석", hours: 18 },
+            { area: "바이브코딩 AI 에이전트 구축", body: "사내 규정·업무 매뉴얼 챗봇, 재고 알림·보고 자동화", hours: 12 },
+            { area: "직무 시나리오 실습", body: "HR(채용·온보딩)과 운영(수요 급변·납기 지연) 중 하나를 골라 과제 수행", hours: 12 },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+          ],
+          output: "업무 자동화 프로토타입 + HR·운영 개선안",
+        },
+        {
+          key: "data",
+          name: "데이터혁신",
+          core: "코딩을 처음 해 보는 학생이 설문·리뷰 데이터를 Python으로 분석하고, AI 요약의 오류를 가려내 인사이트 리포트를 직접 쓰는 데이터 분석 신입으로 성장합니다.",
+          rows: [
+            { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12 },
+            { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화 (AICE Associate 선택 응시)", hours: 24 },
+            { area: "텍스트·고객 반응 분석", body: "리뷰·뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6 },
+            { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12 },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+          ],
+          output: "시장·고객 조사 인사이트 리포트 (데이터 수집 → 분석 → 제언)",
+        },
+        {
+          key: "business-finance",
+          name: "비즈니스 금융",
+          core: "코딩과 기계학습은 배웠지만 재무제표는 처음 보는 학생이 AI가 낸 수치를 검증하고, 심사 의견서와 상담 스크립트를 직접 쓰는 금융 신입으로 성장합니다.",
+          audience: "통계(데이터애널리틱스)와 머신러닝 과목을 이수했거나 동등한 수준의 학생",
+          rows: [
+            { group: "과목 1. 실전 데이터분석 (30h)", area: "재무제표 읽기와 AI 수치 검증", body: "재무상태표·손익계산서·현금흐름표 핵심 읽기, AI가 뽑은 수치를 전자공시(DART) 원문과 대조", hours: 9 },
+            { area: "금융 데이터 구축과 탐색", body: "공시·경제통계·공개 신용 데이터 수집과 결합(Python·SQL), 연체 고객 특성 분석", hours: 9 },
+            { area: "기업 신용 분석", body: "동종업계 비교, 상환 능력과 부실 징후 판단, 심사 의견서 작성", hours: 6 },
+            { area: "고객 분석과 상담 설계", body: "고객 유형 분류, 상담 스크립트 작성, 설명의무·불완전판매 점검", hours: 6 },
+            { group: "과목 2. 실전 기계학습 (30h)", area: "신용위험 예측 모델 고도화", body: "부스팅 모델 튜닝, 불균형 데이터 처리, 기간별 검증, 확률 보정, 손익 기준 승인선 설정", hours: 12 },
+            { area: "설명 가능한 AI와 모델 검증", body: "SHAP으로 거절 사유 설명, 공정성·안정성 점검, 모델 검증 보고서 작성", hours: 6 },
+            { area: "심사 보조 AI 에이전트", body: "예측 모델과 LLM을 연결해 공시 검색과 의견서 초안 작성 자동화, 담당자 최종 승인 절차 설계", hours: 6 },
+            { area: "현직자 특강·모의 심사위원회", body: "금융권 현업 사례 공유, 심사 의견서 발표와 질의응답", hours: 6 },
+          ],
+          output: "심사 의견서 + 고객 상담 스크립트 + 신용위험 모델 검증 보고서",
+        },
+      ],
+      trackExpansion: "추가 직무 트랙 후보: 재무·회계 업무 자동화, 서비스·CS 운영 자동화",
+      capstone: {
+        ...bootcampPractical.capstone,
+        team: "트랙이 섞인 3~5명 팀 (예: 시장·고객·기획 1~2명 + 데이터혁신 1명 + 운영·조직혁신 또는 비즈니스 금융 1~2명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
+        topics: [
+          { track: "시장·고객·기획", body: "신사업 기회 발굴과 AI 서비스 프로토타입 제안, 지역 기업·소상공인 AI 마케팅 캠페인 설계" },
+          { track: "운영·조직혁신", body: "신입 온보딩·사내 문의 대응 AI 챗봇 구축, 수요예측 기반 재고 운영 개선" },
+          { track: "데이터혁신", body: "고객 설문·리뷰·여론 데이터 분석으로 서비스 개선안 도출" },
+          { track: "비즈니스 금융", body: "중소기업 신용평가 모델 개선, 이상 거래 탐지, 심사 보조 AI 에이전트 구축" },
+          { track: "융합 과제", body: "금융·유통·문화 분야 산업 연계 AX 프로젝트" },
+        ],
+      },
+    },
+  },
   {
     biz: "hightech",
     key: "hanyang-erica",
