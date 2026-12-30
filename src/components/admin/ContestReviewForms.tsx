@@ -2,7 +2,6 @@
 
 import { startTransition, useActionState } from "react"
 import type { FormState } from "@/app/actions/admin"
-import { announceContestResult } from "@/app/actions/contestReviewAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -92,13 +91,26 @@ export function AwardFillButton({ fill, disabled }: { fill: () => Promise<FormSt
   )
 }
 
-export function AnnounceForm({ finalized, announced }: { finalized: boolean; announced: boolean }) {
-  const [state, action, pending] = useActionState<FormState>(announceContestResult.bind(null, !announced), idle)
+interface AnnounceFormProps {
+  /** true면 발표, false면 발표 취소 */
+  save: (on: boolean) => Promise<FormState>
+  finalized: boolean
+  announced: boolean
+  /** 시험 심사이면 안내 페이지에 공개하지 않습니다. */
+  trial?: boolean
+}
+
+export function AnnounceForm({ save, finalized, announced, trial = false }: AnnounceFormProps) {
+  const [state, action, pending] = useActionState<FormState>(save.bind(null, !announced), idle)
   return (
     <form
       action={action}
       onSubmit={(ev) => {
-        const question = announced ? "발표를 취소할까요? 공개된 수상 명단이 바로 내려갑니다." : "결과를 발표할까요? 수상 명단이 바로 공개됩니다."
+        const question = announced
+          ? "발표를 취소할까요? 공개된 결과가 바로 내려갑니다."
+          : trial
+            ? "시험 발표할까요? 결과가 시험 신청의 '내 신청 확인'에만 보입니다."
+            : "결과를 발표할까요? 수상 명단이 바로 공개됩니다."
         if (!window.confirm(question)) ev.preventDefault()
       }}
       className="space-y-3"

@@ -1,9 +1,10 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
+import { TAGS } from "@/lib/data"
 import { CONTEST_BUCKET, type MentoringStatus } from "@/lib/contest"
 import { POTEN_MENTORING_CAPACITY } from "@/lib/poten"
 
@@ -56,6 +57,8 @@ export async function deletePotenEntry(id: string) {
   }
   const { error } = await supabase.from("poten_entries").delete().eq("id", id)
   if (error) throw new Error(error.message)
+  // 발표한 수상작이면 DB가 공개 명단에서도 지웁니다.
+  updateTag(TAGS.potenWinners)
   revalidatePath(PATH)
 }
 
@@ -67,7 +70,7 @@ export async function deletePotenTrials() {
   for (const { id } of data) await deletePotenEntry(id)
   const { error: judgeError } = await supabase.from("poten_judges").delete().eq("is_trial", true)
   if (judgeError) throw new Error(judgeError.message)
-  const { error: stateError } = await supabase.from("poten_review_state").update({ note: null, finalized_at: null }).eq("is_trial", true)
+  const { error: stateError } = await supabase.from("poten_review_state").update({ note: null, finalized_at: null, announced_at: null }).eq("is_trial", true)
   if (stateError) throw new Error(stateError.message)
   revalidatePath(PATH)
 }

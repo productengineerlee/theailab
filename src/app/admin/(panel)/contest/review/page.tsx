@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { addContestJudge, deleteContestJudge, fillContestAwards, finalizeContestReview, setContestAward, unlockContestJudge } from "@/app/actions/contestReviewAdmin"
+import { addContestJudge, announceContestResult, deleteContestJudge, fillContestAwards, finalizeContestReview, setContestAward, unlockContestJudge } from "@/app/actions/contestReviewAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { AnnounceForm, AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
@@ -49,7 +49,7 @@ async function ReviewPanel() {
           발표하면 본상 수상자의 소속, 이름, 작품 제목과 소개가 안내 페이지에 공개되고, 참가상을 포함한 본인 결과가 &apos;내 신청 확인&apos;에 나옵니다. 점수와 순위는 공개하지 않습니다.
           {data.state?.announced_at && <strong className="mt-1 block text-emerald-700">발표함 · {formatKst(data.state.announced_at)}</strong>}
         </p>
-        <AnnounceForm finalized={finalized} announced={!!data.state?.announced_at} />
+        <AnnounceForm save={announceContestResult} finalized={finalized} announced={!!data.state?.announced_at} />
       </section>
     </div>
   )

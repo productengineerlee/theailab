@@ -38,6 +38,19 @@ export interface PotenMine {
   submission: PotenSubmission | null
   /** 관리자가 보완을 요청했을 때의 안내. 마감 뒤에도 다시 제출할 수 있습니다. */
   fixNote: string | null
+  /** award는 발표한 뒤에만 채워집니다. 수상하지 못했으면 null */
+  result: { announced: boolean; award: string | null }
+}
+
+/** 발표한 수상작 (poten_winner_list 결과). members는 대표자부터 */
+export interface PotenWinner {
+  track: PotenTrack
+  award: string
+  sort_order: number
+  team_name: string | null
+  members: Pick<PotenMember, "department" | "name">[]
+  title: string
+  summary: string
 }
 
 export const potenTrack = (key: string) => eduPoten.tracks.find((t) => t.key === key)

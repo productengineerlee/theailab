@@ -4,6 +4,7 @@ import { toBootcampCohort, toBootcampCompany, toCase, toExpert, toJob, toPress, 
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
 import type { ContestPhoto, ContestSpread, ContestWinner } from "@/lib/contest"
+import type { PotenWinner } from "@/lib/poten"
 import type { BootcampCohort, BootcampCompany, CaseStudy, Expert, JobPosting, PressItem, Showcase, SiteStat } from "@/lib/types"
 
 /**
@@ -22,6 +23,7 @@ export const TAGS = {
   bootcampCompanies: "bootcamp-companies",
   bootcampCohorts: "bootcamp-cohorts",
   contestWinners: "contest-winners",
+  potenWinners: "poten-winners",
 } as const
 
 /** 한국체대 공모전 수상작. 발표하기 전에는 빈 목록입니다. */
@@ -38,6 +40,22 @@ export async function getContestWinners(): Promise<ContestWinner[]> {
     return []
   }
   return data as ContestWinner[]
+}
+
+/** 이노 에듀-포텐 수상작. 발표하기 전에는 빈 목록이고, 시험 심사의 결과는 들어 있지 않습니다. */
+export async function getPotenWinners(): Promise<PotenWinner[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.potenWinners)
+
+  if (!isSupabaseConfigured) return []
+
+  const { data, error } = await createPublicClient().rpc("poten_winner_list")
+  if (error) {
+    console.error("[getPotenWinners]", error.message)
+    return []
+  }
+  return data as PotenWinner[]
 }
 
 export interface ContestShowcase {

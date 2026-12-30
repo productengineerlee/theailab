@@ -4,6 +4,7 @@ import Link from "next/link"
 import { startTransition, useActionState, useState, type FormEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { potenMyAction, type PotenMyState } from "@/app/actions/poten"
+import { PotenResultCard } from "@/components/site/poten/PotenResultCard"
 import { PotenSubmit } from "@/components/site/poten/PotenSubmit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,10 +35,10 @@ interface PotenMyProps {
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
 export function PotenMy({ open, submit, trial }: PotenMyProps) {
   const [state, action, pending] = useActionState<PotenMyState, FormData>(potenMyAction, { status: "idle" })
-  // 고르기 전에는 시기에 맞는 메뉴를 엽니다. (제출 기간에는 작품 제출)
+  // 고르기 전에는 시기에 맞는 메뉴를 엽니다. (제출 기간에는 작품 제출, 발표한 뒤에는 결과가 있는 신청 내역)
   const [picked, setPicked] = useState<Tab | null>(null)
   const { mine } = state
-  const tab = picked ?? (mine?.fixNote != null || (submit === "open" && !trial) ? "submit" : "info")
+  const tab = picked ?? (mine?.fixNote != null || (submit === "open" && !trial && !mine?.result.announced) ? "submit" : "info")
 
   // 실패하면 적은 내용이 남아야 하므로 직접 제출합니다. (성공하면 목록이 바뀌면서 폼을 새로 그립니다)
   const send = (extra: Record<string, string>) => (ev: FormEvent<HTMLFormElement>) => {
@@ -86,7 +87,7 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
   const track = potenTrack(mine.track)
   const replied = mine.topics.some((x) => x.reply)
   const tabs: { key: Tab; label: string; status?: string; done?: boolean }[] = [
-    { key: "info", label: t.info },
+    { key: "info", label: t.info, status: mine.result.announced ? eduPotenForm.result.status : undefined, done: true },
     { key: "topic", label: t.topic.title, status: mine.topics.length === 0 ? undefined : replied ? t.topic.replied : t.topic.waiting, done: replied },
     { key: "mentoring", label: t.mentoring.title, status: mine.mentoringStatus === "none" ? undefined : MENTORING_STATUS_LABEL[mine.mentoringStatus], done: mine.mentoringStatus === "selected" },
     { key: "submit", label: eduPotenForm.submit.title, status: mine.fixNote !== null ? eduPotenForm.submit.fixStatus : mine.submission ? eduPotenForm.submit.done : eduPotenForm.submit.status[submit], done: !!mine.submission && mine.fixNote === null },
@@ -118,6 +119,7 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
 
       {/* 다른 메뉴를 봐도 적던 내용이 남게, 화면은 모두 그려 두고 고른 것만 보입니다. */}
       <div>
+        {tab === "info" && mine.result.announced && <PotenResultCard award={mine.result.award} submitted={!!mine.submission} />}
         <section hidden={tab !== "info"} className={card}>
           <h2 className="mb-5 text-xl font-bold">{t.info}</h2>
           {mine.isTrial && <p className="mb-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{eduPotenForm.trial.applied}</p>}

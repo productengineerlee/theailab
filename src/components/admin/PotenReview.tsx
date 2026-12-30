@@ -1,8 +1,9 @@
 import Link from "next/link"
-import { addPotenJudge, deletePotenJudge, fillPotenAwards, finalizePotenReview, setPotenAward, unlockPotenJudge } from "@/app/actions/potenReviewAdmin"
+import { addPotenJudge, announcePotenResult, deletePotenJudge, fillPotenAwards, finalizePotenReview, setPotenAward, unlockPotenJudge } from "@/app/actions/potenReviewAdmin"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
-import { AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
+import { AnnounceForm, AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
 import { CsvDownload } from "@/components/admin/CsvDownload"
+import { PotenWinners } from "@/components/site/poten/PotenWinners"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { eduPoten } from "@/content/site"
@@ -47,6 +48,24 @@ export async function PotenReview({ trial }: PotenReviewProps) {
       <section className="rounded-xl border bg-white p-5">
         <h2 className="mb-4 text-lg font-bold">심의와 확정</h2>
         <FinalizeForm note={data.state?.note ?? null} finalized={finalized} save={finalizePotenReview.bind(null, trial)} />
+      </section>
+      <section className="rounded-xl border bg-white p-5">
+        <h2 className="mb-1 text-lg font-bold">결과 발표</h2>
+        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+          {trial
+            ? "시험 심사의 결과는 시험 신청의 '내 신청 확인'에만 나옵니다. 안내 페이지에는 공개하지 않습니다."
+            : "발표하면 수상자의 팀 이름, 학과, 이름, 작품 제목과 소개가 안내 페이지에 공개되고, 본인 결과가 '내 신청 확인'에 나옵니다. 점수와 순위는 공개하지 않습니다."}
+          {data.state?.announced_at && <strong className="mt-1 block text-emerald-700">발표함 · {formatKst(data.state.announced_at)}</strong>}
+        </p>
+        {data.winners.length > 0 && (
+          <details className="mb-4 rounded-xl bg-muted/50 p-4">
+            <summary className="cursor-pointer font-semibold">안내 페이지에 나오는 명단 미리 보기 ({data.winners.length}편)</summary>
+            <div className="mt-4">
+              <PotenWinners winners={data.winners} />
+            </div>
+          </details>
+        )}
+        <AnnounceForm save={announcePotenResult.bind(null, trial)} finalized={finalized} announced={!!data.state?.announced_at} trial={trial} />
       </section>
     </div>
   )

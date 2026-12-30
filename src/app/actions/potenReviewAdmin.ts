@@ -1,11 +1,12 @@
 "use server"
 
 import { randomBytes } from "node:crypto"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { eduPoten } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import type { CheckStatus } from "@/lib/contestReview"
+import { TAGS } from "@/lib/data"
 import { potenTrack, type PotenTrack } from "@/lib/poten"
 import { canAwardPoten, POTEN_JUDGING, suggestPotenAwards, trackPoten } from "@/lib/potenReview"
 import { loadPotenReview } from "@/lib/potenReviewData"
@@ -104,6 +105,7 @@ export async function finalizePotenReview(trial: boolean, _prev: FormState, fd: 
   const intent = text(fd, "intent", 10)
   const { data, error: loadError } = await loadPotenReview(supabase, trial)
   if (!data) return fail(loadError)
+  if (intent === "reopen" && data.state?.announced_at) return fail("이미 발표했습니다. 발표를 먼저 취소해 주세요.")
   if (intent === "finalize") {
     const tracks = eduPoten.tracks.map((t) => ({ name: t.name, ...trackPoten(data, t.key) })).filter((t) => t.total > 0)
     if (tracks.length === 0) return fail("제출된 작품이 없습니다.")
@@ -118,5 +120,16 @@ export async function finalizePotenReview(trial: boolean, _prev: FormState, fd: 
   const finalized_at = intent === "finalize" ? new Date().toISOString() : intent === "reopen" ? null : (data.state?.finalized_at ?? null)
   const { error } = await supabase.from("poten_review_state").update({ note, finalized_at }).eq("is_trial", trial)
   if (error) return fail(error.message)
-  return ok(intent === "finalize" ? "심사를 확정했습니다. 참가자에게는 보이지 않습니다." : intent === "reopen" ? "확정을 취소했습니다." : "심의 의견을 저장했습니다.")
+  return ok(intent === "finalize" ? "심사를 확정했습니다. 참가자에게는 아직 보이지 않습니다." : intent === "reopen" ? "확정을 취소했습니다." : "심의 의견을 저장했습니다.")
+}
+
+/** 결과 발표 또는 발표 취소. 시험 결과는 본인의 '내 신청 확인'에만 보이고 안내 페이지에는 나오지 않습니다. */
+export async function announcePotenResult(trial: boolean, on: boolean): Promise<FormState> {
+  const { supabase } = await requireAdmin()
+  const { data, error } = await supabase.rpc("poten_announce", { p_trial: trial, p_on: on })
+  if (error) return fail(error.message)
+  if (data !== "ok") return fail("심사를 확정한 뒤에 발표할 수 있습니다.")
+  updateTag(TAGS.potenWinners)
+  if (!on) return ok("발표를 취소했습니다. 결과가 더 이상 보이지 않습니다.")
+  return ok(trial ? "시험 발표했습니다. 결과는 '내 신청 확인'에만 보입니다." : "발표했습니다. 안내 페이지와 '내 신청 확인'에 결과가 보입니다.")
 }

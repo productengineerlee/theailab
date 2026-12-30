@@ -71,7 +71,7 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
   if (error) {
     return (
       <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql, contest-edu-poten-submit.sql, contest-edu-poten-review.sql을 모두 실행했는지 확인해 주세요. ({error.message})
+        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql, contest-edu-poten-submit.sql, contest-edu-poten-review.sql, contest-edu-poten-result.sql을 모두 실행했는지 확인해 주세요. ({error.message})
       </p>
     )
   }

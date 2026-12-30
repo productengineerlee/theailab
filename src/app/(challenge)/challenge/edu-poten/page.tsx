@@ -5,10 +5,12 @@ import { ArrowRight, CalendarDays, Check, FileText, ShieldCheck, Trophy, Users }
 import { PageHero } from "@/components/site/PageHero"
 import { PotenNav } from "@/components/site/poten/PotenNav"
 import { PotenNotice } from "@/components/site/poten/PotenNotice"
+import { PotenWinners } from "@/components/site/poten/PotenWinners"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { company, eduPoten as c } from "@/content/site"
+import { getPotenWinners } from "@/lib/data"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -21,7 +23,8 @@ export const metadata: Metadata = {
 
 const tagColor = { learning: "bg-emerald-50 text-emerald-700", creative: "bg-brand-soft text-brand", vision: "bg-amber-50 text-amber-800" }
 
-export default function EduPotenPage() {
+export default async function EduPotenPage() {
+  const winners = await getPotenWinners()
   return (
     <>
       <PageHero
@@ -42,6 +45,14 @@ export default function EduPotenPage() {
       </PageHero>
       <PotenNav current="home" />
       <PotenNotice />
+
+      {/* 수상작 (발표한 뒤에만) */}
+      {winners.length > 0 && (
+        <Section tone="muted" id="winners">
+          <SectionHeader eyebrow="WINNERS" title={c.winnersTitle} description={c.winnersDescription} />
+          <PotenWinners winners={winners} />
+        </Section>
+      )}
 
       <Section id="overview">
         <SectionHeader eyebrow="OVERVIEW" title={c.overviewTitle} description={c.purpose} />

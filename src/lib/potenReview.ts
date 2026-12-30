@@ -1,6 +1,6 @@
 import { eduPoten } from "@/content/site"
 import type { CheckStatus } from "@/lib/contestReview"
-import type { PotenFileKind, PotenTrack } from "@/lib/poten"
+import type { PotenFileKind, PotenTrack, PotenWinner } from "@/lib/poten"
 
 /** 에듀-포텐 심사: 심사위원 화면과 관리자 집계가 함께 쓰는 형식과 계산 */
 export const POTEN_JUDGING = eduPoten.judging
@@ -121,7 +121,9 @@ export interface PotenReviewData {
   judges: PotenJudgeRow[]
   scores: PotenScoreRow[]
   reviews: PotenReviewRow[]
-  state: { note: string | null; finalized_at: string | null } | null
+  state: { note: string | null; finalized_at: string | null; announced_at: string | null } | null
+  /** 등급을 정한 작품. 발표하면 이대로 공개됩니다. */
+  winners: PotenWinner[]
   /** who는 '팀 이름 (대표 이름)' 또는 '학과 이름' */
   entries: { id: string; receipt_no: string; track: PotenTrack; who: string }[]
   works: { entry_id: string; title: string }[]

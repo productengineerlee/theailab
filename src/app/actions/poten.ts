@@ -82,12 +82,18 @@ export async function submitPotenEntry(_prev: PotenApplyState, fd: FormData): Pr
 async function lookup(receipt: string, phone: string): Promise<PotenMine | null> {
   const supabase = createPublicClient()
   const auth = { p_receipt: receipt, p_phone: phone }
-  const [entry, submission, fix] = await Promise.all([supabase.rpc("poten_lookup", auth), supabase.rpc("poten_my_submission", auth), supabase.rpc("poten_fix_note", auth)])
+  const [entry, submission, fix, result] = await Promise.all([
+    supabase.rpc("poten_lookup", auth),
+    supabase.rpc("poten_my_submission", auth),
+    supabase.rpc("poten_fix_note", auth),
+    supabase.rpc("poten_my_result", auth),
+  ])
   if (entry.error) throw new Error(entry.error.message)
   // 제출한 작품이 없는 것처럼 보이면 다시 내다가 내용을 잃을 수 있으므로, 제출 내역을 못 읽어도 오류로 봅니다.
   if (submission.error) throw new Error(submission.error.message)
   if (fix.error) throw new Error(fix.error.message)
-  return entry.data ? { ...(entry.data as Omit<PotenMine, "submission" | "fixNote">), submission: submission.data, fixNote: fix.data } : null
+  if (result.error) throw new Error(result.error.message)
+  return entry.data ? { ...(entry.data as Omit<PotenMine, "submission" | "fixNote" | "result">), submission: submission.data, fixNote: fix.data, result: result.data } : null
 }
 
 /** 제출할 수 없으면 이유를 돌려줍니다. 마감 뒤라도 보완 요청을 받았으면 낼 수 있습니다. 시험 신청으로는 실제 제출 기간에 낼 수 없습니다. */
