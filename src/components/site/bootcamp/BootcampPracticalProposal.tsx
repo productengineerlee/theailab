@@ -67,7 +67,7 @@ function CurriculumTable({ rows }: { rows: BootcampCurriculumRow[] }) {
           <th scope="col" className="px-5 py-3 font-semibold">내용</th>
           <th scope="col" className="w-20 px-5 py-3 font-semibold">시간</th>
           {hasMode && <th scope="col" className="w-36 px-5 py-3 font-semibold">방식</th>}
-          {hasNote && <th scope="col" className="w-56 px-5 py-3 font-semibold">자격</th>}
+          {hasNote && <th scope="col" className="w-60 px-5 py-3 font-semibold">자격</th>}
         </tr>
       </thead>
       <tbody className="divide-y max-lg:block">
