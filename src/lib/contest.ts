@@ -179,3 +179,9 @@ export const surveyPhase = () => phase(knsu2026.surveyStart, knsu2026.surveyEnd)
 
 export const formatKst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+
+/**
+ * 서명된 주소에 내려받을 파일 이름을 붙입니다.
+ * createSignedUrl의 download 옵션은 이름을 두 번 변환해 한글이 깨지므로 쓰지 않습니다.
+ */
+export const withDownloadName = (signedUrl: string, name: string) => `${signedUrl}&download=${encodeURIComponent(name)}`

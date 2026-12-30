@@ -1,4 +1,5 @@
 import { Download, ExternalLink } from "lucide-react"
+import { checkContestWork } from "@/app/actions/contestReviewAdmin"
 import { ContestCheckForm } from "@/components/admin/ContestCheckForm"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { knsu2026, knsu2026Form } from "@/content/site"
@@ -103,7 +104,7 @@ export function ContestWorks({ entries, works, files, reviews }: ContestWorksPro
                       </div>
                     )}
                   </dl>
-                  {reviews && <ContestCheckForm id={e.id} review={reviews.find((r) => r.entry_id === e.id)} />}
+                  {reviews && <ContestCheckForm save={checkContestWork.bind(null, e.id)} review={reviews.find((r) => r.entry_id === e.id)} />}
                 </li>
               ))}
             </ul>

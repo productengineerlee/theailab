@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { deleteContestJudge, unlockContestJudge } from "@/app/actions/contestReviewAdmin"
+import { addContestJudge, deleteContestJudge, fillContestAwards, finalizeContestReview, setContestAward, unlockContestJudge } from "@/app/actions/contestReviewAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { AnnounceForm, AwardFillButton, AwardSelect, FinalizeForm, JudgeAddForm } from "@/components/admin/ContestReviewForms"
@@ -41,7 +41,7 @@ async function ReviewPanel() {
       <TrackSection data={data} track="staff" finalized={finalized} />
       <section className="rounded-xl border bg-white p-5">
         <h2 className="mb-4 text-lg font-bold">심의와 확정</h2>
-        <FinalizeForm note={data.state?.note ?? null} finalized={finalized} />
+        <FinalizeForm note={data.state?.note ?? null} finalized={finalized} save={finalizeContestReview} />
       </section>
       <section className="rounded-xl border bg-white p-5">
         <h2 className="mb-1 text-lg font-bold">결과 발표</h2>
@@ -115,7 +115,7 @@ function TrackSection({ data, track, finalized }: { data: ReviewData; track: Con
           </li>
         ))}
       </ul>
-      {!finalized && <JudgeAddForm track={track} />}
+      {!finalized && <JudgeAddForm track={track} save={addContestJudge} />}
 
       <div className="flex flex-wrap items-start justify-between gap-3 pt-2">
         <div>
@@ -123,7 +123,7 @@ function TrackSection({ data, track, finalized }: { data: ReviewData; track: Con
           <p className="mt-1 text-sm text-muted-foreground">단순 평균 → AI 활용의 적절성·효과 → 창의성·독창성 순입니다. {MIN_AWARD_SCORE}점 미만은 본상에서 제외합니다.</p>
         </div>
         <div className="flex flex-wrap items-start gap-2">
-          {!finalized && <AwardFillButton track={track} disabled={!r.done} />}
+          {!finalized && <AwardFillButton fill={fillContestAwards.bind(null, track)} disabled={!r.done} />}
           <CsvDownload
             filename={`knsu-2026-심사결과-${track === "student" ? "트랙A" : "트랙B"}.csv`}
             rows={[
@@ -187,7 +187,7 @@ function TrackSection({ data, track, finalized }: { data: ReviewData; track: Con
                     {w.average !== null && !canAward(w) ? (
                       <span className="text-sm text-muted-foreground">{MIN_AWARD_SCORE}점 미만</span>
                     ) : (
-                      <AwardSelect track={track} id={w.entryId} award={w.award} grades={awardsOf(track).map((a) => a.grade)} disabled={finalized || !r.done} />
+                      <AwardSelect save={setContestAward.bind(null, track, w.entryId)} award={w.award} grades={awardsOf(track).map((a) => a.grade)} disabled={finalized || !r.done} />
                     )}
                   </TableCell>
                 </TableRow>

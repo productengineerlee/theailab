@@ -1,6 +1,6 @@
 "use server"
 
-import { CONTEST_BUCKET, isContestTrial } from "@/lib/contest"
+import { CONTEST_BUCKET, isContestTrial, withDownloadName } from "@/lib/contest"
 import { CRITERIA, isScored, type CriterionKey, type JudgeHome } from "@/lib/contestReview"
 import { newTrialHome, trialTrackOf, withTrialScore } from "@/lib/contestTrialJudge"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
@@ -120,10 +120,10 @@ export async function openJudgeFile(code: string, fileId: string, label: string)
   const ext = String(data.path).split(".").pop()
   const { data: signed, error: signError } = await supabase.storage
     .from(CONTEST_BUCKET)
-    .createSignedUrl(data.path, 60, { download: `${data.receiptNo}_${String(label).slice(0, 40)}.${ext}` })
+    .createSignedUrl(data.path, 60)
   if (signError) {
     console.error("[openJudgeFile]", signError.message)
     return { error: "파일을 열지 못했습니다. 잠시 후 다시 시도해 주세요." }
   }
-  return { url: signed.signedUrl }
+  return { url: withDownloadName(signed.signedUrl, `${data.receiptNo}_${String(label).slice(0, 40)}.${ext}`) }
 }

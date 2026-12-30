@@ -2,7 +2,6 @@
 
 import { useActionState } from "react"
 import type { FormState } from "@/app/actions/admin"
-import { checkContestWork } from "@/app/actions/contestReviewAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -10,9 +9,15 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CHECK_LABEL, type ReviewRow } from "@/lib/contestReview"
 
+interface ContestCheckFormProps {
+  /** 점검 결과를 저장하는 서버 액션 (작품 번호까지 묶어서 넘깁니다) */
+  save: (prev: FormState, fd: FormData) => Promise<FormState>
+  review?: ReviewRow
+}
+
 /** 작품별 사전 점검: 필수 제출물, 결격, 이름 노출 여부를 확인하고 표시합니다. */
-export function ContestCheckForm({ id, review }: { id: string; review?: ReviewRow }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(checkContestWork.bind(null, id), { status: "idle" })
+export function ContestCheckForm({ save, review }: ContestCheckFormProps) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, { status: "idle" })
   const status = review?.check_status ?? "pending"
   return (
     <form key={status} onSubmit={submitWithoutReset(action)} className="mt-4 space-y-3 rounded-lg bg-muted/50 p-4">

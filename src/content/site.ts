@@ -2909,6 +2909,11 @@ export const eduPoten = {
   /** 작품 제출 기간 (한국 시간) */
   submitStart: "2027-01-25T00:00:00+09:00",
   submitEnd: "2027-02-03T23:59:59+09:00",
+  /**
+   * 심사 규칙. [확정 필요] AI 활용 사례 공모전과 같은 방식을 기본값으로 두었습니다. 심사위원과 관리자 화면에만 쓰입니다.
+   * ties는 평균이 같을 때 차례로 비교하는 항목으로, 모든 트랙의 criteria에 있는 이름이어야 합니다.
+   */
+  judging: { perTrack: 3, external: 1, itemMax: 20, minAverage: 60, ties: ["완성도", "공유 및 확산"] },
   name: "이노 에듀-포텐(Edu-Poten)",
   emblem: "/images/knsu-emblem.svg",
   hero: {
@@ -3166,6 +3171,9 @@ export const eduPotenForm = {
     anonymous: "이름을 가리고 심사합니다. 작품과 파일 이름에 참가자의 이름·학과·학번을 적지 마세요.",
     none: "제출한 작품이 없습니다.",
     done: "제출 완료",
+    fixTitle: "보완이 필요합니다",
+    fix: "아래 내용을 고쳐 다시 제출해 주세요.",
+    fixStatus: "보완 필요",
     status: { before: "1. 25. 시작", open: "제출 전", after: "마감" },
     workTitle: "작품 제목",
     summary: "작품 소개",
@@ -3203,6 +3211,31 @@ export const eduPotenForm = {
       url: "링크는 https://로 시작하는 전체 주소를 입력해 주세요.",
       pledge: "제출 전 확인 사항에 동의해 주세요.",
     },
+  },
+  review: {
+    title: "작품 심사",
+    description: "운영진에게 받은 접속 코드로 들어와 주세요.",
+    code: "접속 코드",
+    codeHint: "예: J-1A2B-3C4D-5E6F",
+    enter: "들어가기",
+    logout: "나가기",
+    pledgeTitle: "심사 전 서약",
+    // [확정 필요] 학교가 정한 서약 문구가 있으면 바꿉니다.
+    pledges: [
+      "심사하며 알게 된 작품 내용과 점수를 다른 사람에게 알리지 않습니다.",
+      "가족, 지도 학생처럼 이해관계가 있는 작품은 '심사 제외'로 표시합니다.",
+      "작품 파일을 외부 AI 서비스에 올리지 않고, 심사가 끝나면 내려받은 파일을 지웁니다.",
+    ],
+    pledgeAgree: "위 내용을 확인했고 지키겠습니다.",
+    pledgeSubmit: "서약하고 심사 시작",
+    empty: "아직 심사할 작품이 없습니다. 사전 점검이 끝나면 이곳에 나타납니다.",
+    guide: "작품을 하나씩 열어 채점하고 저장해 주세요. 저장한 점수는 최종 제출 전까지 고칠 수 있습니다.",
+    recuse: "심사 제외 (이해관계가 있는 작품)",
+    comment: "심사 의견 (선택)",
+    save: "저장",
+    submit: "채점 최종 제출",
+    submitNote: "최종 제출하면 점수를 고칠 수 없습니다. 고쳐야 하면 운영진에게 알려 주세요.",
+    submitted: "채점을 제출했습니다. 수고해 주셔서 감사합니다.",
   },
   trial: {
     title: "지금은 시험 운영 중입니다. 실제 참가 신청이 아닙니다.",

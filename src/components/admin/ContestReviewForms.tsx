@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState } from "react"
 import type { FormState } from "@/app/actions/admin"
-import { addContestJudge, announceContestResult, fillContestAwards, finalizeContestReview, setContestAward } from "@/app/actions/contestReviewAdmin"
+import { announceContestResult } from "@/app/actions/contestReviewAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -11,12 +11,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import type { ContestTrack } from "@/lib/contest"
+
+/** 저장하는 서버 액션은 공모전마다 달라서 화면에서 넘겨받습니다. */
+type SaveAction = (prev: FormState, fd: FormData) => Promise<FormState>
 
 const idle: FormState = { status: "idle" }
 
-export function JudgeAddForm({ track }: { track: ContestTrack }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(addContestJudge, idle)
+export function JudgeAddForm({ track, save }: { track: string; save: SaveAction }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, idle)
   return (
     <form action={action} className="space-y-3 rounded-lg bg-muted/50 p-4">
       <input type="hidden" name="track" value={track} />
@@ -37,16 +39,15 @@ export function JudgeAddForm({ track }: { track: ContestTrack }) {
 }
 
 interface AwardSelectProps {
-  track: ContestTrack
-  id: string
+  save: SaveAction
   award: string | null
   grades: string[]
   disabled: boolean
 }
 
 /** 고르면 바로 저장합니다. */
-export function AwardSelect({ track, id, award, grades, disabled }: AwardSelectProps) {
-  const [state, action, pending] = useActionState<FormState, FormData>(setContestAward.bind(null, track, id), idle)
+export function AwardSelect({ save, award, grades, disabled }: AwardSelectProps) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, idle)
   return (
     <div>
       <Select
@@ -79,8 +80,8 @@ export function AwardSelect({ track, id, award, grades, disabled }: AwardSelectP
   )
 }
 
-export function AwardFillButton({ track, disabled }: { track: ContestTrack; disabled: boolean }) {
-  const [state, action, pending] = useActionState<FormState>(fillContestAwards.bind(null, track), idle)
+export function AwardFillButton({ fill, disabled }: { fill: () => Promise<FormState>; disabled: boolean }) {
+  const [state, action, pending] = useActionState<FormState>(fill, idle)
   return (
     <form action={action} className="space-y-2">
       <Button type="submit" size="sm" variant="outline" disabled={disabled || pending}>
@@ -111,8 +112,8 @@ export function AnnounceForm({ finalized, announced }: { finalized: boolean; ann
   )
 }
 
-export function FinalizeForm({ note, finalized }: { note: string | null; finalized: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(finalizeContestReview, idle)
+export function FinalizeForm({ note, finalized, save }: { note: string | null; save: SaveAction; finalized: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, idle)
   const submit = submitWithoutReset(action)
   return (
     <form

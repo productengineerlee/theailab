@@ -13,7 +13,7 @@ const items = [
 export type PotenNavKey = (typeof items)[number]["key"]
 
 /** 에듀-포텐 화면끼리 오가는 메뉴 (안내·신청·내 신청) */
-export function PotenNav({ current }: { current: PotenNavKey }) {
+export function PotenNav({ current }: { current?: PotenNavKey }) {
   return (
     <nav aria-label={eduPotenForm.nav.label} className="border-b bg-white">
       <ul className="mx-auto flex w-full max-w-6xl gap-6 overflow-x-auto px-5 md:gap-8 md:px-8">

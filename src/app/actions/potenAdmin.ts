@@ -59,11 +59,15 @@ export async function deletePotenEntry(id: string) {
   revalidatePath(PATH)
 }
 
-/** 시험 운영 때 받은 신청을 한 번에 지웁니다. */
+/** 시험 운영 때 받은 신청과 시험용 심사위원을 한 번에 지웁니다. */
 export async function deletePotenTrials() {
   const { supabase } = await requireAdmin()
   const { data, error } = await supabase.from("poten_entries").select("id").eq("is_trial", true)
   if (error) throw new Error(error.message)
   for (const { id } of data) await deletePotenEntry(id)
+  const { error: judgeError } = await supabase.from("poten_judges").delete().eq("is_trial", true)
+  if (judgeError) throw new Error(judgeError.message)
+  const { error: stateError } = await supabase.from("poten_review_state").update({ note: null, finalized_at: null }).eq("is_trial", true)
+  if (stateError) throw new Error(stateError.message)
   revalidatePath(PATH)
 }

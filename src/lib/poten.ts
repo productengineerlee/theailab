@@ -36,6 +36,8 @@ export interface PotenMine {
   members: PotenMember[]
   topics: ContestTopic[]
   submission: PotenSubmission | null
+  /** 관리자가 보완을 요청했을 때의 안내. 마감 뒤에도 다시 제출할 수 있습니다. */
+  fixNote: string | null
 }
 
 export const potenTrack = (key: string) => eduPoten.tracks.find((t) => t.key === key)

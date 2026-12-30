@@ -4,7 +4,8 @@ import { PotenNotice } from "@/components/site/poten/PotenNotice"
 interface PotenPageShellProps {
   title: string
   description: string
-  current: PotenNavKey
+  /** 메뉴에 없는 화면(심사)은 비웁니다. */
+  current?: PotenNavKey
   children: React.ReactNode
 }
 

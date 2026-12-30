@@ -1,8 +1,11 @@
 import { Download, ExternalLink } from "lucide-react"
+import { checkPotenWork } from "@/app/actions/potenReviewAdmin"
+import { ContestCheckForm } from "@/components/admin/ContestCheckForm"
 import { CsvDownload } from "@/components/admin/CsvDownload"
 import { eduPoten, eduPotenForm } from "@/content/site"
 import { formatKst, formatSize } from "@/lib/contest"
 import { potenFileFields, type PotenFileKind, type PotenTrack } from "@/lib/poten"
+import type { PotenReviewRow } from "@/lib/potenReview"
 
 export interface PotenWorkRow {
   entry_id: string
@@ -25,23 +28,25 @@ interface PotenWorksProps {
   entries: { id: string; receipt_no: string; track: PotenTrack; is_trial: boolean; who: string }[]
   works: PotenWorkRow[]
   files: PotenFileRow[]
+  reviews: PotenReviewRow[]
 }
 
 const linkClass = "flex items-start gap-1.5 font-medium break-all hover:text-brand"
 
 /** 제출된 작품 목록 (트랙별) */
-export function PotenWorks({ entries, works, files }: PotenWorksProps) {
+export function PotenWorks({ entries, works, files, reviews }: PotenWorksProps) {
   const rows = entries.flatMap((e) => {
     const work = works.find((w) => w.entry_id === e.id)
     return work ? [{ e, work, files: files.filter((f) => f.entry_id === e.id) }] : []
   })
+  const isLate = (w: PotenWorkRow) => Date.parse(w.submitted_at) > Date.parse(eduPoten.submitEnd)
   return (
     <>
       <div className="mb-3 flex justify-end">
         <CsvDownload
           filename="edu-poten-작품제출.csv"
           rows={[
-            ["접수번호", "시험", "트랙", "참가자", "작품 제목", "작품 소개", "링크", "파일", "제출 시각"],
+            ["접수번호", "시험", "트랙", "참가자", "작품 제목", "작품 소개", "링크", "파일", "제출 시각", "마감 후 제출"],
             ...rows.map(({ e, work: w, files: fs }) => [
               e.receipt_no,
               e.is_trial ? "시험" : "",
@@ -52,6 +57,7 @@ export function PotenWorks({ entries, works, files }: PotenWorksProps) {
               w.result_url ?? "",
               fs.map((f) => f.name).join(" / "),
               formatKst(w.submitted_at),
+              isLate(w) ? "예" : "",
             ]),
           ]}
         />
@@ -68,6 +74,7 @@ export function PotenWorks({ entries, works, files }: PotenWorksProps) {
                 <li key={e.id} className="rounded-xl border bg-white p-5">
                   <p className="text-sm text-muted-foreground">
                     <span className="font-mono">{e.receipt_no}</span> · {e.who} · {formatKst(w.submitted_at)} 제출
+                    {isLate(w) && <span className="ml-2 rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">마감 후 제출</span>}
                     {e.is_trial && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">시험</span>}
                   </p>
                   <p className="mt-1 text-lg font-bold break-words">{w.title}</p>
@@ -93,6 +100,7 @@ export function PotenWorks({ entries, works, files }: PotenWorksProps) {
                       </div>
                     ))}
                   </dl>
+                  <ContestCheckForm save={checkPotenWork.bind(null, e.id)} review={reviews.find((r) => r.entry_id === e.id)} />
                 </li>
               ))}
             </ul>

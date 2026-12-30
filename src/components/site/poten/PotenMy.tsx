@@ -37,7 +37,7 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
   // 고르기 전에는 시기에 맞는 메뉴를 엽니다. (제출 기간에는 작품 제출)
   const [picked, setPicked] = useState<Tab | null>(null)
   const { mine } = state
-  const tab = picked ?? (submit === "open" && !trial ? "submit" : "info")
+  const tab = picked ?? (mine?.fixNote != null || (submit === "open" && !trial) ? "submit" : "info")
 
   // 실패하면 적은 내용이 남아야 하므로 직접 제출합니다. (성공하면 목록이 바뀌면서 폼을 새로 그립니다)
   const send = (extra: Record<string, string>) => (ev: FormEvent<HTMLFormElement>) => {
@@ -89,7 +89,7 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
     { key: "info", label: t.info },
     { key: "topic", label: t.topic.title, status: mine.topics.length === 0 ? undefined : replied ? t.topic.replied : t.topic.waiting, done: replied },
     { key: "mentoring", label: t.mentoring.title, status: mine.mentoringStatus === "none" ? undefined : MENTORING_STATUS_LABEL[mine.mentoringStatus], done: mine.mentoringStatus === "selected" },
-    { key: "submit", label: eduPotenForm.submit.title, status: mine.submission ? eduPotenForm.submit.done : eduPotenForm.submit.status[submit], done: !!mine.submission },
+    { key: "submit", label: eduPotenForm.submit.title, status: mine.fixNote !== null ? eduPotenForm.submit.fixStatus : mine.submission ? eduPotenForm.submit.done : eduPotenForm.submit.status[submit], done: !!mine.submission && mine.fixNote === null },
   ]
 
   return (
@@ -221,14 +221,14 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
 
         <section hidden={tab !== "submit"} className={card}>
           <h2 className="text-xl font-bold">{eduPotenForm.submit.title}</h2>
-          {submit === "before" ? (
+          {submit === "before" && mine.fixNote === null ? (
             <p className="mt-1.5 leading-relaxed text-muted-foreground">{eduPotenForm.submit.before}</p>
           ) : (
             <PotenSubmit
               key={mine.submission?.submittedAt ?? "new"}
               mine={mine}
               auth={auth}
-              open={submit === "open"}
+              open={submit === "open" || mine.fixNote !== null}
               pending={pending}
               message={state.intent === "submit" && message}
               onSubmit={(fd) => {
