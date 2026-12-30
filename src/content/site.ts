@@ -2141,6 +2141,7 @@ export const challengeHub = {
   nav: [
     { href: subsiteHref("/challenge"), match: "/challenge", label: "챌린지 홈", mobileLabel: "홈" },
     { href: subsiteHref("/challenge/knsu-2026"), match: "/challenge/knsu-2026", label: "한국체대 AI 활용 사례 공모전", mobileLabel: "한국체대 공모전" },
+    { href: subsiteHref("/challenge/edu-poten"), match: "/challenge/edu-poten", label: "이노 에듀-포텐", mobileLabel: "에듀-포텐" },
   ],
   consult: { label: "대회 운영 상담", href: subsiteHref("/challenge/consult") },
   hero: {
@@ -2149,7 +2150,7 @@ export const challengeHub = {
     description:
       "AI 활용 역량을 겨루는 교내외 대회를 설계하고, 특강·멘토링·온라인 접수·심사·수상작 공개까지 하나의 플랫폼으로 운영합니다.",
   },
-  eventsTitle: "진행 중인 대회",
+  eventsTitle: "진행 중이거나 준비 중인 대회",
   eventCta: "대회 안내 보기",
   consultBand: {
     title: "우리 기관에 맞는 AI 대회,\n함께 설계해 볼까요?",
@@ -2888,7 +2889,7 @@ export const challengeConsult = {
 
 /* ───────────── 이노 에듀-포텐 (/challenge/edu-poten) ─────────────
  * 근거: 한국체육대학교 교육혁신원 「이노 에듀-포텐(Edu-Poten)」 사업계획, 기존 학습 노하우·창의 프로젝트 공모전 추진 계획
- * 비공개: 메뉴·사이트맵에 넣지 않고 검색에서도 뺍니다. 세부 예산·과목 코드·성과 목표는 학교 내부 정보라 적지 않습니다.
+ * 준비 중: 챌린지 홈과 메뉴에는 보이지만, 확정 전이라 사이트맵에 넣지 않고 검색에서 뺍니다. 세부 예산·과목 코드·성과 목표는 학교 내부 정보라 적지 않습니다.
  * 2026-12-30 확정: 2027년 1~2월 안에 결과보고까지 종료, 트랙별 시상 350만 원씩, 상금은 학교 장학금으로 지급. 주제 컨설팅과 전문가 멘토링(사업계획의 Mid-check, 신청받아 선발)을 함께 운영.
  * [확정 필요] 세부 날짜, 상금 배분, 트랙 3의 참가 형태·심사 기준·제출물·마일리지, 여러 트랙 지원 규칙, 멘토링 선발 인원, 행사 장소
  */
@@ -2902,6 +2903,8 @@ export const eduPoten = {
     title: "이노 에듀-포텐\nEdu-Poten",
     description: "나만의 공부법, 전공을 살린 프로젝트, 우리 대학을 바꿀 아이디어. 세 가지 트랙에서 여러분의 가능성을 보여 주세요.",
   },
+  card: { label: "준비 중", period: "신청 1. 11. ~ 1. 24. (예정)", target: "재학생 (개인·팀)", prize: "트랙별 350만 원" },
+  notice: "준비 중인 공모전입니다. 일정, 시상, 참가 규칙은 확정되면서 바뀔 수 있습니다.",
   overviewTitle: "공모 개요",
   purpose: "따로 열리던 교내 공모전을 '에듀-포텐'으로 모았습니다. 배운 것을 직접 실행해 보고, 그 결과를 학교 전체와 나눕니다.",
   overview: [

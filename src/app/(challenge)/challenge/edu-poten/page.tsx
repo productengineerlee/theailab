@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import { CalendarDays, Check, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
+import { CalendarDays, Check, FileText, Info, ShieldCheck, Trophy, Users } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { company, eduPoten as c } from "@/content/site"
 import { cn } from "@/lib/utils"
 
-// 학교와 확정하기 전이라 어디에도 링크하지 않습니다. 공개할 때 메뉴·사이트맵에 넣고 robots를 지웁니다.
+// 학교와 확정하기 전이라 검색에서 뺍니다. 확정되면 사이트맵에 넣고 robots와 준비 중 안내(notice)를 지웁니다.
 export const metadata: Metadata = {
   title: c.name,
   description: c.hero.description,
@@ -29,6 +29,11 @@ export default function EduPotenPage() {
         title={c.hero.title}
         description={c.hero.description}
       />
+      <div className="border-b bg-amber-50">
+        <p className="mx-auto flex w-full max-w-6xl items-start gap-2.5 px-5 py-4 text-sm leading-relaxed text-amber-900 md:px-8">
+          <Info className="mt-0.5 size-4 shrink-0" /> {c.notice}
+        </p>
+      </div>
 
       <Section id="overview">
         <SectionHeader eyebrow="OVERVIEW" title={c.overviewTitle} description={c.purpose} />
