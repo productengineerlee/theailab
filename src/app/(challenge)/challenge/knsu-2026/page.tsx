@@ -3,15 +3,15 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, CalendarDays, Check, ClipboardList, Download, FileText, Info, MessageSquareText, ShieldCheck, Trophy, Video } from "lucide-react"
 import { Suspense } from "react"
+import { ContestTabs } from "@/components/site/challenge/ContestTabs"
 import { OtherContests } from "@/components/site/challenge/OtherContests"
 import { PageHero } from "@/components/site/PageHero"
-import { ContestNav } from "@/components/site/contest/ContestNav"
 import { ContestTrialNotice } from "@/components/site/contest/ContestTrialNotice"
 import { ContestGallery } from "@/components/site/contest/ContestGallery"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { company, knsu2026 as c } from "@/content/site"
+import { challengeHub, company, knsu2026 as c, knsu2026Form } from "@/content/site"
 import { getContestShowcase, getContestWinners } from "@/lib/data"
 import { formatSize } from "@/lib/contest"
 import { subsiteHref } from "@/lib/subsites"
@@ -34,6 +34,7 @@ export default async function Knsu2026Page() {
   const [winners, { photos, spread, casebookSize }] = await Promise.all([getContestWinners(), getContestShowcase()])
   const fileHref = (id: string) => subsiteHref(`/challenge/${c.slug}/file/${id}`)
   const applyHref = subsiteHref(`/challenge/${c.slug}/apply`)
+  const tabs = [...(winners.length > 0 ? [challengeHub.winnersTab] : []), challengeHub.overviewTab, ...challengeHub.contestNav]
   return (
     <>
       <PageHero
@@ -59,7 +60,7 @@ export default async function Knsu2026Page() {
           </Button>
         </div>
       </PageHero>
-      <ContestNav current="home" />
+      <ContestTabs label={knsu2026Form.nav.label} items={tabs} />
       <Suspense>
         <ContestTrialNotice />
       </Suspense>

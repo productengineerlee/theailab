@@ -37,7 +37,7 @@ async function ApplyBody() {
 
 export default function PotenApplyPage() {
   return (
-    <PotenPageShell title={t.title} description={t.description} current="apply">
+    <PotenPageShell title={t.title} description={t.description}>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl border bg-white" />}>
         <ApplyBody />
       </Suspense>

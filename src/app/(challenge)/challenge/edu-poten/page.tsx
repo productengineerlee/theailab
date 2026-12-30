@@ -2,15 +2,15 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, BookOpen, CalendarDays, Check, Download, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
+import { ContestTabs } from "@/components/site/challenge/ContestTabs"
 import { OtherContests } from "@/components/site/challenge/OtherContests"
 import { PageHero } from "@/components/site/PageHero"
-import { PotenNav } from "@/components/site/poten/PotenNav"
 import { PotenNotice } from "@/components/site/poten/PotenNotice"
 import { PotenWinners } from "@/components/site/poten/PotenWinners"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { company, eduPoten as c } from "@/content/site"
+import { challengeHub, company, eduPoten as c, eduPotenForm } from "@/content/site"
 import { formatSize } from "@/lib/contest"
 import { getPotenCasebookSize, getPotenWinners } from "@/lib/data"
 import { subsiteHref } from "@/lib/subsites"
@@ -33,6 +33,7 @@ const trackColor = {
 export default async function EduPotenPage() {
   const [winners, casebookSize] = await Promise.all([getPotenWinners(), getPotenCasebookSize()])
   const casebookHref = subsiteHref(`/challenge/${c.slug}/casebook`)
+  const tabs = [...(winners.length > 0 ? [challengeHub.winnersTab] : []), challengeHub.overviewTab, ...challengeHub.contestNav]
   return (
     <>
       <PageHero
@@ -51,7 +52,7 @@ export default async function EduPotenPage() {
           </Link>
         </Button>
       </PageHero>
-      <PotenNav current="home" />
+      <ContestTabs label={eduPotenForm.nav.label} items={tabs} />
       <PotenNotice />
 
       {/* 수상작 (발표한 뒤에만) */}

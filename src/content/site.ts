@@ -2152,7 +2152,9 @@ export const challengeHub = {
     { slug: "edu-poten", label: "2026 이노 에듀-포텐", shortLabel: "2026 이노 에듀-포텐", my: true },
     { slug: "knsu-2027", label: "2027 한국체대 AI 경진대회", shortLabel: "2027 한국체대 AI 경진대회", my: false },
   ],
-  /** 대회 안내 화면의 섹션 (id는 화면의 섹션 id와 같습니다) */
+  /** 대회 안내 화면의 섹션 (id는 화면의 섹션 id와 같습니다). 본문 위 탭에서는 앞에 수상작(발표 후)과 개요를 더합니다. */
+  winnersTab: { id: "winners", label: "수상작" },
+  overviewTab: { id: "overview", label: "개요" },
   contestNav: [
     { id: "tracks", label: "트랙" },
     { id: "schedule", label: "일정" },
@@ -2160,7 +2162,10 @@ export const challengeHub = {
     { id: "awards", label: "시상" },
     { id: "faq", label: "FAQ" },
   ],
+  applyLabel: "참가 신청",
   myLabel: "내 신청 확인",
+  /** 휴대폰 머리글의 짧은 이름 */
+  myShortLabel: "내 신청",
   others: {
     description: "AI 챌린지에서 진행하는 다른 대회도 살펴보세요.",
     label: "다른 대회 보기",
@@ -2800,7 +2805,7 @@ export const knsu2026Form = {
     success: "작품을 제출했습니다. 내용을 고치면 다시 제출해야 반영됩니다.",
   },
   /** 공모전 화면끼리 오가는 메뉴 */
-  nav: { label: "공모전 메뉴", home: "공모 안내" },
+  nav: { label: "공모전 메뉴", back: "공모 안내로 돌아가기" },
   /** 신청을 시작하기 전(1월 4일 0시까지) 누구나 써 볼 수 있는 시험 운영. 시작하면 저절로 사라집니다. */
   trial: {
     title: "지금은 시험 운영 중입니다. 실제 참가 신청은 1월 4일(월)에 시작합니다.",
@@ -3128,7 +3133,7 @@ export const eduPoten = {
 
 /** 이노 에듀-포텐 참가 신청·내 신청 화면 */
 export const eduPotenForm = {
-  nav: { label: "에듀-포텐 메뉴", home: "공모 안내" },
+  nav: { label: "에듀-포텐 메뉴", back: "공모 안내로 돌아가기" },
   apply: {
     title: "참가 신청",
     description: "트랙마다 한 번씩 신청할 수 있습니다. 팀은 대표자 한 사람이 팀원 전체를 신청합니다.",

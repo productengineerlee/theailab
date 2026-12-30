@@ -21,7 +21,7 @@ async function MyBody() {
 
 export default function ContestMyPage() {
   return (
-    <ContestPageShell title={t.title} description={t.description} current="my">
+    <ContestPageShell title={t.title} description={t.description}>
       <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl border bg-white" />}>
         <MyBody />
       </Suspense>
