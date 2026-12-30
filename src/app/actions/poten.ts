@@ -1,6 +1,8 @@
 "use server"
 
-import { isPotenTrial, potenApplyPhase, potenTrack, type PotenMine } from "@/lib/poten"
+import { eduPotenForm } from "@/content/site"
+import { checkContestFile } from "@/lib/contest"
+import { isHttpUrl, isPotenTrial, potenApplyPhase, potenFileFields, potenSubmitPhase, potenTrack, type PotenFileKind, type PotenMine } from "@/lib/poten"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
 
@@ -77,12 +79,93 @@ export async function submitPotenEntry(_prev: PotenApplyState, fd: FormData): Pr
   return { status: "success", receiptNo: String(data) }
 }
 
+async function lookup(receipt: string, phone: string): Promise<PotenMine | null> {
+  const supabase = createPublicClient()
+  const auth = { p_receipt: receipt, p_phone: phone }
+  const [entry, submission] = await Promise.all([supabase.rpc("poten_lookup", auth), supabase.rpc("poten_my_submission", auth)])
+  if (entry.error) throw new Error(entry.error.message)
+  // 제출한 작품이 없는 것처럼 보이면 다시 내다가 내용을 잃을 수 있으므로, 제출 내역을 못 읽어도 오류로 봅니다.
+  if (submission.error) throw new Error(submission.error.message)
+  return entry.data ? { ...(entry.data as Omit<PotenMine, "submission">), submission: submission.data } : null
+}
+
+/** 제출할 수 없으면 이유를 돌려줍니다. 시험 신청으로는 실제 제출 기간에 낼 수 없습니다. */
+function submitBlocked(mine: PotenMine | null): string | null {
+  if (!mine) return "일치하는 신청이 없습니다."
+  if (potenSubmitPhase() !== "open") return "지금은 작품 제출 기간이 아닙니다."
+  if (mine.isTrial && !isPotenTrial() && process.env.NODE_ENV !== "development") return "시험 신청으로는 작품을 제출할 수 없습니다."
+  return null
+}
+
+interface UploadRequest {
+  kind: PotenFileKind
+  name: string
+  size: number
+}
+
+/** 파일을 올릴 자리를 받습니다. 파일은 브라우저가 비공개 저장소에 바로 올립니다. (Vercel 요청 크기 제한) */
+export async function preparePotenUpload(receipt: string, phone: string, files: UploadRequest[]): Promise<{ error: string } | { slots: { id: string; path: string }[] }> {
+  if (!isSupabaseConfigured) return { error: NO_DB }
+  if (!Array.isArray(files) || files.length > 4) return { error: "파일 개수를 확인해 주세요." }
+  try {
+    const mine = await lookup(String(receipt), String(phone))
+    const blocked = submitBlocked(mine)
+    if (blocked) return { error: blocked }
+    const supabase = createPublicClient()
+    const slots: { id: string; path: string }[] = []
+    for (const { kind, name, size } of files) {
+      if (!potenFileFields(mine!.track).some((f) => f.kind === kind)) return { error: "파일 종류를 확인해 주세요." }
+      const problem = checkContestFile(kind, { name: String(name), size: Number(size) })
+      if (problem) return { error: problem }
+      const { data, error } = await supabase.rpc("poten_upload_slot", { p_receipt: String(receipt), p_phone: String(phone), p_kind: kind, p_name: String(name), p_size: Number(size) })
+      if (error) throw new Error(error.message)
+      if (data.error) return { error: data.error === "limit" ? "파일을 너무 여러 번 올렸습니다. 문의처로 연락해 주세요." : SAVE_ERROR }
+      slots.push(data)
+    }
+    return { slots }
+  } catch (err) {
+    console.error("[preparePotenUpload]", (err as Error).message)
+    return { error: SAVE_ERROR }
+  }
+}
+
+const SUBMIT_MESSAGE: Record<string, string> = {
+  file_missing: "올리지 못한 파일이 있습니다. 파일을 빼고 다시 선택해 주세요.",
+  no_report: "보고서(제안서)를 1개 올려 주세요.",
+  no_result: eduPotenForm.submit.errors.fileOrLink,
+  too_many: "파일은 3개까지 낼 수 있습니다.",
+}
+
+/** 작품 제출. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
+async function submitWork(receipt: string, phone: string, fd: FormData): Promise<string | null> {
+  const blocked = submitBlocked(await lookup(receipt, phone))
+  if (blocked) return blocked
+  const { errors } = eduPotenForm.submit
+  const title = text(fd, "workTitle", 100)
+  const summary = text(fd, "summary", 300)
+  const url = text(fd, "resultUrl", 500)
+  if (!title) return errors.title
+  if (!summary) return errors.summary
+  if (url && !isHttpUrl(url)) return errors.url
+  if (fd.get("pledge") !== "on") return errors.pledge
+  const { data, error } = await createPublicClient().rpc("poten_submit", {
+    p_receipt: receipt,
+    p_phone: phone,
+    p_title: title,
+    p_summary: summary,
+    p_result_url: url,
+    p_files: fd.getAll("fileId").map(String).slice(0, 10),
+  })
+  if (error) throw new Error(error.message)
+  return data === "ok" ? null : (SUBMIT_MESSAGE[data as string] ?? SAVE_ERROR)
+}
+
 const RESULT_MESSAGE: Record<string, string> = {
   limit: "주제는 5개까지 올릴 수 있습니다.",
   already: "이미 멘토링을 신청했습니다.",
 }
 
-/** 내 신청 화면의 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring) */
+/** 내 신청 화면의 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit) */
 export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<PotenMyState> {
   const intent = text(fd, "intent", 20)
   if (intent === "logout") return { status: "idle" }
@@ -98,6 +181,11 @@ export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<P
   let message: string | undefined
   let failed = false
   try {
+    if (intent === "submit") {
+      const problem = await submitWork(receipt, phone, fd)
+      if (problem) return fail(problem)
+      message = eduPotenForm.submit.success
+    }
     if (intent === "topic" || intent === "mentoring") {
       if (potenApplyPhase() !== "open") return fail("지금은 신청 기간이 아닙니다.")
       const title = text(fd, "title", 100)
@@ -113,10 +201,9 @@ export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<P
       failed = data !== "ok"
       message = failed ? RESULT_MESSAGE[data as string] : intent === "topic" ? "주제를 올렸습니다. 회신은 이 화면에서 확인해 주세요." : "멘토링을 신청했습니다."
     }
-    const { data, error } = await supabase.rpc("poten_lookup", auth)
-    if (error) throw new Error(error.message)
-    if (!data) return { status: "error", message: "일치하는 신청이 없습니다. 접수번호와 연락처를 확인해 주세요." }
-    return { status: failed ? "error" : "ok", message, mine: data as PotenMine, receipt, phone, intent }
+    const mine = await lookup(receipt, phone)
+    if (!mine) return { status: "error", message: "일치하는 신청이 없습니다. 접수번호와 연락처를 확인해 주세요." }
+    return { status: failed ? "error" : "ok", message, mine, receipt, phone, intent }
   } catch (err) {
     console.error("[potenMyAction]", intent, (err as Error).message)
     return fail("처리하는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.")

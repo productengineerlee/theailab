@@ -4,7 +4,7 @@ import { Suspense } from "react"
 import { PotenMy } from "@/components/site/poten/PotenMy"
 import { PotenPageShell } from "@/components/site/poten/PotenPageShell"
 import { eduPoten, eduPotenForm } from "@/content/site"
-import { potenApplyPhase } from "@/lib/poten"
+import { isPotenTrial, potenApplyPhase, potenSubmitPhase } from "@/lib/poten"
 
 const t = eduPotenForm.my
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 async function MyBody() {
   await connection()
-  return <PotenMy open={potenApplyPhase() === "open"} />
+  return <PotenMy open={potenApplyPhase() === "open"} submit={potenSubmitPhase()} trial={isPotenTrial()} />
 }
 
 export default function PotenMyPage() {

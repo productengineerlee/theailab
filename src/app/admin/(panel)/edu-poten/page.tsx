@@ -6,6 +6,7 @@ import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { ContestMentoringButtons } from "@/components/admin/ContestMentoringButtons"
 import { ContestTopicReply } from "@/components/admin/ContestTopicReply"
 import { CsvDownload } from "@/components/admin/CsvDownload"
+import { PotenWorks, type PotenFileRow, type PotenWorkRow } from "@/components/admin/PotenWorks"
 import { eduPoten } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import { formatKst, MENTORING_STATUS_LABEL, type MentoringStatus } from "@/lib/contest"
@@ -52,18 +53,20 @@ const TrialMark = () => <span className="rounded bg-amber-100 px-2 py-0.5 text-x
 
 async function PotenPanel({ searchParams }: { searchParams: SP }) {
   const { tab } = await searchParams
-  const current = tab === "topics" || tab === "mentoring" ? tab : "entries"
+  const current = tab === "topics" || tab === "mentoring" || tab === "works" ? tab : "entries"
   const { supabase } = await requireAdmin()
-  const [entriesRes, membersRes, topicsRes] = await Promise.all([
+  const [entriesRes, membersRes, topicsRes, worksRes, filesRes] = await Promise.all([
     supabase.from("poten_entries").select("*").order("created_at", { ascending: false }),
     supabase.from("poten_members").select("*").order("position", { ascending: true }),
     supabase.from("poten_topics").select("*").order("created_at", { ascending: true }),
+    supabase.from("poten_submissions").select("*").order("submitted_at", { ascending: true }),
+    supabase.from("poten_files").select("id, entry_id, kind, name, size").eq("attached", true).order("created_at", { ascending: true }),
   ])
-  const error = entriesRes.error ?? membersRes.error ?? topicsRes.error
+  const error = entriesRes.error ?? membersRes.error ?? topicsRes.error ?? worksRes.error ?? filesRes.error
   if (error) {
     return (
       <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql을 실행했는지 확인해 주세요. ({error.message})
+        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql과 contest-edu-poten-submit.sql을 실행했는지 확인해 주세요. ({error.message})
       </p>
     )
   }
@@ -77,15 +80,18 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
   const trial = entries.length - real.length
   const byId = new Map(entries.map((e) => [e.id, e]))
   const people = (id: string) => members.filter((m) => m.entry_id === id)
-  const who = (e: EntryRow) => {
+  const works = (worksRes.data ?? []) as PotenWorkRow[]
+  const person = (e: EntryRow) => {
     const [leader] = people(e.id)
-    return `${potenTrack(e.track)?.name} · ${e.team_name ? `${e.team_name} (대표 ${leader?.name})` : `${leader?.department} ${leader?.name}`}`
+    return e.team_name ? `${e.team_name} (대표 ${leader?.name})` : `${leader?.department} ${leader?.name}`
   }
+  const who = (e: EntryRow) => `${potenTrack(e.track)?.name} · ${person(e)}`
 
   const menu = [
     { key: "entries", href: BASE, label: "참가 신청", count: `${entries.length}` },
     { key: "topics", href: `${BASE}?tab=topics`, label: "주제 컨설팅", count: `회신 대기 ${topics.filter((t) => !t.reply).length}` },
     { key: "mentoring", href: `${BASE}?tab=mentoring`, label: "멘토링 선발", count: `신청 ${mentoring.length}` },
+    { key: "works", href: `${BASE}?tab=works`, label: "작품 제출", count: `${works.length}/${entries.length}` },
   ]
 
   return (
@@ -114,7 +120,7 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
               <p>
                 <b>시험 운영 때 받은 신청이 {trial}건 있습니다.</b> 실제 신청을 막지는 않지만, 신청을 시작하기 전에 지워 주세요.
               </p>
-              <ConfirmSubmit action={deletePotenTrials} label="시험 신청 모두 지우기" confirmMessage={`시험 신청 ${trial}건을 참가자와 올린 글까지 모두 지웁니다. 되돌릴 수 없습니다.`} />
+              <ConfirmSubmit action={deletePotenTrials} label="시험 신청 모두 지우기" confirmMessage={`시험 신청 ${trial}건을 참가자, 올린 글, 작품과 파일까지 모두 지웁니다. 되돌릴 수 없습니다.`} />
             </div>
           )}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
@@ -174,13 +180,20 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
                       {e.phone} · 사진 {e.photo_consent ? "동의" : "미동의"} · {formatKst(e.created_at)} 접수
                     </p>
                   </div>
-                  <ConfirmSubmit action={deletePotenEntry.bind(null, e.id)} confirmMessage={`${e.receipt_no} 신청을 참가자와 올린 글까지 모두 삭제할까요? 되돌릴 수 없습니다.`} />
+                  <ConfirmSubmit action={deletePotenEntry.bind(null, e.id)} confirmMessage={`${e.receipt_no} 신청을 참가자, 올린 글, 작품과 파일까지 모두 삭제할까요? 되돌릴 수 없습니다.`} />
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
+
+      {current === "works" &&
+        (works.length === 0 ? (
+          <Empty>아직 제출된 작품이 없습니다.</Empty>
+        ) : (
+          <PotenWorks entries={entries.map((e) => ({ ...e, who: person(e) }))} works={works} files={(filesRes.data ?? []) as PotenFileRow[]} />
+        ))}
 
       {current === "topics" &&
         (topics.length === 0 ? (
@@ -238,7 +251,7 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
 export default function AdminPotenPage({ searchParams }: PageProps<"/admin/edu-poten">) {
   return (
     <>
-      <AdminPageHeader title="이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발을 관리합니다." />
+      <AdminPageHeader title="이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발, 작품 제출을 관리합니다." />
       <Suspense fallback={<AdminLoading />}>
         <PotenPanel searchParams={searchParams} />
       </Suspense>

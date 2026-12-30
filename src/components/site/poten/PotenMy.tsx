@@ -4,12 +4,13 @@ import Link from "next/link"
 import { startTransition, useActionState, useState, type FormEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { potenMyAction, type PotenMyState } from "@/app/actions/poten"
+import { PotenSubmit } from "@/components/site/poten/PotenSubmit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { company, eduPoten, eduPotenForm } from "@/content/site"
-import { formatKst, MENTORING_STATUS_LABEL } from "@/lib/contest"
+import { formatKst, MENTORING_STATUS_LABEL, type ContestPhase } from "@/lib/contest"
 import { potenTrack } from "@/lib/poten"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
@@ -19,25 +20,31 @@ const f = eduPotenForm.apply.fields
 const card = "rounded-2xl border bg-white p-6 md:p-8"
 const formBox = "mt-5 space-y-4 rounded-xl bg-muted/50 p-4 md:p-5"
 
-type Tab = "info" | "topic" | "mentoring"
+type Tab = "info" | "topic" | "mentoring" | "submit"
 
 interface PotenMyProps {
   /** 주제 컨설팅·멘토링 신청 기간인지 */
   open: boolean
+  /** 작품 제출 기간 */
+  submit: ContestPhase
+  /** 시험 운영 중 */
+  trial: boolean
 }
 
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
-export function PotenMy({ open }: PotenMyProps) {
+export function PotenMy({ open, submit, trial }: PotenMyProps) {
   const [state, action, pending] = useActionState<PotenMyState, FormData>(potenMyAction, { status: "idle" })
-  const [tab, setTab] = useState<Tab>("info")
+  // 고르기 전에는 시기에 맞는 메뉴를 엽니다. (제출 기간에는 작품 제출)
+  const [picked, setPicked] = useState<Tab | null>(null)
   const { mine } = state
+  const tab = picked ?? (submit === "open" && !trial ? "submit" : "info")
 
   // 실패하면 적은 내용이 남아야 하므로 직접 제출합니다. (성공하면 목록이 바뀌면서 폼을 새로 그립니다)
   const send = (extra: Record<string, string>) => (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
     const fd = new FormData(ev.currentTarget)
     for (const [k, v] of Object.entries(extra)) fd.set(k, v)
-    if (extra.intent === "lookup") setTab("info")
+    setPicked(extra.intent === "lookup" ? null : tab)
     startTransition(() => action(fd))
   }
 
@@ -82,21 +89,22 @@ export function PotenMy({ open }: PotenMyProps) {
     { key: "info", label: t.info },
     { key: "topic", label: t.topic.title, status: mine.topics.length === 0 ? undefined : replied ? t.topic.replied : t.topic.waiting, done: replied },
     { key: "mentoring", label: t.mentoring.title, status: mine.mentoringStatus === "none" ? undefined : MENTORING_STATUS_LABEL[mine.mentoringStatus], done: mine.mentoringStatus === "selected" },
+    { key: "submit", label: eduPotenForm.submit.title, status: mine.submission ? eduPotenForm.submit.done : eduPotenForm.submit.status[submit], done: !!mine.submission },
   ]
 
   return (
     <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <nav aria-label={t.menuTitle} className="sticky top-26 z-10 mb-5 rounded-2xl border bg-white p-2 md:top-28 lg:top-24 lg:mb-0 lg:p-3">
         <p className="hidden px-3 pt-1 pb-2 text-sm font-semibold text-muted-foreground lg:block">{t.menuTitle}</p>
-        <ul className="grid grid-cols-3 gap-1 lg:grid-cols-1">
+        <ul className="grid grid-cols-4 gap-1 lg:grid-cols-1">
           {tabs.map(({ key, label, status, done }) => (
             <li key={key}>
               <button
                 type="button"
                 aria-current={tab === key ? "true" : undefined}
-                onClick={() => setTab(key)}
+                onClick={() => setPicked(key)}
                 className={cn(
-                  "flex h-full w-full cursor-pointer flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm font-semibold transition-colors lg:flex-row lg:items-center lg:justify-between lg:px-3 lg:py-2.5 lg:text-base",
+                  "flex h-full w-full cursor-pointer flex-col items-start gap-0.5 rounded-lg px-2 py-2 text-left break-keep text-sm font-semibold transition-colors lg:flex-row lg:items-center lg:justify-between lg:px-3 lg:py-2.5 lg:text-base",
                   tab === key ? "bg-brand-soft text-brand" : "hover:bg-muted",
                 )}
               >
@@ -208,6 +216,26 @@ export function PotenMy({ open }: PotenMyProps) {
             </form>
           ) : (
             <p className="mt-5 rounded-xl bg-muted/60 p-4 text-sm">{t.mentoring.closed}</p>
+          )}
+        </section>
+
+        <section hidden={tab !== "submit"} className={card}>
+          <h2 className="text-xl font-bold">{eduPotenForm.submit.title}</h2>
+          {submit === "before" ? (
+            <p className="mt-1.5 leading-relaxed text-muted-foreground">{eduPotenForm.submit.before}</p>
+          ) : (
+            <PotenSubmit
+              key={mine.submission?.submittedAt ?? "new"}
+              mine={mine}
+              auth={auth}
+              open={submit === "open"}
+              pending={pending}
+              message={state.intent === "submit" && message}
+              onSubmit={(fd) => {
+                setPicked("submit")
+                startTransition(() => action(fd))
+              }}
+            />
           )}
         </section>
       </div>

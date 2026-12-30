@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
-import type { MentoringStatus } from "@/lib/contest"
+import { CONTEST_BUCKET, type MentoringStatus } from "@/lib/contest"
 import { POTEN_MENTORING_CAPACITY } from "@/lib/poten"
 
 const PATH = "/admin/edu-poten"
@@ -44,9 +44,16 @@ export async function setPotenMentoring(id: string, status: Exclude<MentoringSta
   return { status: "success" }
 }
 
-/** 참가 신청 삭제 (참가자와 올린 주제도 함께 지워집니다) */
+/** 참가 신청 삭제 (참가자, 올린 주제, 제출한 작품과 파일도 함께 지워집니다) */
 export async function deletePotenEntry(id: string) {
   const { supabase } = await requireAdmin()
+  // 파일은 DB에서 함께 지워지지 않으므로 먼저 지웁니다. 실패하면 신청도 남겨 다시 시도할 수 있게 합니다.
+  const { data: files, error: listError } = await supabase.from("poten_files").select("path").eq("entry_id", id)
+  if (listError) throw new Error(listError.message)
+  if (files.length > 0) {
+    const { error: fileError } = await supabase.storage.from(CONTEST_BUCKET).remove(files.map((f) => f.path))
+    if (fileError) throw new Error(fileError.message)
+  }
   const { error } = await supabase.from("poten_entries").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath(PATH)
@@ -55,7 +62,8 @@ export async function deletePotenEntry(id: string) {
 /** 시험 운영 때 받은 신청을 한 번에 지웁니다. */
 export async function deletePotenTrials() {
   const { supabase } = await requireAdmin()
-  const { error } = await supabase.from("poten_entries").delete().eq("is_trial", true)
+  const { data, error } = await supabase.from("poten_entries").select("id").eq("is_trial", true)
   if (error) throw new Error(error.message)
+  for (const { id } of data) await deletePotenEntry(id)
   revalidatePath(PATH)
 }
