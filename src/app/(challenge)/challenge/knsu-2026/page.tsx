@@ -24,6 +24,12 @@ export const metadata: Metadata = {
 
 const supportIcon = { topic: MessageSquareText, live: Video }
 
+/** 트랙별 색: 카드 배경, 트랙 이름표, 아이콘, 구분선. 이노 에듀-포텐 페이지의 learning·creative와 같은 값입니다. */
+const trackColor = {
+  student: { card: "border-emerald-200 bg-emerald-50", tag: "bg-emerald-700", icon: "text-emerald-700", line: "border-emerald-200" },
+  staff: { card: "border-brand/20 bg-brand-soft", tag: "bg-brand", icon: "text-brand", line: "border-brand/20" },
+}
+
 export default async function Knsu2026Page() {
   const [winners, { photos, spread, casebookSize }] = await Promise.all([getContestWinners(), getContestShowcase()])
   const fileHref = (id: string) => subsiteHref(`/challenge/${c.slug}/file/${id}`)
@@ -80,9 +86,9 @@ export default async function Knsu2026Page() {
                   </h3>
                   <ul className="grid gap-4 md:grid-cols-2">
                     {list.map((w) => (
-                      <li key={w.id} className="rounded-2xl border bg-white p-6">
+                      <li key={w.id} className={cn("rounded-2xl border p-6", trackColor[t.key].card)}>
                         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="flex items-center gap-1.5 font-bold text-brand">
+                          <span className={cn("flex items-center gap-1.5 font-bold", trackColor[t.key].icon)}>
                             <Trophy className={cn("size-4", w.award === c.awards[0].rows[0].grade ? "text-amber-500" : "text-muted-foreground")} /> {w.award}
                           </span>
                           <span className="font-semibold">
@@ -90,20 +96,20 @@ export default async function Knsu2026Page() {
                           </span>
                         </p>
                         <p className="mt-3 text-lg leading-snug font-bold break-words">{w.title}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">{w.topic}</p>
+                        <p className="mt-1 text-sm text-foreground/70">{w.topic}</p>
                         <p className="mt-3 leading-relaxed break-words whitespace-pre-wrap">{w.summary}</p>
                         {spread.some((s) => s.winner_id === w.id) && (
-                          <div className="mt-5 border-t pt-4">
-                            <p className="text-sm font-semibold text-muted-foreground">{c.spread.title}</p>
+                          <div className={cn("mt-5 border-t pt-4", trackColor[t.key].line)}>
+                            <p className="text-sm font-semibold text-foreground/70">{c.spread.title}</p>
                             <ul className="mt-2 space-y-3">
                               {spread
                                 .filter((s) => s.winner_id === w.id)
                                 .map((s) => (
                                   <li key={s.id}>
                                     <p className="flex flex-wrap items-center gap-2 font-semibold">
-                                      <span className={cn("rounded px-1.5 py-0.5 text-xs", s.status === "done" ? "bg-emerald-50 text-emerald-700" : "bg-brand-soft text-brand")}>{c.spread.status[s.status]}</span>
+                                      <span className={cn("rounded bg-white px-1.5 py-0.5 text-xs", s.status === "done" ? "text-emerald-700" : "text-brand")}>{c.spread.status[s.status]}</span>
                                       {s.place}
-                                      <span className="text-sm font-normal text-muted-foreground">{s.period}</span>
+                                      <span className="text-sm font-normal text-foreground/70">{s.period}</span>
                                     </p>
                                     <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">{s.body}</p>
                                   </li>
@@ -150,19 +156,17 @@ export default async function Knsu2026Page() {
         <SectionHeader eyebrow="TRACKS" title={c.tracksTitle} description={c.tracksDescription} />
         <div className="grid gap-4 md:grid-cols-2">
           {c.tracks.map((t) => (
-            <article key={t.key} className="rounded-2xl border bg-white p-6 md:p-8">
-              <span className={cn("rounded-full px-3 py-1 text-sm font-bold", t.key === "student" ? "bg-emerald-50 text-emerald-700" : "bg-brand-soft text-brand")}>
-                {t.tag}
-              </span>
+            <article key={t.key} className={cn("rounded-2xl border p-6 md:p-8", trackColor[t.key].card)}>
+              <span className={cn("rounded-full px-3 py-1 text-sm font-bold text-white", trackColor[t.key].tag)}>{t.tag}</span>
               <h3 className="mt-4 text-xl font-bold md:text-2xl">{t.name}</h3>
-              <p className="mt-1 text-muted-foreground">{t.target}</p>
+              <p className="mt-1 text-foreground/70">{t.target}</p>
               {t.topics.map((g) => (
-                <div key={g.who} className="mt-5">
-                  <p className="text-sm font-semibold text-muted-foreground">{g.who} 주제</p>
+                <div key={g.who} className={cn("mt-5 border-t pt-5", trackColor[t.key].line)}>
+                  <p className="text-sm font-semibold text-foreground/70">{g.who} 주제</p>
                   <ul className="mt-2 space-y-2">
                     {g.items.map((a) => (
                       <li key={a} className="flex items-start gap-2.5">
-                        <Check className="mt-1 size-4 shrink-0 text-brand" />
+                        <Check className={cn("mt-1 size-4 shrink-0", trackColor[t.key].icon)} />
                         <span className="leading-relaxed">{a}</span>
                       </li>
                     ))}
@@ -281,9 +285,9 @@ export default async function Knsu2026Page() {
           {c.awards.map((a) => (
             <div key={a.track}>
               <h3 className="mb-3 text-lg font-bold">{a.title}</h3>
-              <div className="overflow-x-auto rounded-2xl border bg-white">
+              <div className={cn("overflow-x-auto rounded-2xl border", trackColor[a.track].card)}>
                 <table className="w-full min-w-[42rem] text-left">
-                  <thead className="border-b bg-muted/50 text-sm text-muted-foreground">
+                  <thead className={cn("border-b bg-white/60 text-sm text-foreground/70", trackColor[a.track].line)}>
                     <tr>
                       <th className="px-5 py-3 font-medium">{c.awardsHead.grade}</th>
                       <th className="px-5 py-3 font-medium">{a.countHead}</th>
@@ -293,7 +297,7 @@ export default async function Knsu2026Page() {
                   </thead>
                   <tbody>
                     {a.rows.map((r, i) => (
-                      <tr key={r.grade} className="border-b">
+                      <tr key={r.grade} className={cn("border-b", trackColor[a.track].line)}>
                         <td className="px-5 py-3.5 font-semibold whitespace-nowrap">
                           <Trophy className={cn("mr-2 inline size-4 align-[-2px]", i === 0 ? "text-amber-500" : "text-muted-foreground")} />
                           {r.grade}
@@ -302,7 +306,7 @@ export default async function Knsu2026Page() {
                         <td className="px-5 py-3.5 font-semibold whitespace-nowrap">{r.prize}</td>
                         {i === 0 && (
                           // 비고가 같은 칸은 계획서처럼 합칩니다.
-                          <td rowSpan={a.joinNote ? a.rows.length : a.rows.length + 1} className="border-l px-5 py-3.5 text-sm leading-relaxed">
+                          <td rowSpan={a.joinNote ? a.rows.length : a.rows.length + 1} className={cn("border-l px-5 py-3.5 text-sm leading-relaxed", trackColor[a.track].line)}>
                             {a.mainNote}
                           </td>
                         )}
@@ -312,7 +316,7 @@ export default async function Knsu2026Page() {
                       <td className="px-5 py-3.5 font-semibold whitespace-nowrap">{c.joinAward.grade}</td>
                       <td className="px-5 py-3.5 text-sm">{c.joinAward.count}</td>
                       <td className="px-5 py-3.5 font-semibold whitespace-nowrap">{c.joinAward.prize}</td>
-                      {a.joinNote && <td className="border-l px-5 py-3.5 text-sm leading-relaxed">{a.joinNote}</td>}
+                      {a.joinNote && <td className={cn("border-l px-5 py-3.5 text-sm leading-relaxed", trackColor[a.track].line)}>{a.joinNote}</td>}
                     </tr>
                   </tbody>
                 </table>
