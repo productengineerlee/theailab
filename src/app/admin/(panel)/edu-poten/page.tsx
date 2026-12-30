@@ -6,6 +6,8 @@ import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { ContestMentoringButtons } from "@/components/admin/ContestMentoringButtons"
 import { ContestTopicReply } from "@/components/admin/ContestTopicReply"
 import { CsvDownload } from "@/components/admin/CsvDownload"
+import { PotenCasebook } from "@/components/admin/PotenCasebook"
+import { PotenPurge } from "@/components/admin/PotenPurge"
 import { PotenReview } from "@/components/admin/PotenReview"
 import { PotenSurveyResults } from "@/components/admin/PotenSurveyResults"
 import { PotenWorks, type PotenFileRow, type PotenWorkRow } from "@/components/admin/PotenWorks"
@@ -51,15 +53,16 @@ interface TopicRow {
 }
 
 const BASE = "/admin/edu-poten"
+const TABS = ["entries", "topics", "mentoring", "works", "review", "survey", "casebook", "purge"] as const
 
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl border bg-white py-12 text-center text-sm text-muted-foreground">{children}</p>
 const TrialMark = () => <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">시험</span>
 
 async function PotenPanel({ searchParams }: { searchParams: SP }) {
   const { tab } = await searchParams
-  const current = tab === "topics" || tab === "mentoring" || tab === "works" || tab === "review" || tab === "survey" ? tab : "entries"
+  const current = TABS.find((t) => t === tab) ?? "entries"
   const { supabase } = await requireAdmin()
-  const [entriesRes, membersRes, topicsRes, worksRes, filesRes, reviewsRes, trialJudgesRes, trialAnswersRes] = await Promise.all([
+  const [entriesRes, membersRes, topicsRes, worksRes, filesRes, reviewsRes, trialJudgesRes, trialAnswersRes, trialCloseRes] = await Promise.all([
     supabase.from("poten_entries").select("*").order("created_at", { ascending: false }),
     supabase.from("poten_members").select("*").order("position", { ascending: true }),
     supabase.from("poten_topics").select("*").order("created_at", { ascending: true }),
@@ -68,12 +71,13 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
     supabase.from("poten_reviews").select("*"),
     supabase.from("poten_judges").select("id").eq("is_trial", true),
     supabase.from("poten_survey_answers").select("id").eq("is_trial", true),
+    supabase.from("poten_close").select("*").eq("is_trial", true).maybeSingle(),
   ])
-  const error = entriesRes.error ?? membersRes.error ?? topicsRes.error ?? worksRes.error ?? filesRes.error ?? reviewsRes.error ?? trialJudgesRes.error ?? trialAnswersRes.error
+  const error = entriesRes.error ?? membersRes.error ?? topicsRes.error ?? worksRes.error ?? filesRes.error ?? reviewsRes.error ?? trialJudgesRes.error ?? trialAnswersRes.error ?? trialCloseRes.error
   if (error) {
     return (
       <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql, contest-edu-poten-submit.sql, contest-edu-poten-review.sql, contest-edu-poten-result.sql, contest-edu-poten-survey.sql을 모두 실행했는지 확인해 주세요. ({error.message})
+        에듀-포텐 자료를 불러오지 못했습니다. supabase/contest-edu-poten.sql, contest-edu-poten-submit.sql, contest-edu-poten-review.sql, contest-edu-poten-result.sql, contest-edu-poten-survey.sql, contest-edu-poten-close.sql을 모두 실행했는지 확인해 주세요. ({error.message})
       </p>
     )
   }
@@ -91,6 +95,8 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
   const reviews = (reviewsRes.data ?? []) as PotenReviewRow[]
   const trialJudges = trialJudgesRes.data?.length ?? 0
   const trialAnswers = trialAnswersRes.data?.length ?? 0
+  const trialClose = trialCloseRes.data
+  const trialClosed = !!(trialClose?.casebook_path || trialClose?.report_submitted_on || trialClose?.purged_at)
   const person = (e: EntryRow) => potenWho(e.team_name, people(e.id)[0])
   const who = (e: EntryRow) => `${potenTrack(e.track)?.name} · ${person(e)}`
 
@@ -101,6 +107,8 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
     { key: "works", href: `${BASE}?tab=works`, label: "작품 제출", count: `${works.length}/${entries.length}` },
     { key: "review", href: `${BASE}?tab=review`, label: "심사·집계", count: "" },
     { key: "survey", href: `${BASE}?tab=survey`, label: "만족도 조사", count: "" },
+    { key: "casebook", href: `${BASE}?tab=casebook`, label: "사례집", count: "" },
+    { key: "purge", href: `${BASE}?tab=purge`, label: "개인정보 파기", count: "" },
   ]
 
   return (
@@ -124,15 +132,15 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
 
       {current === "entries" && (
         <>
-          {(trial > 0 || trialJudges > 0 || trialAnswers > 0) && (
+          {(trial > 0 || trialJudges > 0 || trialAnswers > 0 || trialClosed) && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
               <p>
                 <b>
-                  시험 운영 때 받은 신청이 {trial}건, 시험용 심사위원이 {trialJudges}명, 시험 조사 답변이 {trialAnswers}건 있습니다.
+                  시험 운영 때 받은 신청이 {trial}건, 시험용 심사위원이 {trialJudges}명, 시험 조사 답변이 {trialAnswers}건 있습니다.{trialClosed && " 시험 사례집·파기 기록도 있습니다."}
                 </b>{" "}
                 실제 신청을 막지는 않지만, 신청을 시작하기 전에 지워 주세요.
               </p>
-              <ConfirmSubmit action={deletePotenTrials} label="시험 신청 모두 지우기" confirmMessage={`시험 신청 ${trial}건을 참가자, 올린 글, 작품과 파일까지 모두 지우고, 시험용 심사위원 ${trialJudges}명과 점수, 시험 조사 답변 ${trialAnswers}건도 지웁니다. 되돌릴 수 없습니다.`} />
+              <ConfirmSubmit action={deletePotenTrials} label="시험 신청 모두 지우기" confirmMessage={`시험 신청 ${trial}건을 참가자, 올린 글, 작품과 파일까지 모두 지우고, 시험용 심사위원 ${trialJudges}명과 점수, 시험 조사 답변 ${trialAnswers}건, 시험 사례집과 파기 기록도 지웁니다. 되돌릴 수 없습니다.`} />
             </div>
           )}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
@@ -211,6 +219,10 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
 
       {current === "survey" && <PotenSurveyResults trial={isPotenTrial()} />}
 
+      {current === "casebook" && <PotenCasebook trial={isPotenTrial()} />}
+
+      {current === "purge" && <PotenPurge trial={isPotenTrial()} />}
+
       {current === "topics" &&
         (topics.length === 0 ? (
           <Empty>아직 올라온 주제가 없습니다.</Empty>
@@ -267,7 +279,7 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
 export default function AdminPotenPage({ searchParams }: PageProps<"/admin/edu-poten">) {
   return (
     <>
-      <AdminPageHeader title="이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발, 작품 제출과 심사, 만족도 조사를 관리합니다." />
+      <AdminPageHeader title="이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발, 작품 제출과 심사, 만족도 조사, 사례집 공개와 개인정보 파기를 관리합니다." />
       <Suspense fallback={<AdminLoading />}>
         <PotenPanel searchParams={searchParams} />
       </Suspense>

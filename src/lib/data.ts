@@ -58,6 +58,19 @@ export async function getPotenWinners(): Promise<PotenWinner[]> {
   return data as PotenWinner[]
 }
 
+/** 공개한 이노 에듀-포텐 우수 사례집의 크기. 없으면 null */
+export async function getPotenCasebookSize(): Promise<number | null> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(TAGS.potenWinners)
+
+  if (!isSupabaseConfigured) return null
+
+  const { data, error } = await createPublicClient().rpc("poten_casebook")
+  if (error) console.error("[getPotenCasebookSize]", error.message)
+  return (data as { size: number } | null)?.size ?? null
+}
+
 export interface ContestShowcase {
   photos: ContestPhoto[]
   spread: ContestSpread[]

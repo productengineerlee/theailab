@@ -91,6 +91,25 @@ export const OPEN_FOLDER = "knsu-2026-open"
 export const PURGE_DAYS = 7
 /** 파기 확인 문구 */
 export const PURGE_PHRASE = "파기합니다"
+/** 파기하지 못한 까닭 (DB 함수가 돌려주는 값) */
+export const PURGE_ERROR: Record<string, string> = {
+  already: "이미 파기했습니다.",
+  no_report: "결과보고서 제출일을 먼저 저장해 주세요. 제출일 전에는 파기할 수 없습니다.",
+  not_announced: "결과를 발표하지 않아 남길 수상 명단이 없습니다. 발표한 뒤에 파기해 주세요.",
+  no_backup_note: "DB 백업 보관 기간을 적어 주세요.",
+  files_left: "지워지지 않은 제출 파일이 있어 멈췄습니다. 신청 자료는 그대로 있습니다. 다시 실행해 주세요.",
+}
+/** 파기 전에 확인하는 자료 전달 */
+export interface Handover {
+  name: string
+  label: string
+}
+export const CONTEST_HANDOVER: Handover[] = [
+  { name: "entries", label: "참가 신청 명단을 내려받아 학교에 전달했습니다." },
+  { name: "review", label: "심사 결과(트랙 A·B)를 내려받아 학교에 전달했습니다." },
+  { name: "mileage", label: "마일리지 지급 명단을 내려받아 학교에 전달했습니다." },
+  { name: "works", label: "보관이 필요한 작품 파일을 모두 내려받아 학교에 전달했습니다." },
+]
 
 export const JOIN_AWARD = knsu2026.joinAward.grade
 

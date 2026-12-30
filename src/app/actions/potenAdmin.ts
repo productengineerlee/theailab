@@ -70,14 +70,30 @@ export async function deletePotenSurveyAnswer(id: string) {
   revalidatePath(PATH)
 }
 
-/** 시험 운영 때 받은 신청, 시험용 심사위원, 시험 조사 답변을 한 번에 지웁니다. */
+/** 시험 운영 때 받은 신청, 시험용 심사위원, 조사 답변, 사례집과 파기 기록을 한 번에 지웁니다. */
 export async function deletePotenTrials() {
   const { supabase } = await requireAdmin()
+  // 사례집을 공개했거나 파기한 뒤에는 DB가 심사 상태를 잠그므로 가장 먼저 되돌립니다.
+  const { data: close, error: closeError } = await supabase.from("poten_close").select("casebook_path").eq("is_trial", true).maybeSingle()
+  if (closeError) throw new Error(closeError.message)
+  if (close?.casebook_path) {
+    const { error: fileError } = await supabase.storage.from(CONTEST_BUCKET).remove([close.casebook_path])
+    if (fileError) throw new Error(fileError.message)
+  }
+  const { error: resetError } = await supabase
+    .from("poten_close")
+    .update({ casebook_path: null, casebook_size: null, casebook_published_at: null, report_submitted_on: null, purged_at: null, purge_counts: null, backup_note: null })
+    .eq("is_trial", true)
+  if (resetError) throw new Error(resetError.message)
+
   const { data, error } = await supabase.from("poten_entries").select("id").eq("is_trial", true)
   if (error) throw new Error(error.message)
   for (const { id } of data) await deletePotenEntry(id)
   const { error: surveyError } = await supabase.from("poten_survey_answers").delete().eq("is_trial", true)
   if (surveyError) throw new Error(surveyError.message)
+  // 시험 파기 뒤에는 수상 명단이 신청과 끊어져 함께 지워지지 않습니다.
+  const { error: winnerError } = await supabase.from("poten_winners").delete().eq("is_trial", true)
+  if (winnerError) throw new Error(winnerError.message)
   const { error: judgeError } = await supabase.from("poten_judges").delete().eq("is_trial", true)
   if (judgeError) throw new Error(judgeError.message)
   const { error: stateError } = await supabase.from("poten_review_state").update({ note: null, finalized_at: null, announced_at: null }).eq("is_trial", true)

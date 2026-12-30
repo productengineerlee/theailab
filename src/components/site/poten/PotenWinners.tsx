@@ -17,7 +17,7 @@ export function PotenWinners({ winners }: { winners: PotenWinner[] }) {
             </h3>
             <ul className="grid gap-4 md:grid-cols-2">
               {list.map((w, i) => {
-                const people = w.members.map((m) => `${m.department} ${m.name}`).join(", ")
+                const people = w.members.map((m) => `${m.department} ${m.name}`.trim()).join(", ")
                 return (
                   <li key={i} className="rounded-2xl border bg-white p-6">
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1">

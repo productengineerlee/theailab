@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache"
 import type { FormState } from "@/app/actions/admin"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
-import { CONTEST_BUCKET, OPEN_FOLDER, PURGE_PHRASE } from "@/lib/contest"
+import { CONTEST_BUCKET, CONTEST_HANDOVER, OPEN_FOLDER, PURGE_ERROR, PURGE_PHRASE } from "@/lib/contest"
 import { TAGS } from "@/lib/data"
 
 const PATH = "/admin/contest"
@@ -137,17 +137,10 @@ export async function saveReportDate(_prev: FormState, fd: FormData): Promise<Fo
   return data.length ? ok("저장했습니다.") : fail("이미 파기했습니다.")
 }
 
-const PURGE_ERROR: Record<string, string> = {
-  already: "이미 파기했습니다.",
-  no_report: "결과보고서 제출일을 먼저 저장해 주세요. 제출일 전에는 파기할 수 없습니다.",
-  not_announced: "결과를 발표하지 않아 남길 수상 명단이 없습니다. 발표한 뒤에 파기해 주세요.",
-  no_backup_note: "DB 백업 보관 기간을 적어 주세요.",
-}
-
 /** 개인정보 파기. 되돌릴 수 없습니다. 제출 파일을 먼저 지우고, 남은 파일이 없을 때만 DB 자료를 지웁니다. */
 export async function purgeContest(_prev: FormState, fd: FormData): Promise<FormState> {
   const { supabase } = await requireAdmin()
-  if (["entries", "review", "mileage", "works"].some((k) => fd.get(k) !== "on")) return fail("필요한 자료를 모두 전달했는지 확인하고 표시해 주세요.")
+  if (CONTEST_HANDOVER.some((h) => fd.get(h.name) !== "on")) return fail("필요한 자료를 모두 전달했는지 확인하고 표시해 주세요.")
   const backup = text(fd, "backup", 200)
   if (!backup) return fail(PURGE_ERROR.no_backup_note)
   if (text(fd, "phrase", 20) !== PURGE_PHRASE) return fail(`확인 문구 '${PURGE_PHRASE}'를 정확히 입력해 주세요.`)
@@ -170,6 +163,6 @@ export async function purgeContest(_prev: FormState, fd: FormData): Promise<Form
   }
   const { data, error } = await supabase.rpc("contest_purge", { p_backup_note: backup })
   if (error) return fail(error.message)
-  if (data !== "ok") return fail(PURGE_ERROR[data as string] ?? "지워지지 않은 제출 파일이 있어 멈췄습니다. 신청 자료는 그대로 있습니다. 다시 실행해 주세요.")
+  if (data !== "ok") return fail(PURGE_ERROR[data as string] ?? PURGE_ERROR.files_left)
   return ok("개인정보를 파기했습니다.")
 }

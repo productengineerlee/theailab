@@ -4,7 +4,7 @@ import { useActionState, useState, type ChangeEvent } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import type { FormState } from "@/app/actions/admin"
-import { addContestPhoto, publishCasebook, publishContestPhotos, saveCasebook, saveContestPhoto, saveContestSpread } from "@/app/actions/contestCloseAdmin"
+import { addContestPhoto, publishContestPhotos, saveContestPhoto, saveContestSpread } from "@/app/actions/contestCloseAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
@@ -115,7 +115,16 @@ export function PhotoForm({ photo }: { photo: ContestPhoto }) {
   )
 }
 
-export function CasebookForm({ uploaded, published }: { uploaded: boolean; published: boolean }) {
+interface CasebookFormProps {
+  uploaded: boolean
+  published: boolean
+  /** 저장소에서 사례집을 두는 폴더 */
+  folder: string
+  save: (path: string, size: number) => Promise<FormState>
+  publish: (on: boolean) => Promise<FormState>
+}
+
+export function CasebookForm({ uploaded, published, folder, save, publish }: CasebookFormProps) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [state, setState] = useState<FormState>(idle)
@@ -145,11 +154,11 @@ export function CasebookForm({ uploaded, published }: { uploaded: boolean; publi
       input.value = ""
       if (!/\.pdf$/i.test(file.name)) return { status: "error", message: "PDF 파일만 올릴 수 있습니다." }
       if (file.size > MAX_CASEBOOK) return { status: "error", message: "50MB 이하만 올릴 수 있습니다." }
-      const path = `${OPEN_FOLDER}/casebook/${crypto.randomUUID()}.pdf`
+      const path = `${folder}/casebook/${crypto.randomUUID()}.pdf`
       const storage = createBrowserSupabase().storage.from(CONTEST_BUCKET)
       const { error } = await storage.upload(path, file, { contentType: "application/pdf" })
       if (error) throw new Error(error.message)
-      const saved = await saveCasebook(path, file.size)
+      const saved = await save(path, file.size)
       if (saved.status === "error") await storage.remove([path])
       return saved
     })
@@ -161,7 +170,7 @@ export function CasebookForm({ uploaded, published }: { uploaded: boolean; publi
       <Input id="casebook-file" type="file" accept="application/pdf,.pdf" disabled={busy} onChange={upload} className="bg-white" />
       <FormMessage state={state} />
       {uploaded && (
-        <Button type="button" variant={published ? "outline" : "default"} disabled={busy} onClick={() => run(() => publishCasebook(!published))}>
+        <Button type="button" variant={published ? "outline" : "default"} disabled={busy} onClick={() => run(() => publish(!published))}>
           {busy && <Loader2 className="animate-spin" />}
           {published ? "사례집 공개 취소" : "사례집 공개하기"}
         </Button>

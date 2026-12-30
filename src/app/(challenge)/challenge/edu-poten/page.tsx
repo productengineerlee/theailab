@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Check, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
+import { ArrowRight, BookOpen, CalendarDays, Check, Download, FileText, ShieldCheck, Trophy, Users } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
 import { PotenNav } from "@/components/site/poten/PotenNav"
 import { PotenNotice } from "@/components/site/poten/PotenNotice"
@@ -10,7 +10,8 @@ import { Section, SectionHeader } from "@/components/site/Section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { company, eduPoten as c } from "@/content/site"
-import { getPotenWinners } from "@/lib/data"
+import { formatSize } from "@/lib/contest"
+import { getPotenCasebookSize, getPotenWinners } from "@/lib/data"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
 const tagColor = { learning: "bg-emerald-50 text-emerald-700", creative: "bg-brand-soft text-brand", vision: "bg-amber-50 text-amber-800" }
 
 export default async function EduPotenPage() {
-  const winners = await getPotenWinners()
+  const [winners, casebookSize] = await Promise.all([getPotenWinners(), getPotenCasebookSize()])
+  const casebookHref = subsiteHref(`/challenge/${c.slug}/casebook`)
   return (
     <>
       <PageHero
@@ -50,6 +52,20 @@ export default async function EduPotenPage() {
       {winners.length > 0 && (
         <Section tone="muted" id="winners">
           <SectionHeader eyebrow="WINNERS" title={c.winnersTitle} description={c.winnersDescription} />
+          {casebookSize !== null && (
+            <div className="mb-10 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <a href={casebookHref} target="_blank">
+                  <BookOpen /> {c.casebook.view}
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a href={`${casebookHref}?download`}>
+                  <Download /> {c.casebook.download} (PDF, {formatSize(casebookSize)})
+                </a>
+              </Button>
+            </div>
+          )}
           <PotenWinners winners={winners} />
         </Section>
       )}

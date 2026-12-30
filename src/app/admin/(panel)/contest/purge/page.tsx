@@ -1,8 +1,9 @@
 import { Suspense } from "react"
+import { purgeContest, saveReportDate } from "@/app/actions/contestCloseAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { PurgeForm, ReportDateForm } from "@/components/admin/ContestPurgeForms"
 import { requireAdmin } from "@/lib/admin"
-import { PURGE_DAYS } from "@/lib/contest"
+import { CONTEST_HANDOVER, PURGE_DAYS } from "@/lib/contest"
 import { cn } from "@/lib/utils"
 
 const COUNT_LABEL = [
@@ -64,7 +65,7 @@ async function PurgePanel() {
     <div className="space-y-6">
       <section className="space-y-4 rounded-xl border bg-white p-5">
         <h2 className="text-lg font-bold">파기 기한</h2>
-        <ReportDateForm date={reported} />
+        <ReportDateForm date={reported} save={saveReportDate} />
         {deadline && (
           <p className={cn("rounded-lg p-3 text-sm font-semibold", late ? "bg-destructive/10 text-destructive" : "bg-brand-soft text-brand")}>
             {deadline}까지 파기해야 합니다.{late && " 기한이 지났습니다."}
@@ -92,7 +93,7 @@ async function PurgePanel() {
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">되돌릴 수 없습니다. 만족도 조사의 의견에 이름이나 연락처가 적혀 있으면 조사 화면에서 먼저 지워 주세요.</p>
         </div>
         {blocked && <p className="rounded-lg bg-muted p-3 text-sm font-medium">{blocked}</p>}
-        <PurgeForm disabled={!!blocked} />
+        <PurgeForm disabled={!!blocked} handover={CONTEST_HANDOVER} save={purgeContest} />
       </section>
     </div>
   )

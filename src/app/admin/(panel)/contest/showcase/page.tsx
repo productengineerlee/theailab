@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Image from "next/image"
-import { deleteContestPhoto, deleteContestSpread, setCasebookCheck, setContestPhotoPublished } from "@/app/actions/contestCloseAdmin"
+import { deleteContestPhoto, deleteContestSpread, publishCasebook, saveCasebook, setCasebookCheck, setContestPhotoPublished } from "@/app/actions/contestCloseAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { CasebookForm, PhotoForm, PhotoPublishButton, PhotoUpload, SpreadForm } from "@/components/admin/ContestShowcaseForms"
@@ -8,7 +8,7 @@ import { CsvDownload } from "@/components/admin/CsvDownload"
 import { Button } from "@/components/ui/button"
 import { knsu2026 } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
-import { CONTEST_TRACK_LABEL, formatSize, type ContestPhoto, type ContestSpread, type ContestWinner } from "@/lib/contest"
+import { CONTEST_TRACK_LABEL, formatSize, OPEN_FOLDER, type ContestPhoto, type ContestSpread, type ContestWinner } from "@/lib/contest"
 import { cn } from "@/lib/utils"
 
 const CHECKS = [
@@ -128,7 +128,7 @@ async function ShowcasePanel() {
             <span className={cn("font-semibold", close.casebook_published_at ? "text-emerald-700" : "text-muted-foreground")}>{close.casebook_published_at ? "공개 중" : "비공개"}</span>
           </p>
         )}
-        <CasebookForm uploaded={!!close?.casebook_path} published={!!close?.casebook_published_at} />
+        <CasebookForm uploaded={!!close?.casebook_path} published={!!close?.casebook_published_at} folder={OPEN_FOLDER} save={saveCasebook} publish={publishCasebook} />
       </section>
 
       <section className="space-y-5 rounded-xl border bg-white p-5">

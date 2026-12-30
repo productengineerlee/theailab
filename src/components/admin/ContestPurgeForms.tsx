@@ -2,19 +2,20 @@
 
 import { useActionState } from "react"
 import type { FormState } from "@/app/actions/admin"
-import { purgeContest, saveReportDate } from "@/app/actions/contestCloseAdmin"
 import { FormMessage } from "@/components/admin/FormMessage"
 import { submitWithoutReset } from "@/components/admin/submitWithoutReset"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { PURGE_PHRASE } from "@/lib/contest"
+import { PURGE_PHRASE, type Handover } from "@/lib/contest"
+
+type SaveAction = (prev: FormState, fd: FormData) => Promise<FormState>
 
 const idle: FormState = { status: "idle" }
 
-export function ReportDateForm({ date }: { date: string | null }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveReportDate, idle)
+export function ReportDateForm({ date, save }: { date: string | null; save: SaveAction }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, idle)
   return (
     <form onSubmit={submitWithoutReset(action)} className="space-y-3">
       <div className="flex flex-wrap items-end gap-3">
@@ -31,15 +32,15 @@ export function ReportDateForm({ date }: { date: string | null }) {
   )
 }
 
-const HANDOVER = [
-  { name: "entries", label: "참가 신청 명단을 내려받아 학교에 전달했습니다." },
-  { name: "review", label: "심사 결과(트랙 A·B)를 내려받아 학교에 전달했습니다." },
-  { name: "mileage", label: "마일리지 지급 명단을 내려받아 학교에 전달했습니다." },
-  { name: "works", label: "보관이 필요한 작품 파일을 모두 내려받아 학교에 전달했습니다." },
-]
+interface PurgeFormProps {
+  disabled: boolean
+  /** 파기 전에 표시해야 하는 자료 전달 목록 */
+  handover: Handover[]
+  save: SaveAction
+}
 
-export function PurgeForm({ disabled }: { disabled: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(purgeContest, idle)
+export function PurgeForm({ disabled, handover, save }: PurgeFormProps) {
+  const [state, action, pending] = useActionState<FormState, FormData>(save, idle)
   const submit = submitWithoutReset(action)
   return (
     <form
@@ -51,7 +52,7 @@ export function PurgeForm({ disabled }: { disabled: boolean }) {
     >
       <fieldset disabled={disabled} className="space-y-4 disabled:opacity-60">
         <ul className="space-y-2.5">
-          {HANDOVER.map((h) => (
+          {handover.map((h) => (
             <li key={h.name} className="flex items-start gap-2.5">
               <Checkbox id={`purge-${h.name}`} name={h.name} className="mt-0.5" />
               <Label htmlFor={`purge-${h.name}`} className="leading-relaxed">

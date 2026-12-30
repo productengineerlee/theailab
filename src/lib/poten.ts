@@ -1,11 +1,22 @@
 import { eduPoten, eduPotenForm } from "@/content/site"
-import type { ContestPhase, ContestTopic, MentoringStatus } from "@/lib/contest"
+import type { ContestPhase, ContestTopic, Handover, MentoringStatus } from "@/lib/contest"
 
 /** 이노 에듀-포텐: 신청자 화면과 관리자 화면이 함께 쓰는 형식 */
 export type PotenTrack = (typeof eduPoten.tracks)[number]["key"]
 
 /** 멘토링 선발 인원 (트랙별) */
 export const POTEN_MENTORING_CAPACITY = 3
+
+/** 사례집을 두는 폴더. 신청자의 제출 파일(edu-poten/)과 나눠, 파기할 때 남습니다. */
+export const POTEN_OPEN_FOLDER = "edu-poten-open"
+
+/** 파기 전에 확인하는 자료 전달 */
+export const POTEN_HANDOVER: Handover[] = [
+  { name: "entries", label: "참가 신청 명단을 내려받아 학교에 전달했습니다." },
+  { name: "review", label: "심사 결과를 내려받아 학교에 전달했습니다." },
+  { name: "mileage", label: "마일리지 대상 명단을 내려받아 학교에 전달했습니다." },
+  { name: "works", label: "보관이 필요한 작품 파일을 모두 내려받아 학교에 전달했습니다." },
+]
 
 export interface PotenMember {
   name: string
