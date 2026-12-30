@@ -279,7 +279,7 @@ async function PotenPanel({ searchParams }: { searchParams: SP }) {
 export default function AdminPotenPage({ searchParams }: PageProps<"/admin/edu-poten">) {
   return (
     <>
-      <AdminPageHeader title="이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발, 작품 제출과 심사, 만족도 조사, 사례집 공개와 개인정보 파기를 관리합니다." />
+      <AdminPageHeader title="2026 이노 에듀-포텐" description="참가 신청, 주제 컨설팅 회신, 전문가 멘토링 선발, 작품 제출과 심사, 만족도 조사, 사례집 공개와 개인정보 파기를 관리합니다." />
       <Suspense fallback={<AdminLoading />}>
         <PotenPanel searchParams={searchParams} />
       </Suspense>
