@@ -2,7 +2,8 @@
 
 import { eduPotenForm } from "@/content/site"
 import { checkContestFile } from "@/lib/contest"
-import { isHttpUrl, isPotenTrial, potenApplyPhase, potenFileFields, potenSubmitPhase, potenTrack, type PotenFileKind, type PotenMine } from "@/lib/poten"
+import { isHttpUrl, isPotenTrial, potenApplyPhase, potenFileFields, potenSubmitPhase, potenSurveyPhase, potenTrack, type PotenFileKind, type PotenMine } from "@/lib/poten"
+import { readPotenSurvey } from "@/lib/potenSurvey"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createPublicClient } from "@/lib/supabase/public"
 
@@ -82,18 +83,20 @@ export async function submitPotenEntry(_prev: PotenApplyState, fd: FormData): Pr
 async function lookup(receipt: string, phone: string): Promise<PotenMine | null> {
   const supabase = createPublicClient()
   const auth = { p_receipt: receipt, p_phone: phone }
-  const [entry, submission, fix, result] = await Promise.all([
+  const [entry, submission, fix, result, surveyed] = await Promise.all([
     supabase.rpc("poten_lookup", auth),
     supabase.rpc("poten_my_submission", auth),
     supabase.rpc("poten_fix_note", auth),
     supabase.rpc("poten_my_result", auth),
+    supabase.rpc("poten_survey_done", auth),
   ])
   if (entry.error) throw new Error(entry.error.message)
   // 제출한 작품이 없는 것처럼 보이면 다시 내다가 내용을 잃을 수 있으므로, 제출 내역을 못 읽어도 오류로 봅니다.
   if (submission.error) throw new Error(submission.error.message)
   if (fix.error) throw new Error(fix.error.message)
   if (result.error) throw new Error(result.error.message)
-  return entry.data ? { ...(entry.data as Omit<PotenMine, "submission" | "fixNote" | "result">), submission: submission.data, fixNote: fix.data, result: result.data } : null
+  if (surveyed.error) throw new Error(surveyed.error.message)
+  return entry.data ? { ...(entry.data as Omit<PotenMine, "submission" | "fixNote" | "result" | "surveyed">), submission: submission.data, fixNote: fix.data, result: result.data, surveyed: surveyed.data } : null
 }
 
 /** 제출할 수 없으면 이유를 돌려줍니다. 마감 뒤라도 보완 요청을 받았으면 낼 수 있습니다. 시험 신청으로는 실제 제출 기간에 낼 수 없습니다. */
@@ -167,12 +170,25 @@ async function submitWork(receipt: string, phone: string, fd: FormData): Promise
   return data === "ok" ? null : (SUBMIT_MESSAGE[data as string] ?? SAVE_ERROR)
 }
 
+/** 공모전 만족도 조사. 문제가 있으면 안내 문구를, 제출했으면 null을 돌려줍니다. */
+async function submitSurvey(receipt: string, phone: string, fd: FormData): Promise<string | null> {
+  const { errors } = eduPotenForm.survey
+  if (potenSurveyPhase() !== "open") return errors.phase
+  const position = text(fd, "position", 1)
+  if (!/^[0-5]$/.test(position)) return errors.who
+  const answers = readPotenSurvey("contest", fd)
+  if (!answers) return errors.missing
+  const { data, error } = await createPublicClient().rpc("poten_survey_submit", { p_receipt: receipt, p_phone: phone, p_position: Number(position), p_answers: answers })
+  if (error) throw new Error(error.message)
+  return data === "ok" ? null : data === "already" ? errors.already : errors.save
+}
+
 const RESULT_MESSAGE: Record<string, string> = {
   limit: "주제는 5개까지 올릴 수 있습니다.",
   already: "이미 멘토링을 신청했습니다.",
 }
 
-/** 내 신청 화면의 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit) */
+/** 내 신청 화면의 동작: 조회(lookup), 주제 올리기(topic), 멘토링 신청(mentoring), 작품 제출(submit), 만족도 조사(survey) */
 export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<PotenMyState> {
   const intent = text(fd, "intent", 20)
   if (intent === "logout") return { status: "idle" }
@@ -192,6 +208,11 @@ export async function potenMyAction(prev: PotenMyState, fd: FormData): Promise<P
       const problem = await submitWork(receipt, phone, fd)
       if (problem) return fail(problem)
       message = eduPotenForm.submit.success
+    }
+    if (intent === "survey") {
+      const problem = await submitSurvey(receipt, phone, fd)
+      if (problem) return fail(problem)
+      message = eduPotenForm.survey.done
     }
     if (intent === "topic" || intent === "mentoring") {
       if (potenApplyPhase() !== "open") return fail("지금은 신청 기간이 아닙니다.")

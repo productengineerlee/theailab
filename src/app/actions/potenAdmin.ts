@@ -62,12 +62,22 @@ export async function deletePotenEntry(id: string) {
   revalidatePath(PATH)
 }
 
-/** 시험 운영 때 받은 신청과 시험용 심사위원을 한 번에 지웁니다. */
+/** 만족도 조사 답변 하나를 지웁니다. */
+export async function deletePotenSurveyAnswer(id: string) {
+  const { supabase } = await requireAdmin()
+  const { error } = await supabase.from("poten_survey_answers").delete().eq("id", id)
+  if (error) throw new Error(error.message)
+  revalidatePath(PATH)
+}
+
+/** 시험 운영 때 받은 신청, 시험용 심사위원, 시험 조사 답변을 한 번에 지웁니다. */
 export async function deletePotenTrials() {
   const { supabase } = await requireAdmin()
   const { data, error } = await supabase.from("poten_entries").select("id").eq("is_trial", true)
   if (error) throw new Error(error.message)
   for (const { id } of data) await deletePotenEntry(id)
+  const { error: surveyError } = await supabase.from("poten_survey_answers").delete().eq("is_trial", true)
+  if (surveyError) throw new Error(surveyError.message)
   const { error: judgeError } = await supabase.from("poten_judges").delete().eq("is_trial", true)
   if (judgeError) throw new Error(judgeError.message)
   const { error: stateError } = await supabase.from("poten_review_state").update({ note: null, finalized_at: null, announced_at: null }).eq("is_trial", true)

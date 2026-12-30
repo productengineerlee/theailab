@@ -40,6 +40,8 @@ export interface PotenMine {
   fixNote: string | null
   /** award는 발표한 뒤에만 채워집니다. 수상하지 못했으면 null */
   result: { announced: boolean; award: string | null }
+  /** 만족도 조사에 참여한 사람 (members의 차례) */
+  surveyed: number[]
 }
 
 /** 발표한 수상작 (poten_winner_list 결과). members는 대표자부터 */
@@ -75,3 +77,7 @@ function phase(start: string, end: string): ContestPhase {
 export const potenApplyPhase = () => phase(eduPoten.applyStart, eduPoten.applyEnd)
 /** 작품 제출 기간 */
 export const potenSubmitPhase = () => phase(eduPoten.submitStart, eduPoten.submitEnd)
+/** 공모전 만족도 조사 기간 */
+export const potenSurveyPhase = () => phase(eduPoten.surveyStart, eduPoten.surveyEnd)
+/** 에듀-포텐 데이 만족도 조사 기간 */
+export const potenEventSurveyPhase = () => phase(eduPoten.eventSurveyStart, eduPoten.surveyEnd)

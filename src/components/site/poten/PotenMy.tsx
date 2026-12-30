@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react"
 import { potenMyAction, type PotenMyState } from "@/app/actions/poten"
 import { PotenResultCard } from "@/components/site/poten/PotenResultCard"
 import { PotenSubmit } from "@/components/site/poten/PotenSubmit"
+import { PotenSurvey } from "@/components/site/poten/PotenSurvey"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,19 +22,21 @@ const f = eduPotenForm.apply.fields
 const card = "rounded-2xl border bg-white p-6 md:p-8"
 const formBox = "mt-5 space-y-4 rounded-xl bg-muted/50 p-4 md:p-5"
 
-type Tab = "info" | "topic" | "mentoring" | "submit"
+type Tab = "info" | "topic" | "mentoring" | "submit" | "survey"
 
 interface PotenMyProps {
   /** 주제 컨설팅·멘토링 신청 기간인지 */
   open: boolean
   /** 작품 제출 기간 */
   submit: ContestPhase
+  /** 공모전 만족도 조사 기간 */
+  survey: ContestPhase
   /** 시험 운영 중 */
   trial: boolean
 }
 
 /** 접수번호와 연락처로 여는 신청자 화면. 두 값은 주소나 브라우저에 저장하지 않습니다. */
-export function PotenMy({ open, submit, trial }: PotenMyProps) {
+export function PotenMy({ open, submit, survey, trial }: PotenMyProps) {
   const [state, action, pending] = useActionState<PotenMyState, FormData>(potenMyAction, { status: "idle" })
   // 고르기 전에는 시기에 맞는 메뉴를 엽니다. (제출 기간에는 작품 제출, 발표한 뒤에는 결과가 있는 신청 내역)
   const [picked, setPicked] = useState<Tab | null>(null)
@@ -86,18 +89,21 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
   const auth = { receipt: state.receipt ?? "", phone: state.phone ?? "" }
   const track = potenTrack(mine.track)
   const replied = mine.topics.some((x) => x.reply)
+  const surveyDone = mine.surveyed.length >= mine.members.length
+  const surveyStatus = surveyDone ? eduPotenForm.survey.finished : mine.surveyed.length > 0 ? `${mine.surveyed.length}/${mine.members.length}명` : eduPotenForm.survey.status[survey]
   const tabs: { key: Tab; label: string; status?: string; done?: boolean }[] = [
     { key: "info", label: t.info, status: mine.result.announced ? eduPotenForm.result.status : undefined, done: true },
     { key: "topic", label: t.topic.title, status: mine.topics.length === 0 ? undefined : replied ? t.topic.replied : t.topic.waiting, done: replied },
     { key: "mentoring", label: t.mentoring.title, status: mine.mentoringStatus === "none" ? undefined : MENTORING_STATUS_LABEL[mine.mentoringStatus], done: mine.mentoringStatus === "selected" },
     { key: "submit", label: eduPotenForm.submit.title, status: mine.fixNote !== null ? eduPotenForm.submit.fixStatus : mine.submission ? eduPotenForm.submit.done : eduPotenForm.submit.status[submit], done: !!mine.submission && mine.fixNote === null },
+    { key: "survey", label: eduPotenForm.survey.title, status: surveyStatus, done: surveyDone },
   ]
 
   return (
     <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <nav aria-label={t.menuTitle} className="sticky top-26 z-10 mb-5 rounded-2xl border bg-white p-2 md:top-28 lg:top-24 lg:mb-0 lg:p-3">
         <p className="hidden px-3 pt-1 pb-2 text-sm font-semibold text-muted-foreground lg:block">{t.menuTitle}</p>
-        <ul className="grid grid-cols-4 gap-1 lg:grid-cols-1">
+        <ul className="grid grid-cols-3 gap-1 sm:grid-cols-5 lg:grid-cols-1">
           {tabs.map(({ key, label, status, done }) => (
             <li key={key}>
               <button
@@ -239,6 +245,11 @@ export function PotenMy({ open, submit, trial }: PotenMyProps) {
               }}
             />
           )}
+        </section>
+
+        <section hidden={tab !== "survey"} className={card}>
+          <h2 className="text-xl font-bold">{eduPotenForm.survey.title}</h2>
+          <PotenSurvey mine={mine} phase={survey} pending={pending} message={state.intent === "survey" && message} failed={state.status === "error"} onSubmit={send({ intent: "survey", ...auth })} />
         </section>
       </div>
     </div>

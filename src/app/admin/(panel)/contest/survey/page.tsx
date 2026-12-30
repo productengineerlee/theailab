@@ -3,6 +3,7 @@ import { deleteSurveyAnswer } from "@/app/actions/contestAdmin"
 import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminPageHeader"
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit"
 import { CsvDownload } from "@/components/admin/CsvDownload"
+import { SurveyTally } from "@/components/admin/SurveyTally"
 import { knsu2026, knsu2026Form } from "@/content/site"
 import { requireAdmin } from "@/lib/admin"
 import { JOIN_AWARD, type SurveyAnswers } from "@/lib/contest"
@@ -105,13 +106,13 @@ async function SurveyPanel() {
           />
         </div>
         {basic.map((b, i) => (
-          <Tally key={b.q} question={b.q} items={b.options.map((o) => ({ label: o, n: rows.filter((r) => r.answers.basic[i] === o).length }))} percent={percent} />
+          <SurveyTally key={b.q} question={b.q} items={b.options.map((o) => ({ label: o, n: rows.filter((r) => r.answers.basic[i] === o).length }))} percent={percent} />
         ))}
         {rating.map((r, i) => {
           if (r.off) return null
           const values = rows.flatMap((x) => x.answers.rating[i] ?? [])
           const mean = values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2) : "-"
-          return <Tally key={r.q} question={r.q} note={`평균 ${mean} / 5`} items={scale.map((label, k) => ({ label, n: values.filter((v) => v === 5 - k).length }))} percent={percent} />
+          return <SurveyTally key={r.q} question={r.q} note={`평균 ${mean} / 5`} items={scale.map((label, k) => ({ label, n: values.filter((v) => v === 5 - k).length }))} percent={percent} />
         })}
         {open.map((q, i) => {
           const list = rows.filter((r) => r.answers.open[i])
@@ -148,34 +149,6 @@ async function SurveyPanel() {
           </ul>
         </details>
       )}
-    </div>
-  )
-}
-
-interface TallyProps {
-  question: string
-  note?: string
-  items: { label: string; n: number }[]
-  percent: (n: number) => number
-}
-
-function Tally({ question, note, items, percent }: TallyProps) {
-  return (
-    <div>
-      <p className="font-semibold">
-        {question} {note && <span className="text-sm font-medium text-brand">{note}</span>}
-      </p>
-      <ul className="mt-2 space-y-1.5 text-sm">
-        {items.map((x) => (
-          <li key={x.label} className="grid grid-cols-[7rem_1fr_5.5rem] items-center gap-3">
-            <span>{x.label}</span>
-            <meter min={0} max={100} value={percent(x.n)} aria-label={`${x.label} ${percent(x.n)}%`} className="h-3 w-full" />
-            <span className="text-right text-muted-foreground">
-              {x.n}명 ({percent(x.n)}%)
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

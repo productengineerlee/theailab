@@ -69,7 +69,8 @@ export function ContestSurvey({ hidden, className, phase, surveyed, student, pen
   )
 }
 
-function Choice({ name, question, options }: { name: string; question: string; options: { value: string; label: string }[] }) {
+/** 보기 하나를 고르는 문항 */
+export function Choice({ name, question, options }: { name: string; question: string; options: { value: string; label: string }[] }) {
   return (
     <fieldset>
       <legend className="text-sm leading-relaxed font-medium">{question}</legend>
