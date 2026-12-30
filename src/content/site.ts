@@ -1173,7 +1173,7 @@ export const bootcampAdvanced = {
           courses: [{ title: "기초 기계학습", hours: 45 }],
           format: "온라인 VOD 15h + 오프라인 실강 30h",
           cert: "AICE Basic",
-          certNote: "국가공인 예정(12월)",
+          certNote: "국가공인",
           topics: [
             "인공지능 기초와 AI 구현 프로세스",
             "AIDU 노코드 데이터 분석·전처리",
@@ -1357,7 +1357,7 @@ export const bootcampPractical = {
       { area: "생성형 AI 기초", body: "생성형 AI 원리와 활용", hours: 10, mode: "온라인 VOD", note: "" },
       { area: "분석형 AI 기초", body: "데이터와 머신러닝 기초", hours: 10, mode: "온라인 VOD", note: "" },
       { area: "AI와 윤리·법·저작권", body: "AI 윤리, 관련 법, 저작권 쟁점", hours: 2, mode: "온라인 VOD", note: "" },
-      { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 분석 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic · 국가공인 예정(12월)" },
+      { area: "노코드 데이터 분석 + 자격검정", body: "노코드 툴(AIDU) 분석 실습, 자격 대비와 응시", hours: 18, mode: "오프라인", note: "AICE Basic · 국가공인" },
       { area: "생성형 AI 자격검정", body: "보고서·데이터 분석·AI 에이전트 입문 실습, 자격 대비와 응시", hours: 5, mode: "오프라인", note: "AICE Generative 2급" },
     ],
   },
@@ -1440,8 +1440,8 @@ type BootcampPracticalBase = typeof bootcampPractical
 type BootcampPracticalBaseTrack = BootcampPracticalBase["tracks"][number]
 
 export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack, "rows"> {
-  /** 교육핵심: 어떤 학생이 무엇을 하는 신입으로 성장하는지 한 문장 */
-  core?: string
+  /** 교육핵심: 어떤 학생이(before) 무엇을 직접 해 보고(practice) 어떤 신입으로 성장하는지(after) */
+  core?: { before: string; practice: string; after: string }
   /** 수강 대상 (선수 과목이 있는 트랙만) */
   audience?: string
   /** group은 과목이 나뉘는 트랙에서 그 과목의 첫 행에만 씁니다. */
@@ -1496,16 +1496,16 @@ export const bootcampPracticalVariants: {
         { ...bootcampPractical.stages[1], target: "4개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)" },
         { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
       ],
-      basic: {
-        ...bootcampPractical.basic,
-        rows: bootcampPractical.basic.rows.map((r) => (r.note.startsWith("AICE Basic") ? { ...r, note: "AICE Basic" } : r)),
-      },
       tracksTitle: "중급 · 직무 적용 심화 (60h, 4개 트랙 중 택 1)",
       tracks: [
         {
           key: "market-customer",
           name: "시장·고객·기획",
-          core: "아이디어만 있던 학생이 AI로 시장과 고객을 검증하고, 서비스 시제품과 사업계획서를 직접 만드는 마케팅·서비스기획 신입으로 성장합니다.",
+          core: {
+            before: "아이디어만 있던 학생",
+            practice: "AI로 시장과 고객을 검증하고, 서비스 시제품과 사업계획서를 직접 만듭니다.",
+            after: "마케팅·서비스기획 신입",
+          },
           rows: [
             { area: "AI 기반 시장·고객·경쟁 분석", body: "AI 리서치로 산업·경쟁사 조사, 고객 데이터 노코드 분석, 시장 규모 추정, 출처 검증", hours: 12 },
             { area: "전략·비즈니스 모델과 AI 서비스 기획", body: "고객 문제 정의, 비즈니스 모델 캔버스, 수익 구조와 KPI 설정, 요구사항 정의서·화면 설계", hours: 12 },
@@ -1519,7 +1519,11 @@ export const bootcampPracticalVariants: {
         {
           key: "operation-organization",
           name: "운영·조직혁신",
-          core: "현장 데이터를 처음 다루는 학생이 채용·재고 데이터를 AI로 분석하고, 업무 자동화 도구와 개선안을 직접 만드는 HR·운영 신입으로 성장합니다.",
+          core: {
+            before: "현장 데이터를 처음 다루는 학생",
+            practice: "채용·재고 데이터를 AI로 분석하고, 업무 자동화 도구와 개선안을 직접 만듭니다.",
+            after: "HR·운영 신입",
+          },
           rows: [
             { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 이직 요인 분석, 채용 AI의 편향·공정성 쟁점", hours: 12 },
             { area: "AI 기반 생산·운영 데이터 분석", body: "노코드 수요예측, 재고·발주 계획, 품질·공정 데이터의 이상 징후 분석", hours: 18 },
@@ -1532,7 +1536,11 @@ export const bootcampPracticalVariants: {
         {
           key: "data",
           name: "데이터혁신",
-          core: "코딩을 처음 해 보는 학생이 설문·리뷰 데이터를 Python으로 분석하고, AI 요약의 오류를 가려내 인사이트 리포트를 직접 쓰는 데이터 분석 신입으로 성장합니다.",
+          core: {
+            before: "코딩을 처음 해 보는 학생",
+            practice: "설문·리뷰 데이터를 Python으로 분석하고, AI 요약의 오류를 가려내 인사이트 리포트를 직접 씁니다.",
+            after: "데이터 분석 신입",
+          },
           rows: [
             { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12 },
             { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화 (AICE Associate 선택 응시)", hours: 24 },
@@ -1545,7 +1553,11 @@ export const bootcampPracticalVariants: {
         {
           key: "business-finance",
           name: "비즈니스 금융",
-          core: "코딩과 기계학습은 배웠지만 재무제표는 처음 보는 학생이 AI가 낸 수치를 검증하고, 심사 의견서와 상담 스크립트를 직접 쓰는 금융 신입으로 성장합니다.",
+          core: {
+            before: "코딩과 기계학습은 배웠지만 재무제표는 처음 보는 학생",
+            practice: "AI가 낸 수치를 검증하고, 심사 의견서와 상담 스크립트를 직접 씁니다.",
+            after: "금융 신입",
+          },
           audience: "통계(데이터애널리틱스)와 머신러닝 과목을 이수했거나 동등한 수준의 학생",
           rows: [
             { group: "과목 1. 실전 데이터분석 (30h)", area: "재무제표 읽기와 AI 수치 검증", body: "재무상태표·손익계산서·현금흐름표 핵심 읽기, AI가 뽑은 수치를 전자공시(DART) 원문과 대조", hours: 9 },

@@ -34,6 +34,7 @@ import {
   getPracticalVariant,
   type BootcampBizKey,
   type BootcampPracticalPlan,
+  type BootcampPracticalTrack,
 } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,52 @@ const evalShades = ["bg-brand", "bg-brand/85", "bg-brand/70", "bg-brand/55", "bg
 
 function HoursCell({ hours }: { hours: number }) {
   return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
+}
+
+interface TrackCoreProps {
+  core: NonNullable<BootcampPracticalTrack["core"]>
+  hours: number
+  audience?: string
+}
+
+/** 트랙 교육핵심: 수강 전 → 실습 → 수료 후. 모바일은 세로, md부터 가로로 이어집니다. */
+function TrackCore({ core, hours, audience }: TrackCoreProps) {
+  const arrow = (
+    <span
+      aria-hidden
+      className="absolute -bottom-[1.375rem] left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border bg-white text-brand md:top-1/2 md:-right-[1.375rem] md:bottom-auto md:left-auto md:translate-x-0 md:-translate-y-1/2"
+    >
+      <ChevronRight className="size-4 rotate-90 md:rotate-0" />
+    </span>
+  )
+  return (
+    <div className="mb-6">
+      <p className="mb-3 flex items-center gap-2 text-lg font-bold">
+        <Target className="size-5 text-brand" /> 교육핵심
+      </p>
+      <ol className="grid gap-4 md:grid-cols-[1fr_1.5fr_1fr]">
+        <li className="relative rounded-2xl border bg-white p-5 md:p-6">
+          <p className="text-sm font-semibold text-muted-foreground">수강 전</p>
+          <p className="mt-2 text-lg leading-snug font-semibold break-keep">{core.before}</p>
+          {arrow}
+        </li>
+        <li className="relative rounded-2xl border border-brand/30 bg-brand-soft p-5 md:p-6">
+          <p className="text-sm font-semibold text-brand">{hours}시간 실습</p>
+          <p className="mt-2 text-lg leading-snug font-semibold break-keep">{core.practice}</p>
+          {arrow}
+        </li>
+        <li className="rounded-2xl bg-primary p-5 text-primary-foreground md:p-6">
+          <p className="text-sm font-semibold text-primary-foreground/75">수료 후</p>
+          <p className="mt-2 text-xl leading-snug font-bold break-keep">{core.after}</p>
+        </li>
+      </ol>
+      {audience && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">수강 대상</span> {audience}
+        </p>
+      )}
+    </div>
+  )
 }
 
 interface BootcampPracticalProposalProps {
@@ -223,14 +270,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
           {bp.tracks.map((t) => (
             <TabsContent key={t.key} value={t.key}>
               {t.core && (
-                <div className="mb-4 flex items-start gap-3 rounded-2xl border border-brand/20 bg-white px-6 py-5">
-                  <Target className="mt-0.5 size-5 shrink-0 text-brand" />
-                  <div>
-                    <p className="text-sm font-semibold text-brand">교육핵심</p>
-                    <p className="mt-1 text-lg leading-relaxed font-semibold">{t.core}</p>
-                    {t.audience && <p className="mt-2 text-sm text-muted-foreground">수강 대상: {t.audience}</p>}
-                  </div>
-                </div>
+                <TrackCore core={t.core} hours={t.rows.reduce((n, r) => n + r.hours, 0)} audience={t.audience} />
               )}
               <div className="overflow-hidden rounded-2xl border bg-white">
                 <ul className="divide-y">
