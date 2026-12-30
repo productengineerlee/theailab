@@ -1480,7 +1480,7 @@ export const bootcampPracticalVariants: {
   {
     biz: "hightech",
     key: "ajou-v3",
-    label: "아주대 경영사회학과 v3",
+    label: "아주대 경영인문사회 v3",
     typeOverrides: {
       target: "경영학과·금융공학과·경영인텔리전스학과 등 경영·사회 계열 재학생",
       industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사 등에서 AI를 활용하는 기업의 직무",
@@ -1601,7 +1601,7 @@ export const bootcampPracticalVariants: {
     // 최초 3개 트랙 구성안. bootcampPractical은 청년도약 실전인재형과 다른 구성안의 바탕이기도 합니다.
     biz: "hightech",
     key: "ajou-v1",
-    label: "아주대 경영사회학과 v1",
+    label: "아주대 경영인문사회 v1",
     plan: {
       ...bootcampPractical,
       facts: bootcampPractical.facts.map((f) => (f.label === "대상" ? { ...f, value: "비전공 재학생" } : f)),
