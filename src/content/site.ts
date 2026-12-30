@@ -2140,7 +2140,7 @@ export const challengeHub = {
   brand: "AI 챌린지",
   nav: [
     { href: subsiteHref("/challenge"), match: "/challenge", label: "챌린지 홈", mobileLabel: "홈" },
-    { href: subsiteHref("/challenge/knsu-2026"), match: "/challenge/knsu-2026", label: "한국체대 AI 활용 사례 공모전", mobileLabel: "한국체대 공모전" },
+    { href: subsiteHref("/challenge/knsu-2026"), match: "/challenge/knsu-2026", label: "2026 한국체대 AI 활용 사례 공모전", mobileLabel: "2026 한국체대 공모전" },
     { href: subsiteHref("/challenge/edu-poten"), match: "/challenge/edu-poten", label: "2026 이노 에듀-포텐", mobileLabel: "2026 에듀-포텐" },
   ],
   consult: { label: "대회 운영 상담", href: subsiteHref("/challenge/consult") },
