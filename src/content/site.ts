@@ -1450,12 +1450,12 @@ export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack,
 
 export type BootcampPracticalPlan = Omit<BootcampPracticalBase, "tracks"> & { tracks: BootcampPracticalTrack[] }
 
-/** 학과별 구성안 고르기에서 기본 페이지(/bootcamp/hightech/practical)의 이름 */
-export const bootcampPracticalDefaultLabel = "아주대 경영사회학과 v1"
+/** 기본 페이지(/bootcamp/hightech/practical)에서 처음 여는 구성안. bootcampPracticalVariants의 hightech key */
+export const bootcampPracticalDefaultKey = "ajou-v3"
 
 /**
  * 실전인재형 학과별 구성안. 기본안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
- * biz마다 /bootcamp/{biz}/practical/{key} 주소에 붙고, 칩은 배열 순서대로 기본안 뒤에 놓입니다.
+ * biz마다 /bootcamp/{biz}/practical/{key} 주소에 붙고, 칩은 배열 순서대로 놓입니다.
  * 비용 산정 기준(견적)은 넣지 않습니다.
  */
 export const bootcampPracticalVariants: {
@@ -1572,6 +1572,16 @@ export const bootcampPracticalVariants: {
           { track: "융합 과제", body: "금융·유통·문화 분야 산업 연계 AX 프로젝트" },
         ],
       },
+    },
+  },
+  {
+    // 최초 3개 트랙 구성안. bootcampPractical은 청년도약 실전인재형과 다른 구성안의 바탕이기도 합니다.
+    biz: "hightech",
+    key: "ajou-v1",
+    label: "아주대 경영사회학과 v1",
+    plan: {
+      ...bootcampPractical,
+      facts: bootcampPractical.facts.map((f) => (f.label === "대상" ? { ...f, value: "비전공 재학생" } : f)),
     },
   },
   {

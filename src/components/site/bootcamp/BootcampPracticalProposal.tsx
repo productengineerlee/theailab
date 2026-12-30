@@ -28,7 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   bootcamp,
   bootcampPractical,
-  bootcampPracticalDefaultLabel,
+  bootcampPracticalDefaultKey,
   bootcampPracticalVariants,
   getBootcampBusiness,
   getPracticalVariant,
@@ -60,16 +60,16 @@ interface BootcampPracticalProposalProps {
   variant?: string
 }
 
-/** 학과별 구성안 고르기. 기본안(첨단산업 실전인재형) 뒤에 구성안을 배열 순서대로 놓고, 각 칩은 자기 사업 주소로 갑니다. */
-function PracticalVariantSwitch({ current }: { current: string | null }) {
-  const items = [
-    { key: null, label: bootcampPracticalDefaultLabel, href: subsiteHref("/bootcamp/hightech/practical") },
-    ...bootcampPracticalVariants.map((v) => ({
+/** 학과별 구성안 고르기. 구성안을 배열 순서대로 놓고, 각 칩은 자기 사업 주소로 갑니다. 기본 구성안은 유형 기본 주소로 갑니다. */
+function PracticalVariantSwitch({ current }: { current: string }) {
+  const items = bootcampPracticalVariants.map((v) => {
+    const isDefault = v.biz === "hightech" && v.key === bootcampPracticalDefaultKey
+    return {
       key: `${v.biz}/${v.key}`,
       label: v.label,
-      href: subsiteHref(`/bootcamp/${v.biz}/practical/${v.key}`),
-    })),
-  ]
+      href: subsiteHref(`/bootcamp/${v.biz}/practical${isDefault ? "" : `/${v.key}`}`),
+    }
+  })
   return (
     <nav aria-label="학과별 구성안" className="mb-8 flex flex-wrap items-center gap-2 md:mb-10">
       <span className="mr-1 text-sm font-semibold text-muted-foreground">학과별 구성안</span>
@@ -104,8 +104,6 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
   const facts = picked
     ? bp.facts
     : bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
-  // 첨단산업 실전인재형 전체와, 학과별 구성안이 붙은 청년도약 페이지에 보입니다.
-  const showSwitch = (bizKey === "hightech" || !!picked) && bootcampPracticalVariants.length > 0
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
   return (
@@ -120,7 +118,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
         facts={facts}
         overrides={picked?.typeOverrides}
       >
-        {showSwitch && <PracticalVariantSwitch current={picked ? `${picked.biz}/${picked.key}` : null} />}
+        {picked && <PracticalVariantSwitch current={`${picked.biz}/${picked.key}`} />}
       </BootcampTypeIntro>
       <BootcampBizConditions bizKey={bizKey} slug="practical" overrides={picked?.typeOverrides} />
 
