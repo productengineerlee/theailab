@@ -2918,11 +2918,12 @@ export const eduPoten = {
    * ties는 평균이 같을 때 차례로 비교하는 항목으로, 모든 트랙의 criteria에 있는 이름이어야 합니다.
    */
   judging: { perTrack: 3, external: 1, itemMax: 20, minAverage: 60, ties: ["완성도", "공유 및 확산"] },
-  name: "이노 에듀-포텐(Edu-Poten)",
+  name: "2026 이노 에듀-포텐(Edu-Poten)",
   emblem: "/images/knsu-emblem.svg",
   hero: {
     eyebrow: "한국체육대학교 교육혁신원 · 국립대학 육성사업",
-    title: "이노 에듀-포텐\nEdu-Poten",
+    // \u2060: 좁은 화면에서 줄표 뒤로 줄이 끊기지 않게 합니다.
+    title: "2026 이노 에듀-\u2060포텐\nEdu-Poten",
     description: "나만의 공부법, 전공을 살린 프로젝트, 우리 대학을 바꿀 아이디어. 세 가지 트랙에서 여러분의 가능성을 보여 주세요.",
     apply: "참가 신청하기",
   },
@@ -2972,7 +2973,7 @@ export const eduPoten = {
   },
   winnersTitle: "수상작",
   winnersDescription: "함께해 주신 모든 분께 감사드립니다. 본인의 결과는 '내 신청 확인'에서도 볼 수 있습니다.",
-  casebook: { view: "우수 사례집 보기", download: "내려받기", filename: "이노 에듀-포텐 우수 사례집.pdf" },
+  casebook: { view: "우수 사례집 보기", download: "내려받기", filename: "2026 이노 에듀-포텐 우수 사례집.pdf" },
   overviewTitle: "공모 개요",
   purpose: "따로 열리던 교내 공모전을 '에듀-포텐'으로 모았습니다. 배운 것을 직접 실행해 보고, 그 결과를 학교 전체와 나눕니다.",
   overview: [
