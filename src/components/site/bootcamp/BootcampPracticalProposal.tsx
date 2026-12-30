@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -33,6 +34,7 @@ import {
   getBootcampBusiness,
   getPracticalVariant,
   type BootcampBizKey,
+  type BootcampCurriculumRow,
   type BootcampPracticalPlan,
   type BootcampPracticalTrack,
 } from "@/content/site"
@@ -48,11 +50,54 @@ const topicIconsByPlan: Record<string, LucideIcon[]> = {
   "youth/hanyang-erica": [Sparkles, Newspaper, Store, Layers],
 }
 
-/** 평가 항목 색: 같은 브랜드색의 농도 차이로 구분 */
-const evalShades = ["bg-brand", "bg-brand/85", "bg-brand/70", "bg-brand/55", "bg-brand/40"]
-
 function HoursCell({ hours }: { hours: number }) {
   return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
+}
+
+/** 초급·중급 공통 커리큘럼 표. 방식·자격이 정해지지 않은 구성안은 그 열을 뺍니다. lg 미만에서는 행마다 세로로 쌓습니다. */
+function CurriculumTable({ rows }: { rows: BootcampCurriculumRow[] }) {
+  const hasMode = rows.some((r) => r.mode)
+  const hasNote = rows.some((r) => r.note)
+  const columns = 3 + Number(hasMode) + Number(hasNote)
+  return (
+    <table className="w-full table-fixed text-left text-base max-lg:block">
+      <thead className="border-b bg-muted/50 text-sm max-lg:sr-only">
+        <tr>
+          <th scope="col" className="w-64 px-5 py-3 font-semibold">영역</th>
+          <th scope="col" className="px-5 py-3 font-semibold">내용</th>
+          <th scope="col" className="w-20 px-5 py-3 font-semibold">시간</th>
+          {hasMode && <th scope="col" className="w-36 px-5 py-3 font-semibold">방식</th>}
+          {hasNote && <th scope="col" className="w-56 px-5 py-3 font-semibold">자격</th>}
+        </tr>
+      </thead>
+      <tbody className="divide-y max-lg:block">
+        {rows.map((r) => (
+          <Fragment key={r.area}>
+            {r.group && (
+              <tr className="bg-muted/50 max-lg:block">
+                <th scope="colgroup" colSpan={columns} className="px-5 py-2.5 text-sm font-bold max-lg:block">{r.group}</th>
+              </tr>
+            )}
+            <tr className="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-1.5 max-lg:px-5 max-lg:py-4">
+              <th scope="row" className="px-5 py-4 font-semibold break-keep max-lg:w-full max-lg:p-0">{r.area}</th>
+              <td className="px-5 py-4 break-keep text-muted-foreground max-lg:w-full max-lg:p-0">{r.body}</td>
+              <td className="px-5 py-4 max-lg:p-0"><HoursCell hours={r.hours} /></td>
+              {hasMode && <td className="px-5 py-4 whitespace-nowrap max-lg:p-0 max-lg:text-sm">{r.mode}</td>}
+              {hasNote && (
+                <td className="px-5 py-4 max-lg:p-0">
+                  {r.note && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-brand">
+                      <Award className="size-3.5" /> {r.note}
+                    </span>
+                  )}
+                </td>
+              )}
+            </tr>
+          </Fragment>
+        ))}
+      </tbody>
+    </table>
+  )
 }
 
 interface TrackCoreProps {
@@ -153,6 +198,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
     : bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
+  const evalMax = Math.max(...cap.evaluation.map((e) => e.weight))
   return (
     <>
       <BootcampBizTop bizKey={bizKey} slug="practical" />
@@ -223,35 +269,8 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
       {/* 초급 */}
       <Section>
         <SectionHeader eyebrow="STEP 1" title={bp.basic.title} description={bp.basic.description} />
-        <div className="overflow-x-auto rounded-2xl border">
-          <table className="w-full min-w-[40rem] text-left text-base">
-            <thead className="bg-muted/50 text-sm">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-semibold">영역</th>
-                <th scope="col" className="px-5 py-3 font-semibold">내용</th>
-                <th scope="col" className="px-5 py-3 font-semibold">시간</th>
-                <th scope="col" className="px-5 py-3 font-semibold">방식</th>
-                <th scope="col" className="px-5 py-3 font-semibold">자격</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {bp.basic.rows.map((r) => (
-                <tr key={r.area}>
-                  <th scope="row" className="px-5 py-4 font-semibold">{r.area}</th>
-                  <td className="px-5 py-4 text-muted-foreground">{r.body}</td>
-                  <td className="px-5 py-4"><HoursCell hours={r.hours} /></td>
-                  <td className="px-5 py-4 whitespace-nowrap">{r.mode}</td>
-                  <td className="px-5 py-4">
-                    {r.note && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
-                        <Award className="size-3.5" /> {r.note}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="overflow-hidden rounded-2xl border bg-white">
+          <CurriculumTable rows={bp.basic.rows} />
         </div>
       </Section>
 
@@ -273,18 +292,7 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
                 <TrackCore core={t.core} hours={t.rows.reduce((n, r) => n + r.hours, 0)} audience={t.audience} />
               )}
               <div className="overflow-hidden rounded-2xl border bg-white">
-                <ul className="divide-y">
-                  {t.rows.map((r) => (
-                    <li key={r.area}>
-                      {r.group && <p className="border-b bg-muted/50 px-6 py-2.5 text-sm font-bold">{r.group}</p>}
-                      <div className="grid gap-1 px-6 py-4 md:grid-cols-[16rem_minmax(0,1fr)_4rem] md:items-center md:gap-6">
-                        <p className="font-semibold">{r.area}</p>
-                        <p className="text-base text-muted-foreground">{r.body}</p>
-                        <p className="md:text-right"><HoursCell hours={r.hours} /></p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <CurriculumTable rows={t.rows} />
                 <div className="flex items-start gap-3 border-t bg-brand-soft/60 px-6 py-5">
                   <FileCheck2 className="mt-0.5 size-5 shrink-0 text-brand" />
                   <p className="text-base">
@@ -344,32 +352,20 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
         {/* 평가 */}
         <div className="mt-14 rounded-2xl border bg-muted/30 p-6 md:p-8">
           <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
-          <div className="mt-6 flex h-10 overflow-hidden rounded-lg" role="img" aria-label="평가 항목별 배점 비중">
-            {cap.evaluation.map((e, i) => (
-              <div
-                key={e.item}
-                className={cn("flex items-center justify-center border-r border-white/60 text-xs font-bold text-white last:border-r-0 sm:text-sm", evalShades[i])}
-                style={{ width: `${e.weight}%` }}
-              >
-                {e.weight}%
-              </div>
-            ))}
-          </div>
-          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:flex lg:gap-0">
-            {cap.evaluation.map((e, i) => (
+          <ul className="mt-6 space-y-5 md:space-y-4">
+            {cap.evaluation.map((e) => (
               <li
                 key={e.item}
-                className="flex items-start gap-2.5 lg:w-(--w) lg:pr-3"
-                style={{ "--w": `${e.weight}%` } as React.CSSProperties}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[14rem_minmax(0,1fr)_3.5rem] md:gap-x-6"
               >
-                <span aria-hidden className={cn("mt-1.5 size-3 shrink-0 rounded-sm", evalShades[i])} />
-                <div>
-                  <p className="text-2xl font-bold tabular-nums">
-                    {e.weight}
-                    <span className="ml-0.5 text-sm font-semibold text-muted-foreground">%</span>
-                  </p>
-                  <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{e.item}</p>
+                <p className="text-base font-semibold break-keep">{e.item}</p>
+                <div aria-hidden className="order-last col-span-2 h-3 md:order-none md:col-span-1">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${(e.weight / evalMax) * 100}%` }} />
                 </div>
+                <p className="text-right text-xl font-bold tabular-nums">
+                  {e.weight}
+                  <span className="ml-0.5 text-sm font-semibold text-muted-foreground">%</span>
+                </p>
               </li>
             ))}
           </ul>

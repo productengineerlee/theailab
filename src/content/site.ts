@@ -1368,11 +1368,11 @@ export const bootcampPractical = {
       key: "marketing",
       name: "마케팅&콘텐츠",
       rows: [
-        { area: "생성형 AI 콘텐츠 기획·제작", body: "카피, 이미지, 숏폼 영상 제작", hours: 18 },
-        { area: "데이터 기반 마케팅 분석", body: "고객·캠페인 데이터 노코드 분석, 시장 구조 분석", hours: 18 },
-        { area: "퍼포먼스·SNS 운영 AI 활용", body: "광고 소재 A/B 테스트, 콘텐츠 캘린더 자동화", hours: 12 },
-        { area: "바이브코딩 AI 에이전트 입문", body: "반복 업무 자동화", hours: 6 },
-        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+        { area: "생성형 AI 콘텐츠 기획·제작", body: "카피, 이미지, 숏폼 영상 제작", hours: 18, mode: "오프라인 실습" },
+        { area: "데이터 기반 마케팅 분석", body: "고객·캠페인 데이터 노코드 분석, 시장 구조 분석", hours: 18, mode: "오프라인 실습" },
+        { area: "퍼포먼스·SNS 운영 AI 활용", body: "광고 소재 A/B 테스트, 콘텐츠 캘린더 자동화", hours: 12, mode: "오프라인 실습" },
+        { area: "바이브코딩 AI 에이전트 입문", body: "반복 업무 자동화", hours: 6, mode: "오프라인 실습" },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
       ],
       output: "가상 브랜드 캠페인 기획서 + AI로 제작한 콘텐츠 포트폴리오",
     },
@@ -1380,11 +1380,11 @@ export const bootcampPractical = {
       key: "research",
       name: "사회조사·데이터분석",
       rows: [
-        { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12 },
-        { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화 (AICE Associate 선택 응시)", hours: 24 },
-        { area: "텍스트·여론 분석", body: "뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6 },
-        { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12 },
-        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+        { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12, mode: "오프라인 실습" },
+        { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화", hours: 24, mode: "오프라인 실습", note: "AICE Associate 선택" },
+        { area: "텍스트·여론 분석", body: "뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6, mode: "오프라인 실습" },
+        { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12, mode: "오프라인 실습" },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
       ],
       output: "사회·시장 조사 인사이트 리포트 (데이터 수집 → 분석 → 제언)",
     },
@@ -1392,11 +1392,11 @@ export const bootcampPractical = {
       key: "planning",
       name: "경영기획·HR 업무혁신",
       rows: [
-        { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 채용 AI의 편향·공정성 쟁점", hours: 12 },
-        { area: "경영기획 AI 활용", body: "KPI·재무 데이터 분석, 사업계획서·보고서 작성 자동화", hours: 18 },
-        { area: "바이브코딩 AI 에이전트 구축", body: "사내 지식 챗봇, 업무 자동화 프로토타입 제작", hours: 12 },
-        { area: "직무 시나리오 실습", body: "직무 상황별 과제 수행", hours: 12 },
-        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+        { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 채용 AI의 편향·공정성 쟁점", hours: 12, mode: "오프라인 실습" },
+        { area: "경영기획 AI 활용", body: "KPI·재무 데이터 분석, 사업계획서·보고서 작성 자동화", hours: 18, mode: "오프라인 실습" },
+        { area: "바이브코딩 AI 에이전트 구축", body: "사내 지식 챗봇, 업무 자동화 프로토타입 제작", hours: 12, mode: "오프라인 실습" },
+        { area: "직무 시나리오 실습", body: "직무 상황별 과제 수행", hours: 12, mode: "실습·멘토링" },
+        { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
       ],
       output: "업무 자동화 프로토타입 + 경영기획·HR 개선안",
     },
@@ -1439,13 +1439,24 @@ export const bootcampPractical = {
 type BootcampPracticalBase = typeof bootcampPractical
 type BootcampPracticalBaseTrack = BootcampPracticalBase["tracks"][number]
 
+/** 초급·중급 공통 커리큘럼 표의 한 행 (영역 / 내용 / 시간 / 방식 / 자격) */
+export interface BootcampCurriculumRow {
+  area: string
+  body: string
+  hours: number
+  mode?: string
+  /** 자격 */
+  note?: string
+  /** 과목이 나뉘는 트랙에서 그 과목의 첫 행에만 씁니다. */
+  group?: string
+}
+
 export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack, "rows"> {
   /** 교육핵심: 어떤 학생이(before) 무엇을 직접 해 보고(practice) 어떤 신입으로 성장하는지(after) */
   core?: { before: string; practice: string; after: string }
   /** 수강 대상 (선수 과목이 있는 트랙만) */
   audience?: string
-  /** group은 과목이 나뉘는 트랙에서 그 과목의 첫 행에만 씁니다. */
-  rows: (BootcampPracticalBaseTrack["rows"][number] & { group?: string })[]
+  rows: BootcampCurriculumRow[]
 }
 
 export type BootcampPracticalPlan = Omit<BootcampPracticalBase, "tracks"> & { tracks: BootcampPracticalTrack[] }
@@ -1488,12 +1499,12 @@ export const bootcampPracticalVariants: {
       principles: [
         { title: "직무 단위 설계", body: "시장·고객·기획, 운영·조직혁신, 데이터혁신, 비즈니스 금융 4개 직무 트랙을 열고, 학생은 하나를 골라 이수합니다." },
         { title: "수준별 설계", body: "초급과 트랙 A·B는 노코드 중심, 트랙 C는 Python 입문부터 시작합니다. 트랙 D는 통계·기계학습을 배운 학생을 위한 코드 기반 심화 과정입니다." },
-        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 트랙 C·D는 AICE Associate(국가공인)에 선택 응시합니다." },
+        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 중급에서는 AICE Associate(국가공인)를 트랙 C·D는 필수, 트랙 A·B는 선택으로 응시합니다." },
         { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 팀이 기업 과제를 풀고 경진대회로 마무리합니다." },
       ],
       stages: [
         { ...bootcampPractical.stages[0], schedule: "봄코스 · 3학점(안) · VOD 22h + 오프라인 23h" },
-        { ...bootcampPractical.stages[1], target: "4개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)" },
+        { ...bootcampPractical.stages[1], target: "4개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate (C·D 필수, A·B 선택)"] },
         { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
       ],
       tracksTitle: "중급 · 직무 적용 심화 (60h, 4개 트랙 중 택 1)",
@@ -1507,12 +1518,12 @@ export const bootcampPracticalVariants: {
             after: "마케팅·서비스기획 신입",
           },
           rows: [
-            { area: "AI 기반 시장·고객·경쟁 분석", body: "AI 리서치로 산업·경쟁사 조사, 고객 데이터 노코드 분석, 시장 규모 추정, 출처 검증", hours: 12 },
-            { area: "전략·비즈니스 모델과 AI 서비스 기획", body: "고객 문제 정의, 비즈니스 모델 캔버스, 수익 구조와 KPI 설정, 요구사항 정의서·화면 설계", hours: 12 },
-            { area: "바이브코딩 프로토타입 제작·검증", body: "AI 기능을 넣은 최소기능제품(MVP) 제작, 사용자 테스트와 개선", hours: 12 },
-            { area: "생성형 AI 콘텐츠와 출시 캠페인", body: "브랜드 메시지, 카피·이미지 중심 홍보물 제작, 출시 캠페인 기획 (숏폼 영상·광고 소재 A/B 테스트는 기초 실습)", hours: 12 },
-            { area: "사업계획서 작성·발표", body: "AI 활용 사업계획서와 발표 자료 작성, 모의 투자 발표", hours: 6 },
-            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+            { area: "AI 기반 시장·고객·경쟁 분석", body: "AI 리서치로 산업·경쟁사 조사, 고객 데이터 노코드 분석, 시장 규모 추정, 출처 검증", hours: 12, mode: "오프라인 실습", note: "AICE Associate 선택" },
+            { area: "전략·비즈니스 모델과 AI 서비스 기획", body: "고객 문제 정의, 비즈니스 모델 캔버스, 수익 구조와 KPI 설정, 요구사항 정의서·화면 설계", hours: 12, mode: "오프라인 실습" },
+            { area: "바이브코딩 프로토타입 제작·검증", body: "AI 기능을 넣은 최소기능제품(MVP) 제작, 사용자 테스트와 개선", hours: 12, mode: "오프라인 실습" },
+            { area: "생성형 AI 콘텐츠와 출시 캠페인", body: "브랜드 메시지, 카피·이미지 중심 홍보물 제작, 출시 캠페인 기획 (숏폼 영상·광고 소재 A/B 테스트는 기초 실습)", hours: 12, mode: "오프라인 실습" },
+            { area: "사업계획서 작성·발표", body: "AI 활용 사업계획서와 발표 자료 작성, 모의 투자 발표", hours: 6, mode: "실습·멘토링" },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
           ],
           output: "AI 서비스 프로토타입 + 사업계획서 (출시 캠페인 기획·홍보 콘텐츠 포함)",
         },
@@ -1525,11 +1536,11 @@ export const bootcampPracticalVariants: {
             after: "HR·운영 신입",
           },
           rows: [
-            { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 이직 요인 분석, 채용 AI의 편향·공정성 쟁점", hours: 12 },
-            { area: "AI 기반 생산·운영 데이터 분석", body: "노코드 수요예측, 재고·발주 계획, 품질·공정 데이터의 이상 징후 분석", hours: 18 },
-            { area: "바이브코딩 AI 에이전트 구축", body: "사내 규정·업무 매뉴얼 챗봇, 재고 알림·보고 자동화", hours: 12 },
-            { area: "직무 시나리오 실습", body: "HR(채용·온보딩)과 운영(수요 급변·납기 지연) 중 하나를 골라 과제 수행", hours: 12 },
-            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+            { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 이직 요인 분석, 채용 AI의 편향·공정성 쟁점", hours: 12, mode: "오프라인 실습" },
+            { area: "AI 기반 생산·운영 데이터 분석", body: "노코드 수요예측, 재고·발주 계획, 품질·공정 데이터의 이상 징후 분석", hours: 18, mode: "오프라인 실습", note: "AICE Associate 선택" },
+            { area: "바이브코딩 AI 에이전트 구축", body: "사내 규정·업무 매뉴얼 챗봇, 재고 알림·보고 자동화", hours: 12, mode: "오프라인 실습" },
+            { area: "직무 시나리오 실습", body: "HR(채용·온보딩)과 운영(수요 급변·납기 지연) 중 하나를 골라 과제 수행", hours: 12, mode: "실습·멘토링" },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
           ],
           output: "업무 자동화 프로토타입 + HR·운영 개선안",
         },
@@ -1542,11 +1553,11 @@ export const bootcampPracticalVariants: {
             after: "데이터 분석 신입",
           },
           rows: [
-            { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12 },
-            { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화 (AICE Associate 선택 응시)", hours: 24 },
-            { area: "텍스트·고객 반응 분석", body: "리뷰·뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6 },
-            { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12 },
-            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6 },
+            { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12, mode: "오프라인 실습" },
+            { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화", hours: 24, mode: "오프라인 실습", note: "AICE Associate 필수" },
+            { area: "텍스트·고객 반응 분석", body: "리뷰·뉴스·SNS 텍스트마이닝, 감성 분석, LLM 요약", hours: 6, mode: "오프라인 실습" },
+            { area: "인사이트 리포트·데이터 스토리텔링", body: "AI 시각화, 대시보드 제작", hours: 12, mode: "오프라인 실습" },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
           ],
           output: "시장·고객 조사 인사이트 리포트 (데이터 수집 → 분석 → 제언)",
         },
@@ -1560,14 +1571,14 @@ export const bootcampPracticalVariants: {
           },
           audience: "통계(데이터애널리틱스)와 머신러닝 과목을 이수했거나 동등한 수준의 학생",
           rows: [
-            { group: "과목 1. 실전 데이터분석 (30h)", area: "재무제표 읽기와 AI 수치 검증", body: "재무상태표·손익계산서·현금흐름표 핵심 읽기, AI가 뽑은 수치를 전자공시(DART) 원문과 대조", hours: 9 },
-            { area: "금융 데이터 구축과 탐색", body: "공시·경제통계·공개 신용 데이터 수집과 결합(Python·SQL), 연체 고객 특성 분석", hours: 9 },
-            { area: "기업 신용 분석", body: "동종업계 비교, 상환 능력과 부실 징후 판단, 심사 의견서 작성", hours: 6 },
-            { area: "고객 분석과 상담 설계", body: "고객 유형 분류, 상담 스크립트 작성, 설명의무·불완전판매 점검", hours: 6 },
-            { group: "과목 2. 실전 기계학습 (30h)", area: "신용위험 예측 모델 고도화", body: "부스팅 모델 튜닝, 불균형 데이터 처리, 기간별 검증, 확률 보정, 손익 기준 승인선 설정", hours: 12 },
-            { area: "설명 가능한 AI와 모델 검증", body: "SHAP으로 거절 사유 설명, 공정성·안정성 점검, 모델 검증 보고서 작성", hours: 6 },
-            { area: "심사 보조 AI 에이전트", body: "예측 모델과 LLM을 연결해 공시 검색과 의견서 초안 작성 자동화, 담당자 최종 승인 절차 설계", hours: 6 },
-            { area: "현직자 특강·모의 심사위원회", body: "금융권 현업 사례 공유, 심사 의견서 발표와 질의응답", hours: 6 },
+            { group: "과목 1. 실전 데이터분석 (30h)", area: "재무제표 읽기와 AI 수치 검증", body: "재무상태표·손익계산서·현금흐름표 핵심 읽기, AI가 뽑은 수치를 전자공시(DART) 원문과 대조", hours: 9, mode: "오프라인 실습" },
+            { area: "금융 데이터 구축과 탐색", body: "공시·경제통계·공개 신용 데이터 수집과 결합(Python·SQL), 연체 고객 특성 분석", hours: 9, mode: "오프라인 실습" },
+            { area: "기업 신용 분석", body: "동종업계 비교, 상환 능력과 부실 징후 판단, 심사 의견서 작성", hours: 6, mode: "오프라인 실습" },
+            { area: "고객 분석과 상담 설계", body: "고객 유형 분류, 상담 스크립트 작성, 설명의무·불완전판매 점검", hours: 6, mode: "오프라인 실습" },
+            { group: "과목 2. 실전 기계학습 (30h)", area: "신용위험 예측 모델 고도화", body: "부스팅 모델 튜닝, 불균형 데이터 처리, 기간별 검증, 확률 보정, 손익 기준 승인선 설정", hours: 12, mode: "오프라인 실습", note: "AICE Associate 필수" },
+            { area: "설명 가능한 AI와 모델 검증", body: "SHAP으로 거절 사유 설명, 공정성·안정성 점검, 모델 검증 보고서 작성", hours: 6, mode: "오프라인 실습" },
+            { area: "심사 보조 AI 에이전트", body: "예측 모델과 LLM을 연결해 공시 검색과 의견서 초안 작성 자동화, 담당자 최종 승인 절차 설계", hours: 6, mode: "오프라인 실습" },
+            { area: "현직자 특강·모의 심사위원회", body: "금융권 현업 사례 공유, 심사 의견서 발표와 질의응답", hours: 6, mode: "특강·멘토링" },
           ],
           output: "심사 의견서 + 고객 상담 스크립트 + 신용위험 모델 검증 보고서",
         },
