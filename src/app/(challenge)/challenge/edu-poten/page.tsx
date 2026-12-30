@@ -160,13 +160,14 @@ export default async function EduPotenPage() {
         <SectionHeader eyebrow="CRITERIA" title={c.criteriaTitle} description={c.criteriaDescription} />
         <div className="grid gap-4 lg:grid-cols-3">
           {c.tracks.map((t) => (
-            <div key={t.key} className="rounded-2xl border bg-white p-6">
-              <h3 className="text-lg font-bold">{t.name}</h3>
-              <dl className="mt-4 divide-y">
+            <div key={t.key} className={cn("rounded-2xl border p-6", trackColor[t.key].card)}>
+              <span className={cn("rounded-full px-3 py-1 text-sm font-bold text-white", trackColor[t.key].tag)}>{t.tag}</span>
+              <h3 className="mt-4 text-lg font-bold">{t.name}</h3>
+              <dl className="mt-3">
                 {c.criteria[t.key].map((x) => (
-                  <div key={x.label} className="py-3 last:pb-0">
+                  <div key={x.label} className={cn("border-t py-3 first:border-t-0 last:pb-0", trackColor[t.key].line)}>
                     <dt className="font-semibold">{x.label}</dt>
-                    <dd className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{x.desc}</dd>
+                    <dd className="mt-0.5 text-sm leading-relaxed text-foreground/70">{x.desc}</dd>
                   </div>
                 ))}
               </dl>
@@ -181,10 +182,13 @@ export default async function EduPotenPage() {
           {c.tracks.map((t) => {
             const a = c.awards[t.key]
             return (
-              <div key={t.key} className="overflow-hidden rounded-2xl border bg-white">
-                <h3 className="px-5 pt-5 pb-3 text-lg font-bold">{t.name}</h3>
+              <div key={t.key} className={cn("overflow-hidden rounded-2xl border", trackColor[t.key].card)}>
+                <div className="px-5 pt-6 pb-3">
+                  <span className={cn("rounded-full px-3 py-1 text-sm font-bold text-white", trackColor[t.key].tag)}>{t.tag}</span>
+                  <h3 className="mt-4 text-lg font-bold">{t.name}</h3>
+                </div>
                 <table className="w-full text-left">
-                  <thead className="border-y bg-muted/50 text-sm text-muted-foreground">
+                  <thead className={cn("border-y bg-white/60 text-sm text-foreground/70", trackColor[t.key].line)}>
                     <tr>
                       {c.awardsHead.map((h, i) => (
                         <th key={h} className={cn("px-5 py-2.5 font-medium", i === 2 && "text-right")}>{h}</th>
@@ -193,7 +197,7 @@ export default async function EduPotenPage() {
                   </thead>
                   <tbody>
                     {a.rows.map((r, i) => (
-                      <tr key={r.grade} className="border-b">
+                      <tr key={r.grade} className={cn("border-b", trackColor[t.key].line)}>
                         <td className="px-5 py-3 font-semibold whitespace-nowrap">
                           <Trophy className={cn("mr-2 inline size-4 align-[-2px]", i === 0 ? "text-amber-500" : "text-muted-foreground")} />
                           {r.grade}
@@ -202,7 +206,7 @@ export default async function EduPotenPage() {
                         <td className="px-5 py-3 text-right font-semibold whitespace-nowrap">{r.prize}만 원</td>
                       </tr>
                     ))}
-                    <tr className="border-b bg-muted/30 font-bold">
+                    <tr className={cn("border-b bg-white/60 font-bold", trackColor[t.key].line)}>
                       <td className="px-5 py-3">{c.awardsTotal}</td>
                       <td className="px-5 py-3 whitespace-nowrap">{a.rows.reduce((n, r) => n + r.count, 0)}{a.unit}</td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">{a.rows.reduce((n, r) => n + r.count * r.prize, 0)}만 원</td>
@@ -210,7 +214,7 @@ export default async function EduPotenPage() {
                   </tbody>
                 </table>
                 <p className="flex justify-between px-5 py-3.5 text-sm">
-                  <span className="text-muted-foreground">{c.mileageLabel}</span>
+                  <span className="text-foreground/70">{c.mileageLabel}</span>
                   <span className="font-semibold">{a.mileage}</span>
                 </p>
               </div>
