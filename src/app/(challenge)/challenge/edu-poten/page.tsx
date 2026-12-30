@@ -22,7 +22,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-const tagColor = { learning: "bg-emerald-50 text-emerald-700", creative: "bg-brand-soft text-brand", vision: "bg-amber-50 text-amber-800" }
+/** 트랙별 색: 카드 배경, 트랙 번호, 아이콘 */
+const trackColor = {
+  learning: { card: "border-emerald-200 bg-emerald-50", tag: "bg-emerald-700", icon: "text-emerald-700", line: "border-emerald-200" },
+  creative: { card: "border-brand/20 bg-brand-soft", tag: "bg-brand", icon: "text-brand", line: "border-brand/20" },
+  vision: { card: "border-amber-200 bg-amber-50", tag: "bg-amber-700", icon: "text-amber-700", line: "border-amber-200" },
+}
 
 export default async function EduPotenPage() {
   const [winners, casebookSize] = await Promise.all([getPotenWinners(), getPotenCasebookSize()])
@@ -84,34 +89,39 @@ export default async function EduPotenPage() {
 
       <Section tone="muted" id="tracks">
         <SectionHeader eyebrow="TRACKS" title={c.tracksTitle} description={c.tracksDescription} />
+        {/* 넓은 화면에서는 카드의 위아래 두 부분을 줄(subgrid)로 맞춰, 제출물 구분선의 높이를 같게 합니다. */}
         <div className="grid gap-4 lg:grid-cols-3">
           {c.tracks.map((t) => (
-            <article key={t.key} className="rounded-2xl border bg-white p-6">
-              <span className={cn("rounded-full px-3 py-1 text-sm font-bold", tagColor[t.key])}>{t.tag}</span>
-              <h3 className="mt-4 text-xl font-bold">{t.name}</h3>
-              <p className="text-sm text-muted-foreground">{t.nameEn}</p>
-              <p className="mt-3 flex items-center gap-2 font-semibold">
-                <Users className="size-4 text-brand" /> {t.join}
-              </p>
-              <p className="mt-3 leading-relaxed">{t.summary}</p>
-              <p className="mt-5 text-sm font-semibold text-muted-foreground">{c.topicsLabel}</p>
-              <ul className="mt-2 space-y-2">
-                {t.topics.map((x) => (
-                  <li key={x} className="flex items-start gap-2.5">
-                    <Check className="mt-1 size-4 shrink-0 text-brand" />
-                    <span className="leading-relaxed">{x}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 border-t pt-5 text-sm font-semibold text-muted-foreground">{c.submitLabel}</p>
-              <ul className="mt-2 space-y-2">
-                {t.submissions.map((x) => (
-                  <li key={x} className="flex items-start gap-2.5">
-                    <FileText className="mt-1 size-4 shrink-0 text-brand" />
-                    <span className="leading-relaxed">{x}</span>
-                  </li>
-                ))}
-              </ul>
+            <article key={t.key} className={cn("rounded-2xl border p-6 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0", trackColor[t.key].card)}>
+              <div>
+                <span className={cn("rounded-full px-3 py-1 text-sm font-bold text-white", trackColor[t.key].tag)}>{t.tag}</span>
+                <h3 className="mt-4 text-xl font-bold">{t.name}</h3>
+                <p className="text-sm text-foreground/70">{t.nameEn}</p>
+                <p className="mt-3 flex items-center gap-2 font-semibold">
+                  <Users className={cn("size-4", trackColor[t.key].icon)} /> {t.join}
+                </p>
+                <p className="mt-3 leading-relaxed">{t.summary}</p>
+                <p className="mt-5 text-sm font-semibold text-foreground/70">{c.topicsLabel}</p>
+                <ul className="mt-2 space-y-2">
+                  {t.topics.map((x) => (
+                    <li key={x} className="flex items-start gap-2.5">
+                      <Check className={cn("mt-1 size-4 shrink-0", trackColor[t.key].icon)} />
+                      <span className="leading-relaxed">{x}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={cn("mt-5 border-t pt-5", trackColor[t.key].line)}>
+                <p className="text-sm font-semibold text-foreground/70">{c.submitLabel}</p>
+                <ul className="mt-2 space-y-2">
+                  {t.submissions.map((x) => (
+                    <li key={x} className="flex items-start gap-2.5">
+                      <FileText className={cn("mt-1 size-4 shrink-0", trackColor[t.key].icon)} />
+                      <span className="leading-relaxed">{x}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </article>
           ))}
         </div>
