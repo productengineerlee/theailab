@@ -1485,7 +1485,7 @@ export const bootcampPracticalVariants: {
     },
     plan: {
       ...bootcampPractical,
-      draft: true, // [확정 필요] 아주대 제안서 v4.6(2027-01-01) 기준. 학점·운영 시기는 학교 협의 중, 트랙 E(인문콘텐츠)는 인문대 확인 전
+      draft: true, // [확정 필요] 아주대 제안서 v4.7(2027-01-01) 기준. 학점·운영 시기는 학교 협의 중, 트랙 E(인문콘텐츠)는 인문대 확인 전
       description:
         "경영·인문·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 5개 직무 트랙 가운데 하나를 골라 이수합니다.",
       facts: [
@@ -1502,11 +1502,11 @@ export const bootcampPracticalVariants: {
       ],
       stages: [
         { ...bootcampPractical.stages[0], name: "실전 AX 기초", schedule: "봄코스 · 3학점(안) · VOD 22h + 오프라인 23h" },
-        { ...bootcampPractical.stages[1], target: "5개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B 선택)"] },
-        { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
+        { ...bootcampPractical.stages[1], name: "실전 AX 직무심화", target: "5개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B 선택)"] },
+        { ...bootcampPractical.stages[2], name: "실전 AX 캡스톤", schedule: "여름학기 · 트랙 융합팀 프로젝트" },
       ],
       basic: { ...bootcampPractical.basic, title: "초급 · 실전 AX 기초 (45h, 전체 공통)" },
-      tracksTitle: "중급 · 직무 적용 심화 (60h, 5개 트랙 중 택 1)",
+      tracksTitle: "중급 · 실전 AX 직무심화 (60h, 5개 트랙 중 택 1)",
       tracks: [
         {
           key: "market-customer",
@@ -1578,6 +1578,7 @@ export const bootcampPracticalVariants: {
       trackExpansion: "추가 직무 트랙 후보: 재무·회계 업무 자동화, 서비스·CS 운영 자동화",
       capstone: {
         ...bootcampPractical.capstone,
+        title: "고급 · 실전 AX 캡스톤 (120h, 융합팀 프로젝트)",
         team: "트랙이 섞인 3~5명 팀 (예: 트랙 A 1~2명 + 트랙 C 1명 + 트랙 B·D·E 중 1~2명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
         topics: [
           { track: "마케팅·경영전략·서비스기획", body: "신사업 기회 발굴과 AI 서비스 프로토타입 제안, 지역 기업·소상공인 AI 마케팅 캠페인 설계" },
