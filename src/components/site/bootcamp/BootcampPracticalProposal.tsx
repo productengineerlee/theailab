@@ -236,11 +236,20 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
       <Section tone="muted">
         <SectionHeader eyebrow="STEP 2" title={bp.tracksTitle} description={bp.tracksDescription} />
         <Tabs defaultValue={bp.tracks[0].key}>
-          <TabsList className="mb-6 h-auto! flex-wrap">
+          {/* 트랙이 5개면 PC에서 한 행 5칸, 좁은 화면에서는 세로 목록 */}
+          <TabsList className={cn("mb-6 h-auto!", bp.tracks.length === 5 ? "grid w-full grid-cols-1 gap-1 lg:grid-cols-5" : "flex-wrap")}>
             {bp.tracks.map((t, i) => (
-              <TabsTrigger key={t.key} value={t.key} className="px-4">
-                <span className="font-bold">[트랙{String.fromCharCode(65 + i)}]</span>
-                {t.name}
+              <TabsTrigger
+                key={t.key}
+                value={t.key}
+                className={cn(
+                  "px-4",
+                  bp.tracks.length === 5 &&
+                    "h-auto justify-start py-2 text-left whitespace-normal break-keep lg:h-full lg:flex-col lg:justify-start lg:gap-1 lg:px-2 lg:py-3 lg:text-center lg:text-balance",
+                )}
+              >
+                <span className="shrink-0 font-bold">[트랙{String.fromCharCode(65 + i)}]</span>
+                {bp.tracks.length === 5 ? <span className="lg:max-w-40">{t.name}</span> : t.name}
               </TabsTrigger>
             ))}
           </TabsList>
