@@ -1984,7 +1984,7 @@ export interface BootcampBusiness {
   short: string
   hero: { eyebrow: string; title: string; description: string }
   /** 사업 공통 운영 조건 (사업 비교표와 유형 페이지 '운영 조건'에 씀) */
-  conditions: { label: string; value: string; /** 핵심 숫자 줄에 쓰는 짧은 값 */ short: string }[]
+  conditions: { label: string; value: string }[]
   /** 모든 사업의 공통 참여기업 요건 */
   types: BootcampBizType[]
 }
@@ -2002,10 +2002,10 @@ export const bootcampBusinesses: BootcampBusiness[] = [
         "정규학기와 계절학기에 맞춰 운영하고, 학점과 연계할 수 있습니다. 전공과 진로에 따라 첨단인재형과 실전인재형 중에서 고르세요.",
     },
     conditions: [
-      { label: "대상", value: "대학 재학생", short: "대학 재학생" },
-      { label: "학점", value: "학점 부여 가능 (대학 학칙에 따름)", short: "학점 부여 가능" },
-      { label: "운영 시기", value: "정규학기·계절학기에 맞춰 운영", short: "정규·계절학기" },
-      { label: "공통필수", value: "없음", short: "없음" },
+      { label: "대상", value: "대학 재학생" },
+      { label: "학점", value: "학점 부여 가능 (대학 학칙에 따름)" },
+      { label: "운영 시기", value: "정규학기·계절학기에 맞춰 운영" },
+      { label: "공통필수", value: "없음" },
     ],
     types: [
       {
@@ -2041,10 +2041,10 @@ export const bootcampBusinesses: BootcampBusiness[] = [
     },
     // 확정(2026-12): 공통필수는 두 유형 모두 적용, 비학점(이수증)
     conditions: [
-      { label: "대상", value: "청년 (비재학생)", short: "비재학 청년" },
-      { label: "학점", value: "비학점 (이수증 중심)", short: "비학점 (이수증)" },
-      { label: "운영 시기", value: "학사 일정과 무관하게 집중 운영 가능", short: "집중 운영 가능" },
-      { label: "공통필수", value: "교양·사회 VOD 120시간 (초·중급 각 60시간)", short: "VOD 120시간" },
+      { label: "대상", value: "청년 (비재학생)" },
+      { label: "학점", value: "비학점 (이수증 중심)" },
+      { label: "운영 시기", value: "학사 일정과 무관하게 집중 운영 가능" },
+      { label: "공통필수", value: "교양·사회 VOD 120시간 (초·중급 각 60시간)" },
     ],
     types: [
       {

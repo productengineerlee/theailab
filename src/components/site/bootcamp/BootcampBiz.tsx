@@ -1,6 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Briefcase, Building2, Circle, CircleCheck, FolderKanban, MonitorPlay, Target, Users } from "lucide-react"
-import { BootcampFacts } from "@/components/site/BootcampBlocks"
+import { ArrowRight, BadgeCheck, Briefcase, Building2, CalendarDays, FolderKanban, GraduationCap, ListChecks, MonitorPlay, Target, Users } from "lucide-react"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { SentenceLines } from "@/components/site/SentenceLines"
@@ -33,7 +32,7 @@ export function bootcampTypeHref(bizKey: BootcampBizKey, slug: BootcampTypeSlug)
 /** 유형 소개 블록의 id. 탭을 누르면 이 위치에서 이어 보입니다. */
 const TYPE_ANCHOR = "type"
 
-/** 제안서 맨 위: 사업 히어로 + 사업 운영 조건 띠 + 유형 탭 */
+/** 제안서 맨 위: 사업 히어로 + 유형 탭 */
 export function BootcampBizTop({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
   const biz = getBootcampBusiness(bizKey)
   return (
@@ -45,7 +44,6 @@ export function BootcampBizTop({ bizKey, slug }: { bizKey: BootcampBizKey; slug:
           </Link>
         </Button>
       </PageHero>
-      <BootcampFacts facts={biz.conditions.map((c) => ({ label: c.label, value: c.short }))} />
       <BootcampTypeTabs bizKey={bizKey} slug={slug} />
     </>
   )
@@ -54,55 +52,49 @@ export function BootcampBizTop({ bizKey, slug }: { bizKey: BootcampBizKey; slug:
 /** 사업 안의 유형 탭. 유형마다 주소가 따로 있고, 스크롤해도 머리글 아래에 붙어 있습니다. */
 function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: BootcampTypeSlug }) {
   const biz = getBootcampBusiness(bizKey)
+  const tab = "flex h-full items-center justify-center gap-2.5 border-b-2 text-base md:justify-start md:text-lg"
   return (
     <nav
       aria-label={`${biz.short} 부트캠프 ${bootcamp.typeTabsLabel}`}
-      className="sticky top-[110px] z-30 border-y border-brand/15 bg-brand-soft/95 shadow-sm backdrop-blur md:top-[118px] lg:top-[73px]"
+      className="sticky top-[110px] z-30 border-b bg-white md:top-[118px] lg:top-[73px]"
     >
-      {/* 높이 64px, md부터 96px. 바꾸면 아래 유형 소개(TYPE_ANCHOR)의 scroll-mt도 함께 맞춥니다. */}
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-5 md:h-24 md:px-8">
-        <p className="hidden shrink-0 items-center gap-2 text-lg font-bold text-brand lg:flex">
-          <FolderKanban className="size-5" />
+      {/* 높이 56px, md부터 64px. 바꾸면 아래 유형 소개(TYPE_ANCHOR)의 scroll-mt도 함께 맞춥니다. */}
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center px-5 md:h-16 md:px-8">
+        <p className="mr-8 hidden shrink-0 border-r pr-8 text-sm font-medium text-muted-foreground lg:block">
           {biz.short} {bootcamp.typeTabsLabel}
         </p>
-        <ul className="grid h-12 min-w-0 flex-1 grid-cols-2 gap-2 md:h-[4.5rem] md:gap-3">
+        <ul className="-mb-px flex h-full flex-1 gap-4 self-end md:gap-10">
           {biz.types.map((t) => {
             const active = t.slug === slug
-            if (t.status !== "ready") {
-              return (
-                <li key={t.slug} className="min-w-0">
+            return (
+              <li key={t.slug} className="flex-1 md:flex-none">
+                {t.status === "ready" ? (
+                  <Link
+                    href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      tab,
+                      "transition-colors outline-none focus-visible:bg-brand-soft",
+                      active
+                        ? "border-brand font-bold text-foreground"
+                        : "border-transparent font-medium text-muted-foreground hover:border-border hover:text-foreground",
+                    )}
+                  >
+                    {t.name}
+                    <span className={cn("hidden text-sm font-medium md:inline", active ? "text-brand" : "text-muted-foreground")}>
+                      {t.target}
+                    </span>
+                  </Link>
+                ) : (
                   <span
                     aria-disabled="true"
                     title={t.soonNote ?? bootcamp.soonLabel}
-                    className="flex h-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 px-3 font-semibold text-muted-foreground/70 select-none md:justify-start md:rounded-2xl md:px-5 md:text-lg"
+                    className={cn(tab, "cursor-not-allowed border-transparent font-medium text-muted-foreground/70 select-none")}
                   >
                     {t.name}
                     <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium">{bootcamp.soonShort}</span>
                   </span>
-                </li>
-              )
-            }
-            const Icon = active ? CircleCheck : Circle
-            return (
-              <li key={t.slug} className="min-w-0">
-                <Link
-                  href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-full items-center justify-center gap-2 rounded-xl border-2 px-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-brand/40 md:justify-start md:gap-3.5 md:rounded-2xl md:px-5",
-                    active
-                      ? "border-brand bg-brand text-white shadow-md shadow-brand/30"
-                      : "border-brand/25 bg-white hover:border-brand hover:text-brand",
-                  )}
-                >
-                  <Icon aria-hidden className={cn("size-5 shrink-0 md:size-6", !active && "text-brand/50")} />
-                  <span className="min-w-0">
-                    <span className="block text-base leading-tight font-bold md:text-xl md:leading-tight">{t.name}</span>
-                    <span className={cn("mt-1 hidden truncate text-sm md:block", active ? "text-white/85" : "text-muted-foreground")}>
-                      {t.target}
-                    </span>
-                  </span>
-                </Link>
+                )}
               </li>
             )
           })}
@@ -135,12 +127,12 @@ export function BootcampTypeIntro({ bizKey, slug, title, description, facts, chi
   const found = biz.types.find((t) => t.slug === slug)
   const type = found && { ...found, ...overrides }
   return (
-    <Section id={TYPE_ANCHOR} className="scroll-mt-[175px] md:scroll-mt-[215px] lg:scroll-mt-[170px]">
+    <Section id={TYPE_ANCHOR} className="scroll-mt-[167px] md:scroll-mt-[183px] lg:scroll-mt-[138px]">
       {children}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-brand">
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5">{type?.name}</span>
+            <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5">{type?.name}</span>
             {type?.target}
           </p>
           <h2 className="mt-4 text-2xl leading-snug font-bold tracking-tight text-balance md:text-4xl md:leading-tight">
@@ -248,6 +240,12 @@ export function BootcampBizCompare() {
 }
 
 
+const conditionIcons: Record<string, typeof Building2> = {
+  학점: GraduationCap,
+  "운영 시기": CalendarDays,
+  공통필수: ListChecks,
+}
+
 /** 유형 제안서 상단: 이 사업에서의 운영 조건 + 같은 유형의 다른 사업 바로가기 */
 export function BootcampBizConditions({
   bizKey,
@@ -261,8 +259,13 @@ export function BootcampBizConditions({
   const biz = getBootcampBusiness(bizKey)
   const found = biz.types.find((t) => t.slug === slug)
   const type = found && { ...found, ...overrides }
+  // 대상은 유형별 교육 대상이 더 자세하므로 사업 조건에서는 뺍니다.
+  const conditions = biz.conditions
+    .filter((c) => c.label !== "대상")
+    .map((c) => ({ icon: conditionIcons[c.label] ?? ListChecks, label: c.label, value: c.value }))
   const extra = [
     type?.target && { icon: Users, label: "교육 대상", value: type.target },
+    ...conditions,
     type?.university && { icon: Building2, label: "참여대학", value: type.university },
     type?.industry && { icon: Briefcase, label: "참여기업 직무", value: type.industry },
     type?.focus && { icon: Target, label: "운영 초점", value: type.focus },
