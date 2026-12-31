@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Briefcase, Building2, FolderKanban, MonitorPlay, Target, Users } from "lucide-react"
+import { ArrowRight, BadgeCheck, Briefcase, Building2, Circle, CircleCheck, FolderKanban, MonitorPlay, Target, Users } from "lucide-react"
 import { BootcampFacts } from "@/components/site/BootcampBlocks"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
@@ -59,43 +59,54 @@ function BootcampTypeTabs({ bizKey, slug }: { bizKey: BootcampBizKey; slug: Boot
       aria-label={`${biz.short} 부트캠프 ${bootcamp.typeTabsLabel}`}
       className="sticky top-[110px] z-30 border-y border-brand/15 bg-brand-soft/95 shadow-sm backdrop-blur md:top-[118px] lg:top-[73px]"
     >
-      {/* 높이 64px. 바꾸면 아래 유형 소개(TYPE_ANCHOR)의 scroll-mt도 함께 맞춥니다. */}
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 overflow-x-auto px-5 md:px-8">
-        <span className="mr-2 hidden shrink-0 items-center gap-1.5 text-sm font-bold text-brand sm:flex">
-          <FolderKanban className="size-4" />
+      {/* 높이 64px, md부터 96px. 바꾸면 아래 유형 소개(TYPE_ANCHOR)의 scroll-mt도 함께 맞춥니다. */}
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-5 md:h-24 md:px-8">
+        <p className="hidden shrink-0 items-center gap-2 text-lg font-bold text-brand lg:flex">
+          <FolderKanban className="size-5" />
           {biz.short} {bootcamp.typeTabsLabel}
-        </span>
-        {biz.types.map((t) => {
-          const active = t.slug === slug
-          if (t.status !== "ready") {
+        </p>
+        <ul className="grid h-12 min-w-0 flex-1 grid-cols-2 gap-2 md:h-[4.5rem] md:gap-3">
+          {biz.types.map((t) => {
+            const active = t.slug === slug
+            if (t.status !== "ready") {
+              return (
+                <li key={t.slug} className="min-w-0">
+                  <span
+                    aria-disabled="true"
+                    title={t.soonNote ?? bootcamp.soonLabel}
+                    className="flex h-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 px-3 font-semibold text-muted-foreground/70 select-none md:justify-start md:rounded-2xl md:px-5 md:text-lg"
+                  >
+                    {t.name}
+                    <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium">{bootcamp.soonShort}</span>
+                  </span>
+                </li>
+              )
+            }
+            const Icon = active ? CircleCheck : Circle
             return (
-              <span
-                key={t.slug}
-                aria-disabled="true"
-                title={t.soonNote ?? bootcamp.soonLabel}
-                className="flex h-10 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/30 px-4 text-[15px] font-semibold text-muted-foreground/60 select-none"
-              >
-                {t.name}
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium">{bootcamp.soonShort}</span>
-              </span>
+              <li key={t.slug} className="min-w-0">
+                <Link
+                  href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-full items-center justify-center gap-2 rounded-xl border-2 px-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-brand/40 md:justify-start md:gap-3.5 md:rounded-2xl md:px-5",
+                    active
+                      ? "border-brand bg-brand text-white shadow-md shadow-brand/30"
+                      : "border-brand/25 bg-white hover:border-brand hover:text-brand",
+                  )}
+                >
+                  <Icon aria-hidden className={cn("size-5 shrink-0 md:size-6", !active && "text-brand/50")} />
+                  <span className="min-w-0">
+                    <span className="block text-base leading-tight font-bold md:text-xl md:leading-tight">{t.name}</span>
+                    <span className={cn("mt-1 hidden truncate text-sm md:block", active ? "text-white/85" : "text-muted-foreground")}>
+                      {t.target}
+                    </span>
+                  </span>
+                </Link>
+              </li>
             )
-          }
-          return (
-            <Link
-              key={t.slug}
-              href={`${bootcampTypeHref(bizKey, t.slug)}#${TYPE_ANCHOR}`}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-10 shrink-0 items-center rounded-full px-5 text-[15px] font-bold transition-all",
-                active
-                  ? "bg-brand text-white shadow-md shadow-brand/30"
-                  : "border border-brand/20 bg-white text-foreground/80 hover:border-brand/50 hover:text-brand",
-              )}
-            >
-              {t.name}
-            </Link>
-          )
-        })}
+          })}
+        </ul>
       </div>
     </nav>
   )
@@ -124,7 +135,7 @@ export function BootcampTypeIntro({ bizKey, slug, title, description, facts, chi
   const found = biz.types.find((t) => t.slug === slug)
   const type = found && { ...found, ...overrides }
   return (
-    <Section id={TYPE_ANCHOR} className="scroll-mt-[175px] md:scroll-mt-[183px] lg:scroll-mt-[138px]">
+    <Section id={TYPE_ANCHOR} className="scroll-mt-[175px] md:scroll-mt-[215px] lg:scroll-mt-[170px]">
       {children}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         <div>

@@ -1462,7 +1462,7 @@ export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack,
 export type BootcampPracticalPlan = Omit<BootcampPracticalBase, "tracks"> & { tracks: BootcampPracticalTrack[] }
 
 /** 기본 페이지(/bootcamp/hightech/practical)에서 처음 여는 구성안. bootcampPracticalVariants의 hightech key */
-export const bootcampPracticalDefaultKey = "ajou-v3"
+export const bootcampPracticalDefaultKey = "ajou-v4"
 
 /**
  * 실전인재형 학과별 구성안. 기본안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
@@ -1479,35 +1479,35 @@ export const bootcampPracticalVariants: {
 }[] = [
   {
     biz: "hightech",
-    key: "ajou-v3",
-    label: "아주대 경영인문사회 v3",
+    key: "ajou-v4",
+    label: "아주대 경영인문사회 v4",
     typeOverrides: {
-      target: "경영학과·금융공학과·경영인텔리전스학과 등 경영·인문·사회 계열 재학생",
-      industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사 등에서 AI를 활용하는 기업의 직무",
+      target: "경영학과·금융공학과·경영인텔리전스학과·인문대 등 경영·인문·사회 계열 재학생",
+      industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사, 콘텐츠 기획 등에서 AI를 활용하는 기업의 직무",
     },
     plan: {
       ...bootcampPractical,
-      draft: true, // [확정 필요] 아주대 제안서 v3.1(2026-12-30) 기준. 학점·운영 시기는 학교 협의 중
+      draft: true, // [확정 필요] 아주대 제안서 v4.0(2026-12-31) 기준. 학점·운영 시기는 학교 협의 중, 트랙 E(인문콘텐츠)는 인문대 확인 전
       description:
-        "경영·인문·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 4개 직무 트랙 가운데 하나를 골라 이수합니다.",
+        "경영·인문·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 5개 직무 트랙 가운데 하나를 골라 이수합니다.",
       facts: [
         { label: "대상", value: "경영·인문·사회 계열 재학생" },
         { label: "교육 시간", value: "총 225시간" },
-        { label: "직무 트랙", value: "4개 중 1개 선택" },
+        { label: "직무 트랙", value: "5개 중 1개 선택" },
         { label: "결과물", value: "포트폴리오 + 기업 과제" },
       ],
       principles: [
-        { title: "직무 단위 설계", body: "시장·고객·기획, 운영·조직혁신, 데이터혁신, 비즈니스 금융 4개 직무 트랙을 열고, 학생은 하나를 골라 이수합니다." },
-        { title: "수준별 설계", body: "초급과 트랙 A·B는 노코드 중심, 트랙 C는 Python 입문부터 시작합니다. 트랙 D는 통계·기계학습을 배운 학생을 위한 코드 기반 심화 과정입니다." },
-        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 중급에서는 AICE Associate(국가공인)를 트랙 C·D는 필수, 트랙 A·B는 선택으로 응시합니다." },
+        { title: "직무 단위 설계", body: "시장·고객·기획, 운영·조직혁신, 데이터혁신, 비즈니스 금융, 인문콘텐츠 5개 직무 트랙을 열고, 학생은 하나를 골라 이수합니다." },
+        { title: "수준별 설계", body: "초급과 트랙 A·B·E는 노코드 중심, 트랙 C는 Python 입문부터 시작합니다. 트랙 D는 통계·기계학습을 배운 학생을 위한 코드 기반 심화 과정입니다." },
+        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 중급에서는 AICE Associate(국가공인)를 트랙 C·D는 필수, 트랙 A·B·E는 선택으로 응시합니다." },
         { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 팀이 기업 과제를 풀고 경진대회로 마무리합니다." },
       ],
       stages: [
         { ...bootcampPractical.stages[0], schedule: "봄코스 · 3학점(안) · VOD 22h + 오프라인 23h" },
-        { ...bootcampPractical.stages[1], target: "4개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B 선택)"] },
+        { ...bootcampPractical.stages[1], target: "5개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B·E 선택)"] },
         { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
       ],
-      tracksTitle: "중급 · 직무 적용 심화 (60h, 4개 트랙 중 택 1)",
+      tracksTitle: "중급 · 직무 적용 심화 (60h, 5개 트랙 중 택 1)",
       tracks: [
         {
           key: "market-customer",
@@ -1582,16 +1582,35 @@ export const bootcampPracticalVariants: {
           ],
           output: "심사 의견서 + 고객 상담 스크립트 + 신용위험 모델 검증 보고서",
         },
+        {
+          key: "humanities-content",
+          name: "인문콘텐츠",
+          core: {
+            before: "글과 해석에는 강하지만 콘텐츠를 만들어 본 적 없는 학생",
+            practice: "인문 자료를 AI로 콘텐츠로 만들고, 유통 계획과 서비스 시제품까지 직접 완성합니다.",
+            after: "콘텐츠 기획 신입",
+          },
+          audience: "인문대 전 전공 (다른 전공도 선택 가능)",
+          rows: [
+            { area: "인문자원 발굴과 콘텐츠 기획", body: "문학·역사·지역 자료 조사, AI 요약과 원전 대조, 독자 설정, 콘텐츠 기획안 작성", hours: 12, mode: "오프라인 실습" },
+            { area: "생성형 AI 콘텐츠 제작", body: "스토리·대본·카드뉴스·오디오 콘텐츠 제작, 편집과 윤문, 저작권·출처 점검 (영상은 기초 실습)", hours: 18, mode: "오프라인 실습" },
+            { area: "유통 전략과 독자 반응 분석", body: "플랫폼별 유통 계획 수립, 조회·리뷰 데이터 노코드 분석, 개선안 도출", hours: 12, mode: "오프라인 실습", note: "AICE Associate 응시 선택" },
+            { area: "바이브코딩 콘텐츠 서비스 제작", body: "전시 해설, 스토리 챗봇 등 콘텐츠 서비스 프로토타입 제작, 사용자 테스트와 개선", hours: 12, mode: "오프라인 실습" },
+            { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
+          ],
+          output: "인문콘텐츠 1종 + 유통 계획서 + 콘텐츠 서비스 프로토타입",
+        },
       ],
       trackExpansion: "추가 직무 트랙 후보: 재무·회계 업무 자동화, 서비스·CS 운영 자동화",
       capstone: {
         ...bootcampPractical.capstone,
-        team: "트랙이 섞인 3~5명 팀 (예: 시장·고객·기획 1~2명 + 데이터혁신 1명 + 운영·조직혁신 또는 비즈니스 금융 1~2명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
+        team: "트랙이 섞인 3~5명 팀 (예: 시장·고객·기획 1~2명 + 데이터혁신 1명 + 운영·조직혁신, 비즈니스 금융, 인문콘텐츠 중 1~2명). 실무의 협업 구조를 재현하고 직무 간 이해를 높입니다.",
         topics: [
           { track: "시장·고객·기획", body: "신사업 기회 발굴과 AI 서비스 프로토타입 제안, 지역 기업·소상공인 AI 마케팅 캠페인 설계" },
           { track: "운영·조직혁신", body: "신입 온보딩·사내 문의 대응 AI 챗봇 구축, 수요예측 기반 재고 운영 개선" },
           { track: "데이터혁신", body: "고객 설문·리뷰·여론 데이터 분석으로 서비스 개선안 도출" },
           { track: "비즈니스 금융", body: "중소기업 신용평가 모델 개선, 이상 거래 탐지, 심사 보조 AI 에이전트 구축" },
+          { track: "인문콘텐츠", body: "지역 역사·문화 자원 콘텐츠와 AI 해설 서비스 제작, 출판·문화기관 콘텐츠 유통 전략 제안" },
           { track: "융합 과제", body: "금융·유통·문화 분야 산업 연계 AX 프로젝트" },
         ],
       },

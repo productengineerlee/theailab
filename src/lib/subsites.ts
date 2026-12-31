@@ -27,7 +27,7 @@ export const SUBSITES: readonly Subsite[] = [
     basePath: "/bootcamp",
     origin: clean(process.env.NEXT_PUBLIC_CAMP_ORIGIN),
     routes: ["hightech", "youth", "consult", "universities", "companies", "partner"],
-    aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced", "/partner": "/companies/apply" },
+    aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced", "/partner": "/companies/apply", "/hightech/practical/ajou-v3": "/hightech/practical" },
   },
   {
     key: "challenge",
