@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
-  Target,
   Users,
 } from "lucide-react"
 import { BootcampBizConditions, BootcampBizTop, BootcampTypeIntro, BootcampYouthExtras } from "@/components/site/bootcamp/BootcampBiz"
@@ -37,7 +36,6 @@ import {
   type BootcampBizKey,
   type BootcampCurriculumRow,
   type BootcampPracticalPlan,
-  type BootcampPracticalTrack,
 } from "@/content/site"
 import { subsiteHref } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
@@ -55,10 +53,15 @@ function HoursCell({ hours }: { hours: number }) {
   return <span className="font-semibold whitespace-nowrap tabular-nums">{hours}h</span>
 }
 
+interface CurriculumTableProps {
+  rows: BootcampCurriculumRow[]
+  /** 자격 열을 보일지. 트랙마다 열이 달라지지 않게 할 때 직접 넘깁니다. */
+  hasNote?: boolean
+}
+
 /** 초급·중급 공통 커리큘럼 표. 방식·자격이 정해지지 않은 구성안은 그 열을 뺍니다. lg 미만에서는 행마다 세로로 쌓습니다. */
-function CurriculumTable({ rows }: { rows: BootcampCurriculumRow[] }) {
+function CurriculumTable({ rows, hasNote = rows.some((r) => r.note) }: CurriculumTableProps) {
   const hasMode = rows.some((r) => r.mode)
-  const hasNote = rows.some((r) => r.note)
   const columns = 3 + Number(hasMode) + Number(hasNote)
   return (
     <table className="w-full table-fixed text-left text-base max-lg:block">
@@ -101,52 +104,6 @@ function CurriculumTable({ rows }: { rows: BootcampCurriculumRow[] }) {
   )
 }
 
-interface TrackCoreProps {
-  core: NonNullable<BootcampPracticalTrack["core"]>
-  hours: number
-  audience?: string
-}
-
-/** 트랙 교육핵심: 수강 전 → 실습 → 수료 후. 모바일은 세로, md부터 가로로 이어집니다. */
-function TrackCore({ core, hours, audience }: TrackCoreProps) {
-  const arrow = (
-    <span
-      aria-hidden
-      className="absolute -bottom-[1.375rem] left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border bg-white text-brand md:top-1/2 md:-right-[1.375rem] md:bottom-auto md:left-auto md:translate-x-0 md:-translate-y-1/2"
-    >
-      <ChevronRight className="size-4 rotate-90 md:rotate-0" />
-    </span>
-  )
-  return (
-    <div className="mb-6">
-      <p className="mb-3 flex items-center gap-2 text-lg font-bold">
-        <Target className="size-5 text-brand" /> 교육핵심
-      </p>
-      <ol className="grid gap-4 md:grid-cols-[1fr_1.5fr_1fr]">
-        <li className="relative rounded-2xl border bg-white p-5 md:p-6">
-          <p className="text-sm font-semibold text-muted-foreground">수강 전</p>
-          <p className="mt-2 text-lg leading-snug font-semibold break-keep">{core.before}</p>
-          {arrow}
-        </li>
-        <li className="relative rounded-2xl border border-brand/30 bg-brand-soft p-5 md:p-6">
-          <p className="text-sm font-semibold text-brand">{hours}시간 실습</p>
-          <p className="mt-2 text-lg leading-snug font-semibold break-keep">{core.practice}</p>
-          {arrow}
-        </li>
-        <li className="rounded-2xl bg-primary p-5 text-primary-foreground md:p-6">
-          <p className="text-sm font-semibold text-primary-foreground/75">수료 후</p>
-          <p className="mt-2 text-xl leading-snug font-bold break-keep">{core.after}</p>
-        </li>
-      </ol>
-      {audience && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">수강 대상</span> {audience}
-        </p>
-      )}
-    </div>
-  )
-}
-
 interface BootcampPracticalProposalProps {
   bizKey: BootcampBizKey
   /** 학과별 구성안 key. 없으면 기본안 */
@@ -164,8 +121,8 @@ function PracticalVariantSwitch({ current }: { current: string }) {
     }
   })
   return (
-    <nav aria-label="학과별 구성안" className="mb-8 flex flex-wrap items-center gap-2 md:mb-10">
-      <span className="mr-1 text-sm font-semibold text-muted-foreground">학과별 구성안</span>
+    <nav aria-label="학과별 구성안" className="mb-8 flex flex-wrap items-center gap-1 md:mb-10">
+      <span className="mr-3 text-sm text-muted-foreground max-sm:w-full">학과별 구성안</span>
       {items.map((it) => {
         const active = it.key === current
         return (
@@ -174,8 +131,8 @@ function PracticalVariantSwitch({ current }: { current: string }) {
             href={`${it.href}#type`}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
-              active ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:border-brand/40 hover:text-brand",
+              "rounded-lg px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-brand/40",
+              active ? "bg-muted font-semibold text-foreground" : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
           >
             {it.label}
@@ -289,11 +246,13 @@ export function BootcampPracticalProposal({ bizKey, variant }: BootcampPractical
           </TabsList>
           {bp.tracks.map((t) => (
             <TabsContent key={t.key} value={t.key}>
-              {t.core && (
-                <TrackCore core={t.core} hours={t.rows.reduce((n, r) => n + r.hours, 0)} audience={t.audience} />
+              {t.audience && (
+                <p className="mb-3 text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">수강 대상</span> {t.audience}
+                </p>
               )}
               <div className="overflow-hidden rounded-2xl border bg-white">
-                <CurriculumTable rows={t.rows} />
+                <CurriculumTable rows={t.rows} hasNote={bp.tracks.some((x) => x.rows.some((r) => r.note))} />
                 <div className="flex items-start gap-3 border-t bg-brand-soft/60 px-6 py-5">
                   <FileCheck2 className="mt-0.5 size-5 shrink-0 text-brand" />
                   <p className="text-base">

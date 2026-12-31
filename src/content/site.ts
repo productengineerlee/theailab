@@ -1452,8 +1452,6 @@ export interface BootcampCurriculumRow {
 }
 
 export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack, "rows"> {
-  /** 교육핵심: 어떤 학생이(before) 무엇을 직접 해 보고(practice) 어떤 신입으로 성장하는지(after) */
-  core?: { before: string; practice: string; after: string }
   /** 수강 대상 (선수 과목이 있는 트랙만) */
   audience?: string
   rows: BootcampCurriculumRow[]
@@ -1487,7 +1485,7 @@ export const bootcampPracticalVariants: {
     },
     plan: {
       ...bootcampPractical,
-      draft: true, // [확정 필요] 아주대 제안서 v4.0(2026-12-31) 기준. 학점·운영 시기는 학교 협의 중, 트랙 E(인문콘텐츠)는 인문대 확인 전
+      draft: true, // [확정 필요] 아주대 제안서 v4.1(2026-12-31) 기준. 학점·운영 시기는 학교 협의 중, 트랙 E(인문콘텐츠)는 인문대 확인 전
       description:
         "경영·인문·사회 계열 학생이 전공 직무에 AI를 결합해 직무 포트폴리오를 만들고, 기업 과제를 융합팀으로 해결합니다. 5개 직무 트랙 가운데 하나를 골라 이수합니다.",
       facts: [
@@ -1499,12 +1497,12 @@ export const bootcampPracticalVariants: {
       principles: [
         { title: "직무 단위 설계", body: "시장·고객·기획, 운영·조직혁신, 데이터혁신, 비즈니스 금융, 인문콘텐츠 5개 직무 트랙을 열고, 학생은 하나를 골라 이수합니다." },
         { title: "수준별 설계", body: "초급과 트랙 A·B·E는 노코드 중심, 트랙 C는 Python 입문부터 시작합니다. 트랙 D는 통계·기계학습을 배운 학생을 위한 코드 기반 심화 과정입니다." },
-        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 중급에서는 AICE Associate(국가공인)를 트랙 C·D는 필수, 트랙 A·B·E는 선택으로 응시합니다." },
+        { title: "자격 연계", body: "초급에서 AICE Basic과 AICE Generative 2급에 응시하고, 중급에서는 AICE Associate(국가공인)를 트랙 C·D는 필수, 트랙 A·B는 선택으로 응시합니다." },
         { title: "융합팀 캡스톤", body: "고급은 트랙이 섞인 3~5명 팀이 기업 과제를 풀고 경진대회로 마무리합니다." },
       ],
       stages: [
         { ...bootcampPractical.stages[0], schedule: "봄코스 · 3학점(안) · VOD 22h + 오프라인 23h" },
-        { ...bootcampPractical.stages[1], target: "5개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B·E 선택)"] },
+        { ...bootcampPractical.stages[1], target: "5개 트랙 중 택 1", schedule: "여름학기 · 3학점(안) · 4주 집중(몰입형)", outputs: ["직무 포트폴리오 1건", "AICE Associate 응시 (C·D 필수, A·B 선택)"] },
         { ...bootcampPractical.stages[2], schedule: "여름학기 · 트랙 융합팀 프로젝트" },
       ],
       tracksTitle: "중급 · 직무 적용 심화 (60h, 5개 트랙 중 택 1)",
@@ -1512,11 +1510,6 @@ export const bootcampPracticalVariants: {
         {
           key: "market-customer",
           name: "시장·고객·기획",
-          core: {
-            before: "아이디어만 있던 학생",
-            practice: "AI로 시장과 고객을 검증하고, 서비스 시제품과 사업계획서를 직접 만듭니다.",
-            after: "마케팅·서비스기획 신입",
-          },
           rows: [
             { area: "AI 기반 시장·고객·경쟁 분석", body: "AI 리서치로 산업·경쟁사 조사, 고객 데이터 노코드 분석, 시장 규모 추정, 출처 검증", hours: 12, mode: "오프라인 실습", note: "AICE Associate 응시 선택" },
             { area: "전략·비즈니스 모델과 AI 서비스 기획", body: "고객 문제 정의, 비즈니스 모델 캔버스, 수익 구조와 KPI 설정, 요구사항 정의서·화면 설계", hours: 12, mode: "오프라인 실습" },
@@ -1530,11 +1523,6 @@ export const bootcampPracticalVariants: {
         {
           key: "operation-organization",
           name: "운영·조직혁신",
-          core: {
-            before: "현장 데이터를 처음 다루는 학생",
-            practice: "채용·재고 데이터를 AI로 분석하고, 업무 자동화 도구와 개선안을 직접 만듭니다.",
-            after: "HR·운영 신입",
-          },
           rows: [
             { area: "AI 기반 인력·채용 데이터 분석", body: "노코드 인력·채용 분석, 이직 요인 분석, 채용 AI의 편향·공정성 쟁점", hours: 12, mode: "오프라인 실습" },
             { area: "AI 기반 생산·운영 데이터 분석", body: "노코드 수요예측, 재고·발주 계획, 품질·공정 데이터의 이상 징후 분석", hours: 18, mode: "오프라인 실습", note: "AICE Associate 응시 선택" },
@@ -1547,11 +1535,6 @@ export const bootcampPracticalVariants: {
         {
           key: "data",
           name: "데이터혁신",
-          core: {
-            before: "코딩을 처음 해 보는 학생",
-            practice: "설문·리뷰 데이터를 Python으로 분석하고, AI 요약의 오류를 가려내 인사이트 리포트를 직접 씁니다.",
-            after: "데이터 분석 신입",
-          },
           rows: [
             { area: "조사 설계와 AI", body: "설문 설계, 표본, 자유응답 LLM 분석", hours: 12, mode: "오프라인 실습" },
             { area: "코드 기반 데이터 분석", body: "Python 기초, 데이터 정리·시각화", hours: 24, mode: "오프라인 실습", note: "AICE Associate 응시 필수" },
@@ -1564,11 +1547,6 @@ export const bootcampPracticalVariants: {
         {
           key: "business-finance",
           name: "비즈니스 금융",
-          core: {
-            before: "코딩과 기계학습은 배웠지만 재무제표는 처음 보는 학생",
-            practice: "AI가 낸 수치를 검증하고, 심사 의견서와 상담 스크립트를 직접 씁니다.",
-            after: "금융 신입",
-          },
           audience: "통계(데이터애널리틱스)와 머신러닝 과목을 이수했거나 동등한 수준의 학생",
           rows: [
             { group: "과목 1. 실전 데이터분석 (30h)", area: "재무제표 읽기와 AI 수치 검증", body: "재무상태표·손익계산서·현금흐름표 핵심 읽기, AI가 뽑은 수치를 전자공시(DART) 원문과 대조", hours: 9, mode: "오프라인 실습" },
@@ -1585,16 +1563,11 @@ export const bootcampPracticalVariants: {
         {
           key: "humanities-content",
           name: "인문콘텐츠",
-          core: {
-            before: "글과 해석에는 강하지만 콘텐츠를 만들어 본 적 없는 학생",
-            practice: "인문 자료를 AI로 콘텐츠로 만들고, 유통 계획과 서비스 시제품까지 직접 완성합니다.",
-            after: "콘텐츠 기획 신입",
-          },
           audience: "인문대 전 전공 (다른 전공도 선택 가능)",
           rows: [
             { area: "인문자원 발굴과 콘텐츠 기획", body: "문학·역사·지역 자료 조사, AI 요약과 원전 대조, 독자 설정, 콘텐츠 기획안 작성", hours: 12, mode: "오프라인 실습" },
             { area: "생성형 AI 콘텐츠 제작", body: "스토리·대본·카드뉴스·오디오 콘텐츠 제작, 편집과 윤문, 저작권·출처 점검 (영상은 기초 실습)", hours: 18, mode: "오프라인 실습" },
-            { area: "유통 전략과 독자 반응 분석", body: "플랫폼별 유통 계획 수립, 조회·리뷰 데이터 노코드 분석, 개선안 도출", hours: 12, mode: "오프라인 실습", note: "AICE Associate 응시 선택" },
+            { area: "유통 전략과 독자 반응 분석", body: "플랫폼별 유통 계획 수립, 조회·리뷰 데이터 노코드 분석, 개선안 도출", hours: 12, mode: "오프라인 실습" },
             { area: "바이브코딩 콘텐츠 서비스 제작", body: "전시 해설, 스토리 챗봇 등 콘텐츠 서비스 프로토타입 제작, 사용자 테스트와 개선", hours: 12, mode: "오프라인 실습" },
             { area: "현직자 특강·포트폴리오 리뷰", body: "현업 사례 공유, 결과물 피드백", hours: 6, mode: "특강·멘토링" },
           ],
