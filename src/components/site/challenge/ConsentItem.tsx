@@ -9,9 +9,9 @@ interface ConsentItemProps {
   /** 필수 또는 선택 */
   badge: string
   label: string
-  /** 늘 보이는 핵심 내용 */
-  summary: readonly string[]
-  /** 펼쳐야 보이는 세부 내용. 비어 있으면 펼치기 버튼이 없습니다. */
+  /** 늘 보이는 핵심 한 줄 */
+  summary: string
+  /** 펼쳐야 보이는 전체 내용. 비어 있으면 펼치기 버튼이 없습니다. */
   details: readonly string[]
   more: string
   less: string
@@ -38,11 +38,9 @@ export function ConsentItem({ name, badge, label, summary, details, more, less, 
           <strong className="font-semibold">[{badge}]</strong> {label}
         </span>
       </label>
-      <ul id={`${id}-summary`} className="mt-2 space-y-1 pl-7 text-sm leading-relaxed text-muted-foreground">
-        {summary.map((x) => (
-          <li key={x}>· {x}</li>
-        ))}
-      </ul>
+      <p id={`${id}-summary`} className="mt-1 pl-7 text-sm leading-relaxed text-muted-foreground">
+        {summary}
+      </p>
       {details.length > 0 && (
         // 좁은 화면에서는 동의 문구가 좁아지지 않게 핵심 내용 아래에, 넓은 화면에서는 오른쪽 위에 둡니다.
         <button
