@@ -279,10 +279,10 @@ export function BootcampPracticalProposal({ bizKey, plan: picked }: BootcampPrac
           </ul>
         </div>
 
-        {/* 평가: 참고 정보라 글자만으로 작게 보여 줍니다 */}
-        <div className="mt-10 border-t pt-6 text-sm leading-relaxed break-keep">
-          <h3 className="font-semibold">{cap.evaluationTitle}</h3>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+        {/* 평가: 참고 정보라 글자만으로 보여 줍니다. 글자 크기는 과제 예시와 같습니다 */}
+        <div className="mt-14 border-t pt-8 text-base leading-relaxed break-keep">
+          <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-muted-foreground">
             {cap.evaluation.map((e) => (
               <li key={e.item}>
                 {e.item} <span className="font-semibold text-foreground tabular-nums">{e.weight}%</span>
