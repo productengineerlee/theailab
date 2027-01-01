@@ -120,7 +120,6 @@ export function BootcampPracticalProposal({ bizKey, plan: picked }: BootcampPrac
     : bp.facts.map((f) => (f.label === "대상" && type.factTarget ? { ...f, value: type.factTarget } : f))
   const cap = bp.capstone
   const capTotal = cap.steps.reduce((n, s) => n + s.hours, 0)
-  const evalMax = Math.max(...cap.evaluation.map((e) => e.weight))
   return (
     <>
       {picked ? <BootcampSchoolTop current={picked} /> : <BootcampBizTop bizKey={bizKey} slug="practical" />}
@@ -280,33 +279,19 @@ export function BootcampPracticalProposal({ bizKey, plan: picked }: BootcampPrac
           </ul>
         </div>
 
-        {/* 평가 */}
-        <div className="mt-14 rounded-2xl border bg-muted/30 p-6 md:p-8">
-          <h3 className="text-xl font-bold">{cap.evaluationTitle}</h3>
-          <ul className="mt-6 space-y-5 md:space-y-4">
+        {/* 평가: 참고 정보라 글자만으로 작게 보여 줍니다 */}
+        <div className="mt-10 border-t pt-6 text-sm leading-relaxed break-keep">
+          <h3 className="font-semibold">{cap.evaluationTitle}</h3>
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
             {cap.evaluation.map((e) => (
-              <li
-                key={e.item}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[14rem_minmax(0,1fr)_3.5rem] md:gap-x-6"
-              >
-                <p className="text-base font-semibold break-keep">{e.item}</p>
-                <div aria-hidden className="order-last col-span-2 h-3 md:order-none md:col-span-1">
-                  <div className="h-full rounded-full bg-brand" style={{ width: `${(e.weight / evalMax) * 100}%` }} />
-                </div>
-                <p className="text-right text-xl font-bold tabular-nums">
-                  {e.weight}
-                  <span className="ml-0.5 text-sm font-semibold text-muted-foreground">%</span>
-                </p>
+              <li key={e.item}>
+                {e.item} <span className="font-semibold text-foreground tabular-nums">{e.weight}%</span>
               </li>
             ))}
           </ul>
-          <p className="mt-7 flex items-center gap-2.5 border-t pt-5 text-base">
-            <Award className="size-5 shrink-0 text-brand" />
-            <span>
-              <span className="font-semibold">인센티브</span>
-              <span className="mx-2 text-muted-foreground/50">|</span>
-              {cap.incentive}
-            </span>
+          <p className="mt-3 text-muted-foreground">
+            <span className="mr-2 font-semibold text-foreground">인센티브</span>
+            {cap.incentive}
           </p>
         </div>
 
