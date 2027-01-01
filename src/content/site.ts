@@ -1044,14 +1044,18 @@ export const bootcamp = {
   nav: [
     // href는 camp 서브도메인이 켜지면 그 주소로 바뀝니다(src/lib/subsites.ts). match: 이 경로로 시작하는 페이지에서 메뉴를 선택된 상태로 보여 줍니다.
     { href: subsiteHref("/bootcamp"), match: "/bootcamp", label: "부트캠프 홈", mobileLabel: "홈" },
-    { href: subsiteHref("/bootcamp/hightech/advanced"), match: "/bootcamp/hightech", label: "첨단산업" },
-    { href: subsiteHref("/bootcamp/youth/advanced"), match: "/bootcamp/youth", label: "청년도약" },
+    { href: subsiteHref("/bootcamp/schools"), match: "/bootcamp/schools", label: "학교별 제안" },
     { href: subsiteHref("/bootcamp/universities"), match: "/bootcamp/universities", label: "참여대학" },
     { href: subsiteHref("/bootcamp/companies"), match: "/bootcamp/companies", label: "참여기업" },
   ],
   consult: { label: "부트캠프 제안 상담", shortLabel: "제안 상담", href: subsiteHref("/bootcamp/consult") },
-  programsTitle: "어떤 부트캠프를 준비하고 계신가요?",
-  programsDescription: "사업을 고르고, 그 안에서 학생에 맞는 유형의 제안서를 보세요. 같은 유형은 커리큘럼이 같고 운영 조건만 다릅니다.",
+  programsTitle: "두 가지 부트캠프 사업",
+  programsDescription: "대상에 따라 첨단산업과 청년도약으로 나뉘고, 사업마다 첨단인재형과 실전인재형이 있습니다. 유형을 누르면 공통 제안서를 볼 수 있습니다.",
+  schools: {
+    eyebrow: "학교별 제안",
+    title: "학교별 맞춤 제안",
+    description: "학교를 고르면 그 학교에 맞춘 사업과 유형별 구성안을 볼 수 있습니다.",
+  },
   soonLabel: "제안서 준비 중",
   compareTitle: "두 사업은 무엇이 다른가요?",
   compareNote: "커리큘럼은 유형별로 같고, 아래 운영 조건이 사업에 따라 달라집니다.",
@@ -1126,6 +1130,8 @@ export const bootcamp = {
       가천대학교: { src: "/images/universities/gachon.png" },
       국립군산대학교: { src: "/images/universities/kunsan.png" },
       국립창원대학교: { src: "/images/universities/changwon.svg" },
+      // 부산대학교는 학교별 제안 카드에만 씁니다(운영 대학 목록 names에는 없음).
+      부산대학교: { src: "/images/universities/pusan.png" },
       아주대학교: { src: "/images/universities/ajou.png" },
       영남대학교: { src: "/images/universities/yeungnam.png" },
       조선이공대학교: { src: "/images/universities/cst.png" },
@@ -1459,18 +1465,30 @@ export interface BootcampPracticalTrack extends Omit<BootcampPracticalBaseTrack,
 
 export type BootcampPracticalPlan = Omit<BootcampPracticalBase, "tracks"> & { tracks: BootcampPracticalTrack[] }
 
-/** 기본 페이지(/bootcamp/hightech/practical)에서 처음 여는 구성안. bootcampPracticalVariants의 hightech key */
-export const bootcampPracticalDefaultKey = "ajou-v4"
+/**
+ * 학교별 제안 페이지(/bootcamp/{key}). 학교를 더하면 src/lib/subsites.ts의 routes에도 key를 넣습니다.
+ * logo는 bootcamp.universities.logos의 이름입니다.
+ */
+export const bootcampSchools = [
+  { key: "ajou", name: "아주대학교", logo: "아주대학교" },
+  { key: "hanyang-erica", name: "한양대학교 ERICA", logo: "한양대학교 ERICA" },
+  { key: "pusan", name: "부산대학교", logo: "부산대학교" },
+] as const
+
+export type BootcampSchoolKey = (typeof bootcampSchools)[number]["key"]
 
 /**
  * 실전인재형 학과별 구성안. 기본안과 같은 틀(설계 원칙 → 구성 → 초급 → 중급 → 고급)에 내용만 바꿉니다.
- * biz마다 /bootcamp/{biz}/practical/{key} 주소에 붙고, 칩은 배열 순서대로 놓입니다.
+ * 학교 페이지(/bootcamp/{school})에 사업별로 붙습니다. 학교의 첫 구성안이 그 학교의 첫 화면입니다.
  * 비용 산정 기준(견적)은 넣지 않습니다.
  */
 export const bootcampPracticalVariants: {
   biz: "hightech" | "youth"
   key: string
   label: string
+  school: BootcampSchoolKey
+  /** 학교 안의 학과·계열 이름 */
+  dept: string
   /** 이 구성안에서만 바꾸는 유형 문구 (교육 대상, 참여기업 직무) */
   typeOverrides?: { target?: string; industry?: string }
   plan: BootcampPracticalPlan
@@ -1479,6 +1497,8 @@ export const bootcampPracticalVariants: {
     biz: "hightech",
     key: "ajou-v4",
     label: "아주대 경영인문사회 v4",
+    school: "ajou",
+    dept: "경영·인문·사회 계열",
     typeOverrides: {
       target: "경영학과·금융공학과·경영인텔리전스학과·인문대 등 경영·인문·사회 계열 재학생",
       industry: "마케팅·서비스기획, HR·운영관리, 데이터 분석, 금융·여신심사, 콘텐츠 기획 등에서 AI를 활용하는 기업의 직무",
@@ -1595,6 +1615,8 @@ export const bootcampPracticalVariants: {
     biz: "hightech",
     key: "hanyang-erica",
     label: "한양대 ERICA 첨단산업",
+    school: "hanyang-erica",
+    dept: "광고홍보학과",
     typeOverrides: {
       target: "광고홍보학과 주관, 인문·사회·예술·서비스 계열 재학생",
       industry: "광고·마케팅·브랜드·미디어 등 AI를 활용하는 기업의 마케팅·리서치 직무",
@@ -1677,6 +1699,8 @@ export const bootcampPracticalVariants: {
     biz: "youth",
     key: "hanyang-erica",
     label: "한양대 ERICA 청년도약",
+    school: "hanyang-erica",
+    dept: "광고홍보학과",
     typeOverrides: {
       target: "광고홍보학과 주관, 만 19~34세 일자리 밖 청년(비재학생)",
       industry: "광고·PR·브랜드·미디어 등 AI를 활용하는 기업의 크리에이티브·커뮤니케이션 직무",
@@ -1797,6 +1821,8 @@ export const bootcampPracticalVariants: {
     biz: "hightech",
     key: "bu-sociology",
     label: "부산대 사회학과",
+    school: "pusan",
+    dept: "사회학과",
     typeOverrides: {
       target: "사회학과를 중심으로 한 인문·사회·예술·서비스 계열 재학생",
       industry: "금융·사회복지·교육 등 AI 활용 기업 및 기관과 연계한 사회영향 직무군",
@@ -1908,6 +1934,8 @@ export const bootcampPracticalVariants: {
     },
   },
 ]
+
+export const getSchoolPlans = (school: string) => bootcampPracticalVariants.filter((v) => v.school === school)
 
 export const getPracticalVariant = (biz: "hightech" | "youth", key: string) =>
   bootcampPracticalVariants.find((v) => v.biz === biz && v.key === key)

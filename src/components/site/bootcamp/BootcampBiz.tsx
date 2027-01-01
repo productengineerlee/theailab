@@ -26,7 +26,9 @@ export function bootcampConsultHref(bizKey?: BootcampBizKey, slug?: BootcampType
 }
 
 export function bootcampTypeHref(bizKey: BootcampBizKey, slug: BootcampTypeSlug) {
-  return subsiteHref(`/bootcamp/${bizKey}/${slug}`)
+  // 첨단산업 실전인재형의 예전 주소는 아주대 페이지로 이어지므로, 공통 제안서는 따로 둡니다.
+  const common = bizKey === "hightech" && slug === "practical" ? "/common" : ""
+  return subsiteHref(`/bootcamp/${bizKey}/${slug}${common}`)
 }
 
 /** 유형 소개 블록의 id. 탭을 누르면 이 위치에서 이어 보입니다. */

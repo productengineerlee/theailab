@@ -26,8 +26,19 @@ export const SUBSITES: readonly Subsite[] = [
     key: "camp",
     basePath: "/bootcamp",
     origin: clean(process.env.NEXT_PUBLIC_CAMP_ORIGIN),
-    routes: ["hightech", "youth", "consult", "universities", "companies", "partner"],
-    aliases: { "/hightech": "/hightech/advanced", "/youth": "/youth/advanced", "/partner": "/companies/apply", "/hightech/practical/ajou-v3": "/hightech/practical" },
+    routes: ["schools", "ajou", "hanyang-erica", "pusan", "hightech", "youth", "consult", "universities", "companies", "partner"],
+    aliases: {
+      "/hightech": "/hightech/advanced",
+      "/youth": "/youth/advanced",
+      "/partner": "/companies/apply",
+      // 학교별 페이지로 바꾸기 전에 보낸 구성안 주소 (next.config.ts에도 같은 이동이 있습니다)
+      "/hightech/practical": "/ajou",
+      "/hightech/practical/ajou-v3": "/ajou",
+      "/hightech/practical/ajou-v4": "/ajou",
+      "/hightech/practical/hanyang-erica": "/hanyang-erica",
+      "/hightech/practical/bu-sociology": "/pusan",
+      "/youth/practical/hanyang-erica": "/hanyang-erica/youth/practical",
+    },
   },
   {
     key: "challenge",

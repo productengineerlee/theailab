@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { bootcamp, company } from "@/content/site"
+import { bootcamp, bootcampSchools, company } from "@/content/site"
 import { mainHref, subsiteHref, toAppPath } from "@/lib/subsites"
 import { cn } from "@/lib/utils"
 
@@ -13,7 +13,11 @@ export function BootcampHeader() {
   const pathname = usePathname()
   // camp 서브도메인에서는 주소에 /bootcamp가 없어서, 앱 안의 경로로 맞춘 뒤 비교합니다.
   const appPath = toAppPath(pathname, "/bootcamp")
-  const isActive = (match: string) => (match === "/bootcamp" ? appPath === match : appPath.startsWith(match))
+  const inSchool = bootcampSchools.some((s) => appPath === `/bootcamp/${s.key}` || appPath.startsWith(`/bootcamp/${s.key}/`))
+  const isActive = (match: string) => {
+    if (match === "/bootcamp") return appPath === match
+    return appPath.startsWith(match) || (match === "/bootcamp/schools" && inSchool)
+  }
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink">

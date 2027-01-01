@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, Check, Handshake } from "lucide-react"
 import { BootcampCta, BootcampLms, BootcampUniversities } from "@/components/site/BootcampBlocks"
 import { BootcampBizCompare, BootcampBusinessChooser } from "@/components/site/bootcamp/BootcampBiz"
+import { BootcampSchoolList } from "@/components/site/bootcamp/BootcampSchool"
 import { PageHero } from "@/components/site/PageHero"
 import { Section, SectionHeader } from "@/components/site/Section"
 import { Button } from "@/components/ui/button"
@@ -18,8 +19,8 @@ export default function BootcampHomePage() {
     <>
       <PageHero eyebrow={bootcamp.hero.eyebrow} title={bootcamp.hero.title} description={bootcamp.hero.description}>
         <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-          <Link href="#programs">
-            사업별 제안서 보기 <ArrowRight />
+          <Link href="#schools">
+            학교별 제안 보기 <ArrowRight />
           </Link>
         </Button>
         <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
@@ -32,7 +33,12 @@ export default function BootcampHomePage() {
         <BootcampBusinessChooser />
       </Section>
 
-      <Section tone="muted" id="compare">
+      <Section tone="muted" id="schools">
+        <SectionHeader title={bootcamp.schools.title} description={bootcamp.schools.description} />
+        <BootcampSchoolList />
+      </Section>
+
+      <Section id="compare">
         <SectionHeader eyebrow="COMPARE" title={bootcamp.compareTitle} description={bootcamp.compareNote} />
         <BootcampBizCompare />
 
@@ -62,7 +68,7 @@ export default function BootcampHomePage() {
         </div>
       </Section>
 
-      <Section>
+      <Section tone="muted">
         <SectionHeader title={bootcamp.whyTitle} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {bootcamp.why.map((w) => (

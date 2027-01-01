@@ -9,7 +9,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/bootcamp/advanced", destination: "/bootcamp/hightech/advanced", permanent: true },
-      { source: "/bootcamp/practical", destination: "/bootcamp/hightech/practical", permanent: true },
+      { source: "/bootcamp/practical", destination: "/bootcamp/ajou", permanent: false },
+      // 학교별 페이지로 바꾸기 전 구성안 주소 (서브도메인은 src/lib/subsites.ts의 aliases)
+      { source: "/bootcamp/hightech/practical", destination: "/bootcamp/ajou", permanent: false },
+      { source: "/bootcamp/hightech/practical/ajou-:v(v3|v4)", destination: "/bootcamp/ajou", permanent: false },
+      { source: "/bootcamp/hightech/practical/hanyang-erica", destination: "/bootcamp/hanyang-erica", permanent: false },
+      { source: "/bootcamp/hightech/practical/bu-sociology", destination: "/bootcamp/pusan", permanent: false },
+      { source: "/bootcamp/youth/practical/hanyang-erica", destination: "/bootcamp/hanyang-erica/youth/practical", permanent: false },
       // 사업 첫 화면은 없애고 첫 유형 제안서로 바로 보냅니다. (나중에 되살릴 수 있게 임시 이동)
       { source: "/bootcamp/hightech", destination: "/bootcamp/hightech/advanced", permanent: false },
       { source: "/bootcamp/youth", destination: "/bootcamp/youth/advanced", permanent: false },
