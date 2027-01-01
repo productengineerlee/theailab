@@ -43,7 +43,7 @@ const topicIconsByPlan: Record<string, LucideIcon[]> = {
   "hightech/ajou-v4": [Lightbulb, Briefcase, ClipboardList, Landmark, BookOpen, Layers],
   "hightech/bu-sociology": [Scale, Leaf, ShieldCheck, Rocket],
   "hightech/hanyang-erica": [Megaphone, Lightbulb, ClipboardList, Layers],
-  "youth/ajou": [Megaphone, Briefcase, ClipboardList],
+  "youth/ajou": [Megaphone, Briefcase],
   "youth/hanyang-erica": [Sparkles, Newspaper, Store, Layers],
 }
 
@@ -263,7 +263,7 @@ export function BootcampPracticalProposal({ bizKey, plan: picked }: BootcampPrac
         {/* 과제 예시 */}
         <div className="mt-14">
           <h3 className="text-xl font-bold">{cap.topicsTitle}</h3>
-          <ul className={cn("mt-5 grid gap-4 sm:grid-cols-2", cap.topics.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+          <ul className={cn("mt-5 grid gap-4 sm:grid-cols-2", cap.topics.length % 3 === 0 ? "lg:grid-cols-3" : cap.topics.length > 2 && "lg:grid-cols-4")}>
             {cap.topics.map((t, i) => {
               const Icon = topicIcons[i] ?? Layers
               return (
