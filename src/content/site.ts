@@ -1058,7 +1058,7 @@ export const bootcamp = {
   },
   soonLabel: "제안서 준비 중",
   compareTitle: "두 사업은 무엇이 다른가요?",
-  compareNote: "커리큘럼은 유형별로 같고, 아래 운영 조건이 사업에 따라 달라집니다.",
+  compareNote: "대상과 목적이 다른 두 사업이며, 그에 맞춰 교육과정과 운영 방식을 구성합니다.",
   /** 두 사업 공통 참여기업 요건 (허브 비교표 아래) */
   companyCommon: {
     title: "참여기업 공통 요건",
@@ -1702,7 +1702,7 @@ export const bootcampPracticalVariants: {
     school: "hanyang-erica",
     dept: "광고홍보학과",
     typeOverrides: {
-      target: "광고홍보학과 주관, 만 19~34세 일자리 밖 청년(비재학생)",
+      target: "광고홍보학과 주관, 만 18~39세 일자리 밖 청년(비재학생)",
       industry: "광고·PR·브랜드·미디어 등 AI를 활용하는 기업의 크리에이티브·커뮤니케이션 직무",
     },
     plan: {
@@ -1710,9 +1710,9 @@ export const bootcampPracticalVariants: {
       draft: true, // [확정 필요] 한양대 ERICA 광고홍보학과 청년도약 과정(안) 기준
       title: "광고홍보 실무에 AI를 더해,\n바로 일할 수 있는 크리에이티브·PR 인재로",
       description:
-        "만 19~34세 일자리 밖 청년이 AI 융합 실전 직무역량과 포트폴리오를 갖추도록 초급·중급(2개 트랙)·고급(융합팀 캡스톤 경진대회) 체계로 구성했습니다.",
+        "만 18~39세 일자리 밖 청년이 AI 융합 실전 직무역량과 포트폴리오를 갖추도록 초급·중급(2개 트랙)·고급(융합팀 캡스톤 경진대회) 체계로 구성했습니다.",
       facts: [
-        { label: "대상", value: "만 19~34세 일자리 밖 청년" },
+        { label: "대상", value: "만 18~39세 일자리 밖 청년" },
         { label: "교육 시간", value: "총 225시간" },
         { label: "직무 트랙", value: "2개 트랙" },
         { label: "결과물", value: "포트폴리오 + 공동 수료증" },
